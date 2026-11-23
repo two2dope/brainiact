@@ -22,7 +22,7 @@ if str(_PLUGIN_ROOT) not in sys.path:
 
 from core.context_meter import update_context_from_transcript
 from core.platform_compat import get_utf8_stdin, normalize_path, resolve_plugin_data_dir
-from core.state import StateStore
+from core.state import SYNAPTIC_STATES, StateStore
 
 RISKY_CMD_REGEX = re.compile(
     r"\brm\s+(-[a-z]*r|-[a-z]*f)|git\s+push\b.*(--force|\s-f\b)|git\s+reset\s+--hard|"
@@ -209,6 +209,143 @@ def _sync_transcript(
     update_context_from_transcript(tp, session, preset=preset, overrides=overrides)
 
 
+_MAX_FLEET_ITEMS = 50
+_FLEET_STATUS_MAP = {
+    "spawn": "running",
+    "start": "running",
+    "running": "running",
+    "tool": "running",
+    "progress": "running",
+    "waiting": "waiting",
+    "wait": "waiting",
+    "done": "done",
+    "complete": "done",
+    "completed": "done",
+    "fail": "failed",
+    "failed": "failed",
+    "error": "failed",
+}
+
+
+def _apply_synaptic_state(
+    session: dict[str, Any],
+    state_name: str,
+    *,
+    tool: str | None = None,
+    target: str | None = None,
+    detail: str | None = None,
+    error_lock: bool | None = None,
+) -> dict[str, Any]:
+    """Update `session['synaptic']` in-memory matching `StateStore.set_synaptic_state` rules."""
+    current = session.get("synaptic") if isinstance(session.get("synaptic"), dict) else {}
+    resolved_name = state_name if state_name in SYNAPTIC_STATES else "idle"
+    defaults = SYNAPTIC_STATES[resolved_name]
+    now = time.time()
+
+    if error_lock is not None:
+        is_locked = bool(error_lock)
+    elif resolved_name == "bug_lock":
+        is_locked = True
+    elif resolved_name in ("harmonic_success", "idle"):
+        is_locked = False
+    else:
+        is_locked = bool(current.get("error_lock", False))
+
+    pulse = defaults["pulse_hz"]
+    updated: dict[str, Any] = {
+        "state": resolved_name,
+        "color": defaults["color"],
+        "pulse_hz": pulse,
+        "pulse_rate": pulse,
+        "label": defaults["label"],
+        "detail": detail if detail else defaults["detail"],
+        "tool": tool if tool is not None else current.get("tool"),
+        "target": target if target is not None else current.get("target"),
+        "error_lock": is_locked,
+        "timestamp": now,
+        "last_transition": int(now * 1000),
+    }
+    session["synaptic"] = updated
+    return updated
+
+
+def _apply_fleet_event(
+    session: dict[str, Any],
+    event: str,
+    agent_id: str,
+    *,
+    agent_type: str = "",
+    description: str = "",
+    model: str | None = None,
+    tool_name: str | None = None,
+    error: str | None = None,
+) -> list[dict[str, Any]]:
+    """Update `session['fleet']` in-memory matching `StateStore.record_fleet_event` rules."""
+    ev = event.strip().lower()
+    next_status = _FLEET_STATUS_MAP.get(ev, "running")
+    now_ms = int(time.time() * 1000)
+
+    fleet: list[dict[str, Any]] = list(session.get("fleet") or [])
+    entry = next((item for item in fleet if item.get("agent_id") == agent_id), None)
+
+    if entry is None:
+        entry = {
+            "agent_id": agent_id,
+            "agent_type": agent_type,
+            "description": description,
+            "model": model,
+            "status": next_status,
+            "tools": 0,
+            "last_tool": tool_name,
+            "error": None,
+            "started_at_ms": now_ms,
+            "updated_at_ms": now_ms,
+            "finished_at_ms": None,
+        }
+        fleet.append(entry)
+    else:
+        if agent_type:
+            entry["agent_type"] = agent_type
+        if description:
+            entry["description"] = description
+        if model is not None:
+            entry["model"] = model
+        entry["status"] = next_status
+        entry["updated_at_ms"] = now_ms
+
+    if ev in ("tool", "progress") or (tool_name is not None and ev not in ("spawn", "start")):
+        entry["tools"] = int(entry.get("tools", 0) or 0) + 1
+        if tool_name is not None:
+            entry["last_tool"] = tool_name
+    elif tool_name is not None:
+        entry["last_tool"] = tool_name
+
+    if next_status in ("done", "failed"):
+        entry["finished_at_ms"] = now_ms
+    if next_status == "failed" and error is not None:
+        entry["error"] = error
+    elif next_status == "done":
+        entry["error"] = None
+
+    if len(fleet) > _MAX_FLEET_ITEMS:
+        fleet = fleet[-_MAX_FLEET_ITEMS:]
+    session["fleet"] = fleet
+    return fleet
+
+
+def _commit_session(
+    store: StateStore,
+    session_id: str,
+    session: dict[str, Any],
+    *,
+    force_active: bool = False,
+) -> None:
+    """Persist `session` once and refresh `active_session.json` only when needed."""
+    store.save_session(session_id, session)
+    if force_active or store.get_active_session_id() != session_id:
+        store.set_active_session(session_id, session.get("workspace_paths"))
+
+
 def _handle_session_start(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     with store._lock:
         session = store.load_session(session_id)
@@ -216,14 +353,13 @@ def _handle_session_start(store: StateStore, session_id: str, payload: dict[str,
         session["turn_errors"] = 0
         session["turn_tools"] = 0
         session["last_error"] = None
-        store.save_session(session_id, session)
-        store.set_synaptic_state(
-            session_id,
+        _apply_synaptic_state(
+            session,
             "idle",
             detail="Aguardando seu comando inicial.",
             error_lock=False,
         )
-        store.set_active_session(session_id, session.get("workspace_paths"))
+        _commit_session(store, session_id, session, force_active=True)
     return {}
 
 
@@ -260,35 +396,34 @@ def _handle_pre_invocation(store: StateStore, session_id: str, payload: dict[str
             session["injected_profile"] = profile
             response = _system_message_response(_PROFILE_MESSAGES[profile])
 
-        store.save_session(session_id, session)
-
         turn_errors = int(session.get("turn_errors") or 0)
         current_syn = session.get("synaptic") or {}
         current_state = current_syn.get("state")
 
         if is_new_turn:
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 "think",
                 detail="Analisando contexto...",
                 error_lock=False,
             )
         elif turn_errors > 0:
             if current_state != "bug_lock" or not current_syn.get("error_lock"):
-                store.set_synaptic_state(
-                    session_id,
+                _apply_synaptic_state(
+                    session,
                     "bug_lock",
                     detail=str(session.get("last_error") or "Falha detectada no turno"),
                     error_lock=True,
                 )
         elif current_state != "bug_lock":
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 "think",
                 detail="Analisando contexto...",
                 error_lock=False,
             )
 
+        _commit_session(store, session_id, session)
         return response
 
 
@@ -299,7 +434,6 @@ def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, 
     with store._lock:
         session = store.load_session(session_id)
         _apply_common_fields(session, payload)
-        store.save_session(session_id, session)
 
         is_risky = False
         cmd = ""
@@ -308,13 +442,14 @@ def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, 
             is_risky = bool(cmd and RISKY_CMD_REGEX.search(cmd))
 
         if is_risky:
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 "alert",
                 tool=tool_name,
                 target=target or cmd[:48],
                 detail=f"Comando de risco detectado: {cmd[:32]}",
             )
+            _commit_session(store, session_id, session)
             return {
                 "decision": "force_ask",
                 "reason": f"Brainiact detectou comando potencialmente destrutivo: {cmd[:80]}",
@@ -324,8 +459,8 @@ def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, 
         is_locked = bool((session.get("synaptic") or {}).get("error_lock"))
         if turn_errors == 0 and not is_locked:
             next_state = _map_tool_state(tool_name)
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 next_state,
                 tool=tool_name or None,
                 target=target or None,
@@ -336,8 +471,8 @@ def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, 
             agent_id = tool_id or f"subagent-{int(time.time() * 1000)}"
             raw_model = args.get("Model")
             model = str(raw_model).strip() if isinstance(raw_model, str) and raw_model.strip() else None
-            store.record_fleet_event(
-                session_id,
+            _apply_fleet_event(
+                session,
                 "spawn",
                 agent_id=agent_id,
                 agent_type=str(args.get("TypeName") or ""),
@@ -345,6 +480,7 @@ def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, 
                 model=model,
             )
 
+        _commit_session(store, session_id, session)
         return {}
 
 
@@ -373,11 +509,10 @@ def _handle_post_tool_use(store: StateStore, session_id: str, payload: dict[str,
             session["last_error"] = error_msg
 
         _sync_transcript(session, payload, prefs)
-        store.save_session(session_id, session)
 
         if error_msg:
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 "bug_lock",
                 tool=tool_name or None,
                 target=target or error_msg[:48],
@@ -389,8 +524,8 @@ def _handle_post_tool_use(store: StateStore, session_id: str, payload: dict[str,
             is_locked = bool((session.get("synaptic") or {}).get("error_lock"))
             if turn_errors == 0 and not is_locked:
                 next_state = _map_tool_state(tool_name)
-                store.set_synaptic_state(
-                    session_id,
+                _apply_synaptic_state(
+                    session,
                     next_state,
                     tool=tool_name or None,
                     target=target or None,
@@ -399,12 +534,14 @@ def _handle_post_tool_use(store: StateStore, session_id: str, payload: dict[str,
 
         if tool_name == "invoke_subagent":
             agent_id = tool_id or f"subagent-{int(time.time() * 1000)}"
-            store.record_fleet_event(
-                session_id,
+            _apply_fleet_event(
+                session,
                 "fail" if error_msg else "done",
                 agent_id=agent_id,
                 error=error_msg,
             )
+
+        _commit_session(store, session_id, session)
 
     return {}
 
@@ -421,12 +558,11 @@ def _handle_stop(store: StateStore, session_id: str, payload: dict[str, Any]) ->
             session["last_error"] = raw_err.strip()
 
         _sync_transcript(session, payload, prefs)
-        store.save_session(session_id, session)
 
         turn_errors = int(session.get("turn_errors") or 0)
         if turn_errors == 0:
-            store.set_synaptic_state(
-                session_id,
+            _apply_synaptic_state(
+                session,
                 "harmonic_success",
                 detail="Turno concluído com sincronia",
                 error_lock=False,
@@ -434,12 +570,14 @@ def _handle_stop(store: StateStore, session_id: str, payload: dict[str, Any]) ->
         else:
             current_syn = session.get("synaptic") or {}
             if current_syn.get("state") != "bug_lock" or not current_syn.get("error_lock"):
-                store.set_synaptic_state(
-                    session_id,
+                _apply_synaptic_state(
+                    session,
                     "bug_lock",
                     detail=str(session.get("last_error") or "Falha no turno"),
                     error_lock=True,
                 )
+
+        _commit_session(store, session_id, session)
 
     return {}
 
