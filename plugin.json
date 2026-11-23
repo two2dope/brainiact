@@ -1,0 +1,12 @@
+{
+  "name": "brainiact",
+  "displayName": "Brainiact",
+  "version": "1.0.0",
+  "description": "Cockpit sináptico e HUD tático para Antigravity com leitura de contexto, estados do agente, memória Cofre/Dream, cola, timer e agenda.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Abra o painel do Brainiact",
+    "Resuma o estado da memória do Cofre e do Dream",
+    "Analise a arquitetura atual usando a skill triz"
+  ]
+}

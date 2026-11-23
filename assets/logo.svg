@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Brainiact logo">
+  <defs>
+    <linearGradient id="lobe-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67f7ff" />
+      <stop offset="55%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="lobe-magenta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff66b2" />
+      <stop offset="55%" stop-color="#ff007f" />
+      <stop offset="100%" stop-color="#9d174d" />
+    </linearGradient>
+    <linearGradient id="carbon-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#273244" />
+      <stop offset="100%" stop-color="#0b111e" />
+    </linearGradient>
+    <linearGradient id="glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46" />
+      <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24" />
+    </linearGradient>
+  </defs>
+
+  <!-- 3 pairs of articulated legs (outer dark stroke + light inner rim for dual-theme contrast) -->
+  <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="url(#carbon-shell)">
+    <!-- Left legs -->
+    <path d="M36 74 L21 67 L14 78" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M36 74 L21 67 L14 78" fill="none" stroke="#1e293b" stroke-width="2.6" />
+    <path d="M35 83 L19 84 L14 96" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M35 83 L19 84 L14 96" fill="none" stroke="#1e293b" stroke-width="2.6" />
+    <path d="M40 91 L26 98 L24 111" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M40 91 L26 98 L24 111" fill="none" stroke="#1e293b" stroke-width="2.6" />
+    <!-- Right legs -->
+    <path d="M92 74 L107 67 L114 78" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M92 74 L107 67 L114 78" fill="none" stroke="#1e293b" stroke-width="2.6" />
+    <path d="M93 83 L109 84 L114 96" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M93 83 L109 84 L114 96" fill="none" stroke="#1e293b" stroke-width="2.6" />
+    <path d="M88 91 L102 98 L104 111" fill="none" stroke="#94a3b8" stroke-width="5.2" />
+    <path d="M88 91 L102 98 L104 111" fill="none" stroke="#1e293b" stroke-width="2.6" />
+  </g>
+
+  <!-- Raised front claws -->
+  <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left claw arm & pincer -->
+    <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)" />
+    <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8" />
+    <!-- Right claw arm & pincer -->
+    <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)" />
+    <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8" />
+  </g>
+
+  <!-- Translucent brain dome outer backing for contrast -->
+  <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5" />
+
+  <!-- Bipartite glowing brain lobes -->
+  <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+    <!-- Left cyan hemisphere -->
+    <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="url(#lobe-cyan)" />
+    <!-- Right magenta hemisphere -->
+    <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="url(#lobe-magenta)" />
+  </g>
+
+  <!-- Neural sulci lines -->
+  <g fill="none" stroke-linecap="round" stroke-width="2">
+    <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85" />
+    <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85" />
+    <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85" />
+    <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85" />
+    <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85" />
+    <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85" />
+  </g>
+
+  <!-- Glass dome overlay & specular arc -->
+  <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7" />
+  <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8" />
+
+  <!-- Carbon lower carapace & 4-eye visor -->
+  <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round" />
+
+  <!-- Visor recess -->
+  <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5" />
+
+  <!-- 4 iconic frontal amber eyes -->
+  <g>
+    <circle cx="46" cy="74" r="4.2" fill="#f59e0b" />
+    <circle cx="57" cy="74" r="5.0" fill="#f59e0b" />
+    <circle cx="71" cy="74" r="5.0" fill="#f59e0b" />
+    <circle cx="82" cy="74" r="4.2" fill="#f59e0b" />
+    <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7" />
+    <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7" />
+    <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7" />
+    <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7" />
+  </g>
+
+  <!-- Lower carapace accent strip -->
+  <path d="M50 92 L78 92" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85" />
+</svg>
