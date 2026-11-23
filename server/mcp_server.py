@@ -291,6 +291,12 @@ def _read_ui_html(plugin_root: Path | None) -> str:
     return _FALLBACK_UI_HTML
 
 
+def _truncate_str(value: Any, max_chars: int) -> Any:
+    if isinstance(value, str) and len(value) > max_chars:
+        return value[: max_chars - 3] + "..."
+    return value
+
+
 def _tool_open_brainiact(args: dict[str, Any], store: StateStore, data_dir: Path) -> dict[str, Any]:
     session_id = _opt_str(args.get("session_id"))
     view = _opt_str(args.get("view"))
@@ -300,7 +306,25 @@ def _tool_open_brainiact(args: dict[str, Any], store: StateStore, data_dir: Path
 
     # Keep structuredContent strictly under 1 MiB.
     if len(json.dumps(snapshot, ensure_ascii=False).encode("utf-8")) >= _MAX_OPEN_BYTES:
-        snapshot = {**snapshot, "recent_sessions": [], "fleet": snapshot.get("fleet", [])[-10:]}
+        trimmed_fleet: list[Any] = []
+        for item in list(snapshot.get("fleet") or [])[-10:]:
+            if isinstance(item, dict):
+                trimmed_item = dict(item)
+                if "error" in trimmed_item:
+                    trimmed_item["error"] = _truncate_str(trimmed_item.get("error"), 1024)
+                trimmed_fleet.append(trimmed_item)
+            else:
+                trimmed_fleet.append(item)
+
+        snapshot = {
+            **snapshot,
+            "recent_sessions": [],
+            "fleet": trimmed_fleet,
+            "last_error": _truncate_str(snapshot.get("last_error"), 8192),
+            "last_cmd": _truncate_str(snapshot.get("last_cmd"), 2048),
+        }
+        if len(json.dumps(snapshot, ensure_ascii=False).encode("utf-8")) >= _MAX_OPEN_BYTES:
+            snapshot = {**snapshot, "shortcuts": [], "fleet": []}
 
     syn = snapshot.get("synaptic") or {}
     state_name = syn.get("state") or "idle"
@@ -340,17 +364,20 @@ def _tool_app_set_prefs(args: dict[str, Any], store: StateStore, data_dir: Path)
     patch = args.get("patch")
     if not isinstance(patch, dict):
         return _tool_error("Argument 'patch' must be an object.")
-    prefs_patch = {k: v for k, v in patch.items() if k != "session_id"}
-    updated_prefs = store.save_prefs(prefs_patch)
+    target_sid = _opt_str(patch.get("session_id")) or _opt_str(args.get("session_id"))
+    excluded = {"session_id", "skin"} if target_sid else {"session_id"}
+    prefs_patch = {k: v for k, v in patch.items() if k not in excluded}
+    updated_prefs = store.save_prefs(prefs_patch) if prefs_patch else store.load_prefs()
     result: dict[str, Any] = {"ok": True, "prefs": updated_prefs}
 
-    target_sid = _opt_str(patch.get("session_id")) or _opt_str(args.get("session_id"))
     if "skin" in patch and target_sid:
+        raw_skin = patch["skin"]
+        session_skin = _opt_str(raw_skin) if isinstance(raw_skin, str) else None
         session = store.load_session(target_sid)
-        session["skin"] = patch["skin"]
+        session["skin"] = session_skin
         store.save_session(target_sid, session)
         result["session_id"] = target_sid
-        result["session_skin"] = patch["skin"]
+        result["session_skin"] = session_skin
 
     return _tool_ok(result)
 
@@ -450,8 +477,8 @@ def _tool_app_open_folder(args: dict[str, Any], store: StateStore, data_dir: Pat
         resolved = Path(raw_path).expanduser().resolve()
     except OSError as exc:
         return _tool_error(f"Caminho inválido: {exc}")
-    if not resolved.exists():
-        return _tool_error(f"Caminho inexistente: {resolved}")
+    if not resolved.is_dir():
+        return _tool_error(f"Diretório inexistente ou inválido: {resolved}")
 
     dry_run = bool(args.get("dry_run", False))
     if not dry_run:

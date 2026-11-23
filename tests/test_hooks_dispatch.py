@@ -441,6 +441,57 @@ class HooksDispatchTests(unittest.TestCase):
         self.assertEqual(s2["context_tokens"], 8500)
         self.assertEqual(s2["synaptic"]["state"], "harmonic_success")
 
+    def test_stop_dict_error_and_empty_tool_id_subagent_matching(self) -> None:
+        store = StateStore(self.tmp)
+        conv = "conv-edge"
+
+        # PreToolUse + PostToolUse for invoke_subagent when tool_id is empty
+        dispatch_event(
+            "PreToolUse",
+            {
+                "conversationId": conv,
+                "toolCall": {
+                    "id": "",
+                    "name": "invoke_subagent",
+                    "args": {"TypeName": "implementer", "Role": "Fix bug"},
+                },
+            },
+            data_dir=self.tmp,
+        )
+        pre_fleet = store.load_session(conv)["fleet"]
+        self.assertEqual(len(pre_fleet), 1)
+        self.assertEqual(pre_fleet[0]["status"], "running")
+        spawned_id = pre_fleet[0]["agent_id"]
+
+        dispatch_event(
+            "PostToolUse",
+            {
+                "conversationId": conv,
+                "toolCall": {
+                    "id": "",
+                    "name": "invoke_subagent",
+                    "args": {"TypeName": "implementer", "Role": "Fix bug"},
+                },
+            },
+            data_dir=self.tmp,
+        )
+        post_fleet = store.load_session(conv)["fleet"]
+        self.assertEqual(len(post_fleet), 1)
+        self.assertEqual(post_fleet[0]["agent_id"], spawned_id)
+        self.assertEqual(post_fleet[0]["status"], "done")
+
+        # Stop with dict error triggers bug_lock
+        dispatch_event(
+            "Stop",
+            {"conversationId": conv, "error": {"message": "Stop crashed", "code": 500}},
+            data_dir=self.tmp,
+        )
+        stopped = store.load_session(conv)
+        self.assertGreaterEqual(stopped["turn_errors"], 1)
+        self.assertIn("Stop crashed", stopped["last_error"])
+        self.assertEqual(stopped["synaptic"]["state"], "bug_lock")
+        self.assertTrue(stopped["synaptic"]["error_lock"])
+
 
 if __name__ == "__main__":
     unittest.main()

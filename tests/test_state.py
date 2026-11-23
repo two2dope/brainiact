@@ -5,6 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from unittest import mock
+
+from core.context_meter import update_context_from_transcript
 from core.platform_compat import atomic_json_save
 from core.state import SYNAPTIC_STATES, StateStore
 
@@ -169,6 +172,52 @@ class StateStoreTests(unittest.TestCase):
         snap_override = store.get_poll_snapshot("conv-b")
         self.assertEqual(snap_override["skin"], "crt-phosphor")
         self.assertEqual(snap_override["session_skin"], "crt-phosphor")
+
+    def test_clear_bug_lock_writes_session_once(self) -> None:
+        store = StateStore(self.tmp)
+        store.set_synaptic_state("conv-once", "bug_lock", detail="boom")
+
+        with mock.patch("core.state.atomic_json_save", wraps=atomic_json_save) as spy_save:
+            cleared = store.clear_bug_lock("conv-once")
+
+        self.assertEqual(cleared["state"], "idle")
+        self.assertFalse(cleared["error_lock"])
+        session_saves = [
+            call for call in spy_save.call_args_list if Path(call.args[0]).name == "conv-once.json"
+        ]
+        self.assertEqual(len(session_saves), 1, f"Expected 1 session write, got {len(session_saves)}")
+
+    def test_malformed_numeric_fields_in_session_json_do_not_crash(self) -> None:
+        store = StateStore(self.tmp)
+        bad_session = {
+            "session_id": "conv-bad-nums",
+            "updated_at_ms": "not-a-number",
+            "context_tokens": {"bad": 1},
+            "context_limit": "nope",
+            "context_pct": {"nested": "dict"},
+            "cache_hit_pct": "nan",
+            "session_totals": {"input": "abc", "cache_read": {}, "output": True},
+            "turn_errors": "two",
+            "turn_tools": [],
+            "warned_level": "high",
+            "transcript_offset": "zero",
+        }
+        atomic_json_save(self.tmp / "sessions" / "conv-bad-nums.json", bad_session)
+
+        loaded = store.load_session("conv-bad-nums")
+        self.assertEqual(loaded["updated_at_ms"], 0)
+        self.assertEqual(loaded["context_pct"], 0.0)
+        self.assertEqual(loaded["cache_hit_pct"], 0.0)
+        self.assertEqual(loaded["session_totals"], {"input": 0, "cache_read": 0, "output": 0})
+        self.assertEqual(loaded["turn_errors"], 0)
+
+        recent = store.list_recent_sessions(limit=5)
+        self.assertEqual(len(recent), 1)
+        self.assertEqual(recent[0]["session_id"], "conv-bad-nums")
+        self.assertEqual(recent[0]["context_pct"], 0.0)
+
+        ctx_res = update_context_from_transcript("", loaded)
+        self.assertEqual(ctx_res["cache_hit_pct"], 0.0)
 
 
 if __name__ == "__main__":

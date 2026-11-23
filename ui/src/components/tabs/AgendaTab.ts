@@ -33,6 +33,13 @@ export interface AgendaTabClient {
   notifyToast(message: string): void;
 }
 
+export function formatLocalIsoDate(d: Date = new Date()): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export class AgendaTab implements TacticalTabPanel {
   private readonly client: AgendaTabClient;
   private dateInput!: HTMLInputElement;
@@ -93,7 +100,7 @@ export class AgendaTab implements TacticalTabPanel {
     this.dateInput = document.createElement("input");
     this.dateInput.type = "date";
     this.dateInput.className = "text-input input-date";
-    this.dateInput.value = new Date().toISOString().slice(0, 10);
+    this.dateInput.value = formatLocalIsoDate();
     this.dateInput.setAttribute("aria-label", "Data do prazo");
 
     this.titleInput = document.createElement("input");
@@ -152,7 +159,7 @@ export class AgendaTab implements TacticalTabPanel {
 
     this.remTimeInput = document.createElement("input");
     this.remTimeInput.type = "time";
-    this.remTimeInput.className = "text-input input-compact";
+    this.remTimeInput.className = "text-input input-time";
     this.remTimeInput.setAttribute("aria-label", "Horário do lembrete");
 
     const addRemBtn = document.createElement("button");
@@ -256,7 +263,7 @@ export class AgendaTab implements TacticalTabPanel {
       this.remindersEmptyEl.hidden = false;
     } else {
       this.remindersEmptyEl.hidden = true;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = formatLocalIsoDate();
       for (const rem of reminders) {
         const row = document.createElement("div");
         row.className = "agenda-row";

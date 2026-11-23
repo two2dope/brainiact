@@ -16,7 +16,7 @@ export class PromptsTab implements TacticalTabPanel {
   private readonly client: PromptsTabClient;
   private listEl!: HTMLElement;
   private emptyEl!: HTMLElement;
-  private lastKey = "";
+  private lastKey: string | null = null;
 
   constructor(client: PromptsTabClient) {
     this.client = client;

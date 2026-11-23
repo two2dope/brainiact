@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -39,6 +40,16 @@ def _safe_int(value: Any, default: int = 0) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return default
+    return num if math.isfinite(num) else default
 
 
 def resolve_model_limit(
@@ -148,7 +159,7 @@ def update_context_from_transcript(
     """
     model_name = str(session_data.get("model_name") or "")
     context_tokens = max(0, _safe_int(session_data.get("context_tokens")))
-    cache_hit_pct = float(session_data.get("cache_hit_pct") or 0.0)
+    cache_hit_pct = _safe_float(session_data.get("cache_hit_pct"))
     raw_totals = session_data.get("session_totals")
     if isinstance(raw_totals, Mapping):
         session_totals = {

@@ -4,6 +4,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from core.agenda import manage_agenda, manage_timers
 
@@ -135,6 +136,50 @@ class AgendaTests(unittest.TestCase):
 
         removed_rem = manage_agenda(self.data_dir, "remove_reminder", payload={"id": "rem-1"})
         self.assertEqual(removed_rem["reminders"], [])
+
+    def test_agenda_and_timers_return_error_when_atomic_json_save_fails(self) -> None:
+        # Seed initial agenda and timer entries while save works
+        manage_agenda(
+            self.data_dir,
+            "add_deadline",
+            payload={"id": "dl-seed", "date": "2026-12-10", "title": "Seed"},
+        )
+        manage_agenda(
+            self.data_dir,
+            "add_reminder",
+            payload={"id": "rem-seed", "title": "Seed Rem"},
+        )
+        manage_timers(
+            self.data_dir,
+            "start",
+            payload={"id": "tmr-seed", "label": "Seed Timer", "duration_ms": 60_000},
+            now_ms=1_000,
+        )
+
+        with mock.patch("core.agenda.atomic_json_save", return_value=False):
+            for action, payload in (
+                ("add_deadline", {"date": "2026-12-12", "title": "Fail DL"}),
+                ("remove_deadline", {"id": "dl-seed"}),
+                ("add_reminder", {"title": "Fail Rem"}),
+                ("remove_reminder", {"id": "rem-seed"}),
+                ("ack_reminder", {"id": "rem-seed", "date": "2026-11-22"}),
+            ):
+                res = manage_agenda(self.data_dir, action, payload=payload)
+                self.assertFalse(res["ok"], f"Expected ok=False for agenda {action}")
+                self.assertEqual(res["action"], action)
+                self.assertEqual(res["error"], "Falha ao gravar arquivo.")
+
+            for action, payload in (
+                ("start", {"id": "tmr-new", "minutes": 5}),
+                ("pause", {"id": "tmr-seed"}),
+                ("reset", {"id": "tmr-seed"}),
+                ("delete", {"id": "tmr-seed"}),
+                ("clear_finished", {}),
+            ):
+                res = manage_timers(self.data_dir, action, payload=payload, now_ms=2_000)
+                self.assertFalse(res["ok"], f"Expected ok=False for timer {action}")
+                self.assertEqual(res["action"], action)
+                self.assertEqual(res["error"], "Falha ao gravar arquivo.")
 
 
 if __name__ == "__main__":

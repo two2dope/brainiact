@@ -75,6 +75,7 @@ export interface TimerTabClient {
     name: string,
     args?: Record<string, unknown>,
   ): Promise<T>;
+  applyTimers(timers: TimerItem[], nowMs: number): void;
   refreshTimers(): Promise<{ timers: TimerItem[]; now_ms: number }>;
   notifyToast(message: string): void;
 }
@@ -376,9 +377,10 @@ export class TimerTab implements TacticalTabPanel {
         payload: payload ?? {},
       });
       if (Array.isArray(res.timers)) {
-        this.updateTimers(res.timers, typeof res.now_ms === "number" ? res.now_ms : Date.now());
+        this.client.applyTimers(res.timers, typeof res.now_ms === "number" ? res.now_ms : Date.now());
+      } else {
+        await this.client.refreshTimers();
       }
-      await this.client.refreshTimers();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro ao gerenciar timer.";
       this.client.notifyToast(msg);

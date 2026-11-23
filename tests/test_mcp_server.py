@@ -315,7 +315,7 @@ class TestMCPServer(unittest.TestCase):
             self.assertEqual(opened["structuredContent"]["session_id"], "sess-1")
             self.assertEqual(opened["structuredContent"].get("view"), "context")
 
-            # app_set_prefs including skin + session_id
+            # app_set_prefs with session_id + skin updates ONLY session["skin"], leaving global prefs["skin"] unchanged
             prefs_res = call_tool(
                 "app_set_prefs",
                 {
@@ -329,7 +329,20 @@ class TestMCPServer(unittest.TestCase):
             )
             self.assertFalse(prefs_res.get("isError", False))
             self.assertEqual(store.load_prefs()["cognitive_profile"], "adhd")
+            self.assertEqual(store.load_prefs()["skin"], "brainiact-neon")
             self.assertEqual(store.load_session("sess-1")["skin"], "brainiact-milspec")
+
+            # Passing skin: None with session_id clears session override back to inheriting global
+            clear_skin_res = call_tool(
+                "app_set_prefs",
+                {"patch": {"session_id": "sess-1", "skin": None}},
+            )
+            self.assertFalse(clear_skin_res.get("isError", False))
+            self.assertIsNone(store.load_session("sess-1")["skin"])
+            self.assertEqual(store.load_prefs()["skin"], "brainiact-neon")
+
+            # Re-apply session override for subsequent assertions
+            call_tool("app_set_prefs", {"patch": {"session_id": "sess-1", "skin": "brainiact-milspec"}})
 
             # app_poll_state full + mtime short-circuit
             poll_full = call_tool("app_poll_state", {})
@@ -409,6 +422,26 @@ class TestMCPServer(unittest.TestCase):
 
             open_missing = call_tool("app_open_folder", {"path": str(root / "does_not_exist")})
             self.assertTrue(open_missing.get("isError"))
+
+            # app_open_folder rejects a regular file path
+            open_file = call_tool("app_open_folder", {"path": str(transcript_path), "dry_run": True})
+            self.assertTrue(open_file.get("isError"))
+
+            # open_brainiact trims huge last_error / last_cmd / fleet errors to stay strictly < 1 MiB
+            huge_sess = store.load_session("sess-huge")
+            huge_sess["last_error"] = "E" * 1_200_000
+            huge_sess["last_cmd"] = "C" * 50_000
+            huge_sess["fleet"] = [
+                {"agent_id": f"a-{i}", "status": "failed", "error": "F" * 10_000}
+                for i in range(15)
+            ]
+            store.save_session("sess-huge", huge_sess)
+            huge_open = call_tool("open_brainiact", {"session_id": "sess-huge"})
+            self.assertFalse(huge_open.get("isError", False))
+            encoded_len = len(json.dumps(huge_open["structuredContent"], ensure_ascii=False).encode("utf-8"))
+            self.assertLess(encoded_len, 1024 * 1024)
+            self.assertLessEqual(len(huge_open["structuredContent"]["last_error"]), 8192)
+            self.assertLessEqual(len(huge_open["structuredContent"]["last_cmd"]), 2048)
 
             # Unknown method / unknown tool return JSON-RPC errors
             unknown_method = handle_jsonrpc_message(

@@ -6,7 +6,7 @@
   --br-bg-tertiary: var(--color-background-tertiary, #182238);
   --br-text-primary: var(--color-text-primary, #e2e8f0);
   --br-text-secondary: var(--color-text-secondary, #94a3b8);
-  --br-text-tertiary: var(--color-text-tertiary, #64748b);
+  --br-text-tertiary: var(--color-text-tertiary, #8b9cb5);
   --br-border-primary: var(--color-border-primary, rgba(148, 163, 184, 0.2));
   --br-border-secondary: var(--color-border-secondary, rgba(148, 163, 184, 0.12));
   --br-danger: var(--color-text-danger, #ef4444);
@@ -17,6 +17,7 @@
   --br-font-mono: var(--font-mono, ui-monospace, "Cascadia Code", Consolas, monospace);
 
   --skin-accent: #00f0ff;
+  --skin-accent-text: #00f0ff;
   --skin-secondary: #ff007f;
   --skin-glow: rgba(0, 240, 255, 0.24);
   --skin-surface-tint: rgba(0, 240, 255, 0.06);
@@ -31,44 +32,70 @@
   --br-bg-tertiary: var(--color-background-tertiary, #eef2f7);
   --br-text-primary: var(--color-text-primary, #0f172a);
   --br-text-secondary: var(--color-text-secondary, #475569);
-  --br-text-tertiary: var(--color-text-tertiary, #64748b);
+  --br-text-tertiary: var(--color-text-tertiary, #475569);
   --br-border-primary: var(--color-border-primary, rgba(15, 23, 42, 0.14));
   --br-border-secondary: var(--color-border-secondary, rgba(15, 23, 42, 0.08));
+  --skin-accent-text: #0e6b84;
 }
 
 [data-skin="brainiact-neon"] {
   --skin-accent: #00f0ff;
+  --skin-accent-text: #00f0ff;
   --skin-secondary: #ff007f;
   --skin-glow: rgba(0, 240, 255, 0.26);
   --skin-surface-tint: rgba(0, 240, 255, 0.06);
 }
 
+:root[data-theme="light"] [data-skin="brainiact-neon"] {
+  --skin-accent-text: #0e6b84;
+}
+
 [data-skin="aero-glass"] {
   --skin-accent: #38bdf8;
+  --skin-accent-text: #38bdf8;
   --skin-secondary: #e0f2fe;
   --skin-glow: rgba(56, 189, 248, 0.24);
   --skin-surface-tint: rgba(56, 189, 248, 0.07);
 }
 
+:root[data-theme="light"] [data-skin="aero-glass"] {
+  --skin-accent-text: #0369a1;
+}
+
 [data-skin="milspec-radar"] {
   --skin-accent: #4ade80;
+  --skin-accent-text: #4ade80;
   --skin-secondary: #f59e0b;
   --skin-glow: rgba(74, 222, 128, 0.22);
   --skin-surface-tint: rgba(74, 222, 128, 0.06);
 }
 
+:root[data-theme="light"] [data-skin="milspec-radar"] {
+  --skin-accent-text: #157338;
+}
+
 [data-skin="obsidian-gold"] {
   --skin-accent: #facc15;
+  --skin-accent-text: #facc15;
   --skin-secondary: #a855f7;
   --skin-glow: rgba(250, 204, 21, 0.22);
   --skin-surface-tint: rgba(168, 85, 247, 0.07);
 }
 
+:root[data-theme="light"] [data-skin="obsidian-gold"] {
+  --skin-accent-text: #8a4f0a;
+}
+
 [data-skin="industrial"] {
   --skin-accent: #facc15;
+  --skin-accent-text: #facc15;
   --skin-secondary: #f97316;
   --skin-glow: rgba(249, 115, 22, 0.24);
   --skin-surface-tint: rgba(250, 204, 21, 0.06);
+}
+
+:root[data-theme="light"] [data-skin="industrial"] {
+  --skin-accent-text: #9a3412;
 }
 
 /* 8 Synaptic States */

@@ -247,6 +247,9 @@ export class ColaTab implements TacticalTabPanel {
       headerBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
       headerBtn.textContent = formatColaGroupHeader(group, expanded);
       headerBtn.addEventListener("click", () => {
+        if (query.trim().length > 0) {
+          return;
+        }
         if (this.expandedGroups.has(group.plugin)) {
           this.expandedGroups.delete(group.plugin);
         } else {
@@ -323,6 +326,9 @@ export class ColaTab implements TacticalTabPanel {
       headerBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
       headerBtn.textContent = `${expanded ? "▾" : "▸"} Scripts (oficina.py) · ${scripts.length}`;
       headerBtn.addEventListener("click", () => {
+        if (query.trim().length > 0) {
+          return;
+        }
         this.scriptsExpanded = !this.scriptsExpanded;
         if (this.lastData) {
           this.renderCola(this.lastData);

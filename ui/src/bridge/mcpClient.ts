@@ -534,10 +534,7 @@ export class McpAppClient {
 
   getViewMode(): "aux_pane" | "global" {
     const caps = this.getCapabilities();
-    if (caps && (caps.updateModelContext || caps.message)) {
-      return "aux_pane";
-    }
-    return "global";
+    return caps?.updateModelContext ? "aux_pane" : "global";
   }
 
   getSnapshot(): PollSnapshot {
@@ -634,6 +631,14 @@ export class McpAppClient {
     await this.pollOnce(true);
   }
 
+  applyTimers(timers: TimerItem[], nowMs: number): void {
+    this.timers = Array.isArray(timers) ? timers : [];
+    this.timersNowMs = typeof nowMs === "number" && nowMs > 0 ? nowMs : Date.now();
+    for (const listener of this.timerListeners) {
+      listener(this.timers, this.timersNowMs);
+    }
+  }
+
   async refreshTimers(): Promise<{ timers: TimerItem[]; now_ms: number }> {
     if (!this.connected) {
       return { timers: this.timers, now_ms: Date.now() };
@@ -644,11 +649,10 @@ export class McpAppClient {
         now_ms?: number;
         timers?: TimerItem[];
       }>("app_manage_timers", { action: "list" });
-      this.timers = Array.isArray(res.timers) ? res.timers : [];
-      this.timersNowMs = typeof res.now_ms === "number" ? res.now_ms : Date.now();
-      for (const listener of this.timerListeners) {
-        listener(this.timers, this.timersNowMs);
-      }
+      this.applyTimers(
+        Array.isArray(res.timers) ? res.timers : [],
+        typeof res.now_ms === "number" ? res.now_ms : Date.now(),
+      );
       return { timers: this.timers, now_ms: this.timersNowMs };
     } catch {
       return { timers: this.timers, now_ms: Date.now() };

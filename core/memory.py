@@ -381,9 +381,11 @@ def read_memory_bundle(
     data_dir: Path,
     workspace_path: str | None = None,
     today: dt.date | None = None,
+    projects_root: Path | None = None,
+    home: str | None = None,
 ) -> dict[str, Any]:
     """Read combined Cofre and Dream memory state without side effects."""
-    cofre_root = resolve_cofre_root(data_dir)
+    cofre_root = resolve_cofre_root(data_dir, home=home)
     if cofre_root is not None:
         cofre_data = read_cofre(cofre_root, today=today)
     else:
@@ -399,7 +401,7 @@ def read_memory_bundle(
             "warnings": [],
         }
 
-    dream_data = read_dream_memory(workspace_path=workspace_path)
+    dream_data = read_dream_memory(workspace_path=workspace_path, projects_root=projects_root)
     return {
         "cofre": cofre_data,
         "dream": dream_data,

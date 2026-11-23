@@ -25,6 +25,8 @@ import {
   detectCompletedTimers,
   formatRemaining,
 } from "../src/components/tabs/TimerTab.ts";
+import { formatLocalIsoDate } from "../src/components/tabs/AgendaTab.ts";
+import { resolveBubbleDisplay } from "../src/components/mascotBubble.ts";
 
 test("TACTICAL_TABS defines the exact 8 tabs in tactical order", () => {
   assert.deepEqual(
@@ -245,4 +247,141 @@ test("TimerTab: detectCompletedTimers detects newly finished timers without chim
   const expiredRunning = detectCompletedTimers(prevRunning, prevRunning, now + 600);
   assert.equal(expiredRunning.length, 1);
   assert.equal(expiredRunning[0].id, "t2");
+});
+
+test("AgendaTab: formatLocalIsoDate uses local calendar date even late at night in UTC-3", () => {
+  // 2026-11-22 23:30 local time (which in UTC-3 is 2026-11-23T02:30:00Z in toISOString)
+  const lateEvening = new Date(2026, 10, 22, 23, 30, 0);
+  assert.equal(formatLocalIsoDate(lateEvening), "2026-11-22");
+  if (lateEvening.getTimezoneOffset() >= 180) {
+    assert.equal(lateEvening.toISOString().slice(0, 10), "2026-11-23");
+  }
+
+  // Pads single-digit month and day
+  assert.equal(formatLocalIsoDate(new Date(2026, 0, 5, 22, 15, 0)), "2026-01-05");
+});
+
+test("MascotStage: resolveBubbleDisplay handles normal, foco, pausa, and silencio with warn/critical thresholds", () => {
+  const makeSnap = (overrides = {}) => ({
+    changed: true,
+    mtime: 1,
+    session_id: "s1",
+    workspace_paths: [],
+    model_name: "gemini-3-pro",
+    context_tokens: 0,
+    context_limit: 1000000,
+    context_pct: 10,
+    cache_hit_pct: 0,
+    session_totals: { input: 0, cache_read: 0, output: 0 },
+    turn_tools: 0,
+    turn_errors: 0,
+    last_error: null,
+    last_cmd: "",
+    last_file: "",
+    skin: "brainiact-neon",
+    synaptic: {
+      state: "idle",
+      color: "#00f0ff",
+      pulse_hz: 0.8,
+      label: "STANDBY",
+      detail: "Aguardando seu comando",
+      tool: null,
+      target: null,
+      error_lock: false,
+    },
+    fleet: [],
+    prefs: {
+      cognitive_profile: "padrao",
+      silence_mode: "normal",
+      skin: "brainiact-neon",
+      context_preset: "50/70/85",
+      sound_enabled: true,
+    },
+    shortcuts: [],
+    recent_sessions: [],
+    ...overrides,
+  });
+
+  // normal + warn (55% >= 50) while idle -> warn alert
+  const normalWarnIdle = resolveBubbleDisplay(makeSnap({ context_pct: 55 }));
+  assert.equal(normalWarnIdle.visible, true);
+  assert.equal(normalWarnIdle.text, "Contexto em 55% — considere /compact em breve");
+
+  // normal + warn while harmonic_success -> warn alert
+  const normalWarnHarmonic = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 60,
+      synaptic: { state: "harmonic_success", label: "OK", detail: "Turno concluído", tool: null, target: null, error_lock: false, color: "#10b981", pulse_hz: 1.2 },
+    }),
+  );
+  assert.equal(normalWarnHarmonic.text, "Contexto em 60% — considere /compact em breve");
+
+  // normal + warn while active tool (read/think) -> keeps tool/think message
+  const normalWarnActive = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 60,
+      synaptic: { state: "read", label: "READ", detail: "Lendo", tool: "read_file", target: "a.py", error_lock: false, color: "#38bdf8", pulse_hz: 1.4 },
+    }),
+  );
+  assert.equal(normalWarnActive.text, "Lendo · read_file: a.py");
+
+  // normal + critical (85% >= 85) -> overrides think!
+  const normalCriticalThink = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 86,
+      synaptic: { state: "think", label: "THINK", detail: "Analisando...", tool: null, target: null, error_lock: false, color: "#f59e0b", pulse_hz: 2.5 },
+    }),
+  );
+  assert.equal(normalCriticalThink.visible, true);
+  assert.equal(normalCriticalThink.text, "Contexto crítico em 86% — considere /compact");
+
+  // bug_lock still wins over critical context
+  const normalBugLock = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 92,
+      last_error: "Exit code 1",
+      synaptic: { state: "bug_lock", label: "BUG", detail: "Falha", tool: "run_command", target: "pytest", error_lock: true, color: "#ef4444", pulse_hz: 4.0 },
+    }),
+  );
+  assert.equal(normalBugLock.text, "Exit code 1");
+
+  // foco: critical overrides think; warn shows during read; read below warn is hidden
+  const focoCriticalThink = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 88,
+      prefs: { cognitive_profile: "padrao", silence_mode: "foco", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      synaptic: { state: "think", label: "THINK", detail: "Analisando...", tool: null, target: null, error_lock: false, color: "#f59e0b", pulse_hz: 2.5 },
+    }),
+  );
+  assert.equal(focoCriticalThink.visible, true);
+  assert.equal(focoCriticalThink.text, "Contexto crítico em 88% — considere /compact");
+
+  const focoReadLow = resolveBubbleDisplay(
+    makeSnap({
+      context_pct: 20,
+      prefs: { cognitive_profile: "padrao", silence_mode: "foco", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      synaptic: { state: "read", label: "READ", detail: "Lendo", tool: "read_file", target: "a.py", error_lock: false, color: "#38bdf8", pulse_hz: 1.4 },
+    }),
+  );
+  assert.equal(focoReadLow.visible, false);
+
+  // pausa / silencio: hidden below critical, visible at critical and error
+  for (const mode of ["pausa", "silencio"]) {
+    const hiddenWarn = resolveBubbleDisplay(
+      makeSnap({
+        context_pct: 75,
+        prefs: { cognitive_profile: "padrao", silence_mode: mode, skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      }),
+    );
+    assert.equal(hiddenWarn.visible, false);
+
+    const shownCrit = resolveBubbleDisplay(
+      makeSnap({
+        context_pct: 90,
+        prefs: { cognitive_profile: "padrao", silence_mode: mode, skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      }),
+    );
+    assert.equal(shownCrit.visible, true);
+    assert.equal(shownCrit.text, "Contexto crítico em 90% — considere /compact");
+  }
 });

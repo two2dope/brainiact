@@ -173,11 +173,19 @@ class MemoryTests(unittest.TestCase):
             default_cofre.resolve(),
         )
 
-        # read_memory_bundle combines cofre + dream
-        bundle = read_memory_bundle(self.data_dir, today=dt.date(2026, 11, 23))
+        # read_memory_bundle combines cofre + dream using isolated temp paths
+        isolated_projects = self.tmp / "isolated_projects"
+        isolated_projects.mkdir()
+        bundle = read_memory_bundle(
+            self.data_dir,
+            today=dt.date(2026, 11, 23),
+            projects_root=isolated_projects,
+            home=str(fake_home),
+        )
         self.assertIn("cofre", bundle)
         self.assertIn("dream", bundle)
         self.assertEqual(bundle["cofre"]["next_step"], "Fechar Task 3 do Brainiact")
+        self.assertFalse(bundle["dream"]["available"])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import re
 import threading
 import time
@@ -126,6 +127,25 @@ def _safe_session_id(session_id: str) -> str:
     return cleaned or "default"
 
 
+def _safe_int(value: Any, default: int = 0) -> int:
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    if isinstance(value, bool) or value is None:
+        return default
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return default
+    return num if math.isfinite(num) else default
+
+
 def _default_synaptic(now: float | None = None) -> dict[str, Any]:
     ts = 0.0 if now is None else now
     idle = SYNAPTIC_STATES["idle"]
@@ -179,14 +199,23 @@ def _normalize_session_dict(session_id: str, raw: Any) -> dict[str, Any]:
     merged["session_id"] = session_id
     if not isinstance(merged.get("workspace_paths"), list):
         merged["workspace_paths"] = []
+    merged["context_tokens"] = max(0, _safe_int(merged.get("context_tokens")))
+    merged["context_limit"] = max(1, _safe_int(merged.get("context_limit"), 1_000_000))
+    merged["context_pct"] = _safe_float(merged.get("context_pct"))
+    merged["cache_hit_pct"] = _safe_float(merged.get("cache_hit_pct"))
+    merged["transcript_offset"] = max(0, _safe_int(merged.get("transcript_offset")))
+    merged["warned_level"] = max(0, _safe_int(merged.get("warned_level")))
+    merged["turn_errors"] = max(0, _safe_int(merged.get("turn_errors")))
+    merged["turn_tools"] = max(0, _safe_int(merged.get("turn_tools")))
+    merged["updated_at_ms"] = max(0, _safe_int(merged.get("updated_at_ms")))
     totals = merged.get("session_totals")
     if not isinstance(totals, dict):
         merged["session_totals"] = {"input": 0, "cache_read": 0, "output": 0}
     else:
         merged["session_totals"] = {
-            "input": int(totals.get("input", 0) or 0),
-            "cache_read": int(totals.get("cache_read", 0) or 0),
-            "output": int(totals.get("output", 0) or 0),
+            "input": _safe_int(totals.get("input")),
+            "cache_read": _safe_int(totals.get("cache_read")),
+            "output": _safe_int(totals.get("output")),
         }
     if not isinstance(merged.get("fleet"), list):
         merged["fleet"] = []
@@ -196,6 +225,130 @@ def _normalize_session_dict(session_id: str, raw: Any) -> dict[str, Any]:
     else:
         merged["synaptic"] = {**_default_synaptic(), **syn}
     return merged
+
+
+_FLEET_STATUS_MAP: dict[str, str] = {
+    "spawn": "running",
+    "start": "running",
+    "running": "running",
+    "tool": "running",
+    "progress": "running",
+    "waiting": "waiting",
+    "wait": "waiting",
+    "done": "done",
+    "complete": "done",
+    "completed": "done",
+    "fail": "failed",
+    "failed": "failed",
+    "error": "failed",
+}
+
+
+def apply_synaptic_state(
+    session: dict[str, Any],
+    state_name: str,
+    *,
+    tool: str | None = None,
+    target: str | None = None,
+    detail: str | None = None,
+    error_lock: bool | None = None,
+) -> dict[str, Any]:
+    """Update `session['synaptic']` in-place preserving bug lock unless cleared."""
+    current = session.get("synaptic") if isinstance(session.get("synaptic"), dict) else {}
+    resolved_name = state_name if state_name in SYNAPTIC_STATES else "idle"
+    defaults = SYNAPTIC_STATES[resolved_name]
+    now = time.time()
+
+    if error_lock is not None:
+        is_locked = bool(error_lock)
+    elif resolved_name == "bug_lock":
+        is_locked = True
+    elif resolved_name in ("harmonic_success", "idle"):
+        is_locked = False
+    else:
+        is_locked = bool(current.get("error_lock", False))
+
+    pulse = defaults["pulse_hz"]
+    updated: dict[str, Any] = {
+        "state": resolved_name,
+        "color": defaults["color"],
+        "pulse_hz": pulse,
+        "pulse_rate": pulse,
+        "label": defaults["label"],
+        "detail": detail if detail else defaults["detail"],
+        "tool": tool if tool is not None else current.get("tool"),
+        "target": target if target is not None else current.get("target"),
+        "error_lock": is_locked,
+        "timestamp": now,
+        "last_transition": int(now * 1000),
+    }
+    session["synaptic"] = updated
+    return updated
+
+
+def apply_fleet_event(
+    session: dict[str, Any],
+    event: str,
+    agent_id: str,
+    *,
+    agent_type: str = "",
+    description: str = "",
+    model: str | None = None,
+    tool_name: str | None = None,
+    error: str | None = None,
+) -> list[dict[str, Any]]:
+    """Update `session['fleet']` in-place (`running` / `waiting` / `done` / `failed`)."""
+    ev = event.strip().lower()
+    next_status = _FLEET_STATUS_MAP.get(ev, "running")
+    now_ms = int(time.time() * 1000)
+
+    raw_fleet = session.get("fleet")
+    fleet: list[dict[str, Any]] = list(raw_fleet) if isinstance(raw_fleet, list) else []
+    entry = next((item for item in fleet if isinstance(item, dict) and item.get("agent_id") == agent_id), None)
+
+    if entry is None:
+        entry = {
+            "agent_id": agent_id,
+            "agent_type": agent_type,
+            "description": description,
+            "model": model,
+            "status": next_status,
+            "tools": 0,
+            "last_tool": tool_name,
+            "error": None,
+            "started_at_ms": now_ms,
+            "updated_at_ms": now_ms,
+            "finished_at_ms": None,
+        }
+        fleet.append(entry)
+    else:
+        if agent_type:
+            entry["agent_type"] = agent_type
+        if description:
+            entry["description"] = description
+        if model is not None:
+            entry["model"] = model
+        entry["status"] = next_status
+        entry["updated_at_ms"] = now_ms
+
+    if ev in ("tool", "progress") or (tool_name is not None and ev not in ("spawn", "start")):
+        entry["tools"] = _safe_int(entry.get("tools")) + 1
+        if tool_name is not None:
+            entry["last_tool"] = tool_name
+    elif tool_name is not None:
+        entry["last_tool"] = tool_name
+
+    if next_status in ("done", "failed"):
+        entry["finished_at_ms"] = now_ms
+    if next_status == "failed" and error is not None:
+        entry["error"] = error
+    elif next_status == "done":
+        entry["error"] = None
+
+    if len(fleet) > _MAX_FLEET_ITEMS:
+        fleet = fleet[-_MAX_FLEET_ITEMS:]
+    session["fleet"] = fleet
+    return fleet
 
 
 class StateStore:
@@ -294,19 +447,20 @@ class StateStore:
             sid = raw.get("session_id")
             if not isinstance(sid, str) or not sid.strip():
                 continue
-            updated = int(raw.get("updated_at_ms") or 0)
+            updated = _safe_int(raw.get("updated_at_ms"))
             if updated <= 0:
                 try:
                     updated = int(path.stat().st_mtime * 1000)
                 except OSError:
                     updated = 0
             syn = raw.get("synaptic") if isinstance(raw.get("synaptic"), dict) else {}
+            raw_ws = raw.get("workspace_paths")
             items.append(
                 {
                     "session_id": sid,
-                    "workspace_paths": list(raw.get("workspace_paths") or []),
+                    "workspace_paths": list(raw_ws) if isinstance(raw_ws, list) else [],
                     "model_name": str(raw.get("model_name") or ""),
-                    "context_pct": float(raw.get("context_pct") or 0.0),
+                    "context_pct": _safe_float(raw.get("context_pct")),
                     "synaptic_state": str(syn.get("state") or "idle"),
                     "updated_at_ms": updated,
                 }
@@ -327,35 +481,14 @@ class StateStore:
         """Transition synaptic state for `session_id`, preserving bug lock unless cleared."""
         with self._lock:
             session = self.load_session(session_id)
-            current = session["synaptic"]
-            resolved_name = state_name if state_name in SYNAPTIC_STATES else "idle"
-            defaults = SYNAPTIC_STATES[resolved_name]
-            now = time.time()
-
-            if error_lock is not None:
-                is_locked = bool(error_lock)
-            elif resolved_name == "bug_lock":
-                is_locked = True
-            elif resolved_name in ("harmonic_success", "idle"):
-                is_locked = False
-            else:
-                is_locked = bool(current.get("error_lock", False))
-
-            pulse = defaults["pulse_hz"]
-            updated: dict[str, Any] = {
-                "state": resolved_name,
-                "color": defaults["color"],
-                "pulse_hz": pulse,
-                "pulse_rate": pulse,
-                "label": defaults["label"],
-                "detail": detail if detail else defaults["detail"],
-                "tool": tool if tool is not None else current.get("tool"),
-                "target": target if target is not None else current.get("target"),
-                "error_lock": is_locked,
-                "timestamp": now,
-                "last_transition": int(now * 1000),
-            }
-            session["synaptic"] = updated
+            updated = apply_synaptic_state(
+                session,
+                state_name,
+                tool=tool,
+                target=target,
+                detail=detail,
+                error_lock=error_lock,
+            )
             self.save_session(session_id, session)
             if self.get_active_session_id() != session_id:
                 self.set_active_session(session_id, session.get("workspace_paths"))
@@ -367,8 +500,11 @@ class StateStore:
             session = self.load_session(session_id)
             session["turn_errors"] = 0
             session["last_error"] = None
+            updated = apply_synaptic_state(session, "idle", error_lock=False)
             self.save_session(session_id, session)
-            return self.set_synaptic_state(session_id, "idle", error_lock=False)
+            if self.get_active_session_id() != session_id:
+                self.set_active_session(session_id, session.get("workspace_paths"))
+            return updated
 
     def record_fleet_event(
         self,
@@ -383,72 +519,18 @@ class StateStore:
         error: str | None = None,
     ) -> list[dict[str, Any]]:
         """Update subagent fleet lifecycle (`running` / `waiting` / `done` / `failed`)."""
-        status_map = {
-            "spawn": "running",
-            "start": "running",
-            "running": "running",
-            "tool": "running",
-            "progress": "running",
-            "waiting": "waiting",
-            "wait": "waiting",
-            "done": "done",
-            "complete": "done",
-            "completed": "done",
-            "fail": "failed",
-            "failed": "failed",
-            "error": "failed",
-        }
-        ev = event.strip().lower()
-        next_status = status_map.get(ev, "running")
-        now_ms = int(time.time() * 1000)
-
         with self._lock:
             session = self.load_session(session_id)
-            fleet: list[dict[str, Any]] = list(session.get("fleet") or [])
-            entry = next((item for item in fleet if item.get("agent_id") == agent_id), None)
-
-            if entry is None:
-                entry = {
-                    "agent_id": agent_id,
-                    "agent_type": agent_type,
-                    "description": description,
-                    "model": model,
-                    "status": next_status,
-                    "tools": 0,
-                    "last_tool": tool_name,
-                    "error": None,
-                    "started_at_ms": now_ms,
-                    "updated_at_ms": now_ms,
-                    "finished_at_ms": None,
-                }
-                fleet.append(entry)
-            else:
-                if agent_type:
-                    entry["agent_type"] = agent_type
-                if description:
-                    entry["description"] = description
-                if model is not None:
-                    entry["model"] = model
-                entry["status"] = next_status
-                entry["updated_at_ms"] = now_ms
-
-            if ev in ("tool", "progress") or (tool_name is not None and ev not in ("spawn", "start")):
-                entry["tools"] = int(entry.get("tools", 0) or 0) + 1
-                if tool_name is not None:
-                    entry["last_tool"] = tool_name
-            elif tool_name is not None:
-                entry["last_tool"] = tool_name
-
-            if next_status in ("done", "failed"):
-                entry["finished_at_ms"] = now_ms
-            if next_status == "failed" and error is not None:
-                entry["error"] = error
-            elif next_status == "done":
-                entry["error"] = None
-
-            if len(fleet) > _MAX_FLEET_ITEMS:
-                fleet = fleet[-_MAX_FLEET_ITEMS:]
-            session["fleet"] = fleet
+            fleet = apply_fleet_event(
+                session,
+                event,
+                agent_id,
+                agent_type=agent_type,
+                description=description,
+                model=model,
+                tool_name=tool_name,
+                error=error,
+            )
             self.save_session(session_id, session)
             return fleet
 

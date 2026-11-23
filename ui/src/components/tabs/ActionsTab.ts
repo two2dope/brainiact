@@ -92,9 +92,22 @@ export async function executeCompactAction(
   return { ok, mode: "clipboard", text: COMPACT_COMMAND };
 }
 
+export type HandoffHost =
+  | PromptDeliveryHost
+  | Pick<ActionsTabClient, "deliverPromptOrContext">;
+
+function isClientDeliveryHost(
+  host: HandoffHost,
+): host is Pick<ActionsTabClient, "deliverPromptOrContext"> {
+  return typeof (host as Partial<ActionsTabClient>).deliverPromptOrContext === "function";
+}
+
 export async function executeHandoffAction(
-  host: PromptDeliveryHost,
+  host: HandoffHost,
 ): Promise<DeliveryResult> {
+  if (isClientDeliveryHost(host)) {
+    return host.deliverPromptOrContext(HANDOFF_PROMPT, true);
+  }
   return deliverPromptOrContext(host, HANDOFF_PROMPT, true);
 }
 
@@ -151,6 +164,7 @@ export interface ActionsTabClient {
 export class ActionsTab implements TacticalTabPanel {
   private readonly client: ActionsTabClient;
   private snapshot: PollSnapshot | null = null;
+  private activeSessionId: string | null = null;
   private modelEl!: HTMLElement;
   private tokensEl!: HTMLElement;
   private cacheEl!: HTMLElement;
@@ -220,7 +234,11 @@ export class ActionsTab implements TacticalTabPanel {
     compactBtn.textContent = "Compactar (/compact)";
     compactBtn.title = "Sempre copia /compact para a área de transferência";
     compactBtn.addEventListener("click", () => {
-      void executeCompactAction((txt) => this.client.copyText(txt));
+      void executeCompactAction((txt) => this.client.copyText(txt)).then((res) => {
+        if (!res.ok) {
+          this.client.notifyToast("Não foi possível copiar /compact.");
+        }
+      });
     });
 
     const handoffBtn = document.createElement("button");
@@ -228,7 +246,7 @@ export class ActionsTab implements TacticalTabPanel {
     handoffBtn.className = "btn";
     handoffBtn.textContent = "Handoff (Novo chat)";
     handoffBtn.addEventListener("click", () => {
-      void this.client.deliverPromptOrContext(HANDOFF_PROMPT, true);
+      void executeHandoffAction(this.client);
     });
 
     this.copyCmdBtn = document.createElement("button");
@@ -310,6 +328,14 @@ export class ActionsTab implements TacticalTabPanel {
   }
 
   update(snapshot: PollSnapshot): void {
+    const nextSessionId = snapshot.session_id || null;
+    if (nextSessionId !== this.activeSessionId) {
+      this.activeSessionId = nextSessionId;
+      this.barsListEl.textContent = "";
+      this.consumersListEl.textContent = "";
+      this.breakdownBox.hidden = true;
+    }
+
     this.snapshot = snapshot;
     const model = snapshot.model_name || "desconhecido";
     const tokens = Number(snapshot.context_tokens || 0);

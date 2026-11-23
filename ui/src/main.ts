@@ -224,6 +224,12 @@ function bootstrap(): void {
     tabsShell.setViewMode(Boolean(client.getCapabilities()?.updateModelContext));
     client.startPolling(1000);
   });
+
+  window.addEventListener("pagehide", () => {
+    client.stopPolling();
+    gaugesGrid.destroy();
+    timerTab.destroy();
+  });
 }
 
 bootstrap();

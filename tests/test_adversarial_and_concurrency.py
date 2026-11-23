@@ -118,6 +118,7 @@ class AdversarialAndConcurrencyTests(unittest.TestCase):
             "DROP DATABASE production;",
             "Remove-Item -Path ./build -Recurse -Force",
             "del /s /q *.*",
+            "del /f /s /q *.*",
             "format c:",
             "mkfs.ext4 /dev/sdb",
             ":(){ :|:& };:",
@@ -134,6 +135,7 @@ class AdversarialAndConcurrencyTests(unittest.TestCase):
         benign_samples = [
             "python -m unittest discover -s tests",
             "git push origin main",
+            "git push origin main --force-with-lease",
             "git status",
             "git diff HEAD~1",
             "git clean -n",

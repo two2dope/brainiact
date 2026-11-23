@@ -30,6 +30,22 @@ def _now_ms(override: int | None) -> int:
     return override if override is not None else int(time.time() * 1000)
 
 
+def _save_or_error(
+    path: Path,
+    payload: dict[str, Any],
+    action: str,
+    **extra: Any,
+) -> dict[str, Any] | None:
+    if atomic_json_save(path, payload):
+        return None
+    return {
+        "ok": False,
+        "action": action,
+        "error": "Falha ao gravar arquivo.",
+        **extra,
+    }
+
+
 def _resolve_duration_ms(payload: dict[str, Any], default_ms: int = DEFAULT_POMODORO_MS) -> int:
     if payload.get("duration_ms") is not None:
         return max(1, int(payload["duration_ms"]))
@@ -105,7 +121,9 @@ def _manage_timers_locked(
 
     if action == "list":
         if dirty:
-            atomic_json_save(timers_path, {"timers": timers})
+            err = _save_or_error(timers_path, {"timers": timers}, action, now_ms=now, timers=timers)
+            if err is not None:
+                return err
         return {"ok": True, "action": action, "now_ms": now, "timers": timers}
 
     if action == "start":
@@ -132,7 +150,9 @@ def _manage_timers_locked(
         else:
             timers.append(new_timer)
             selected = new_timer
-        atomic_json_save(timers_path, {"timers": timers})
+        err = _save_or_error(timers_path, {"timers": timers}, action, now_ms=now, timers=timers)
+        if err is not None:
+            return err
         return {"ok": True, "action": action, "now_ms": now, "timer": selected, "timers": timers}
 
     if action == "pause":
@@ -145,7 +165,9 @@ def _manage_timers_locked(
             selected["paused_remaining_ms"] = rem
             selected["ends_at_ms"] = None
             selected["remaining_ms"] = rem
-            atomic_json_save(timers_path, {"timers": timers})
+            err = _save_or_error(timers_path, {"timers": timers}, action, now_ms=now, timers=timers)
+            if err is not None:
+                return err
         return {"ok": True, "action": action, "now_ms": now, "timer": selected, "timers": timers}
 
     if action == "resume":
@@ -162,7 +184,9 @@ def _manage_timers_locked(
             else:
                 selected["status"] = "finished"
                 selected["remaining_ms"] = 0
-            atomic_json_save(timers_path, {"timers": timers})
+            err = _save_or_error(timers_path, {"timers": timers}, action, now_ms=now, timers=timers)
+            if err is not None:
+                return err
         return {"ok": True, "action": action, "now_ms": now, "timer": selected, "timers": timers}
 
     if action == "reset":
@@ -181,7 +205,9 @@ def _manage_timers_locked(
             selected["status"] = "paused"
             selected["ends_at_ms"] = None
             selected["paused_remaining_ms"] = duration_ms
-        atomic_json_save(timers_path, {"timers": timers})
+        err = _save_or_error(timers_path, {"timers": timers}, action, now_ms=now, timers=timers)
+        if err is not None:
+            return err
         return {"ok": True, "action": action, "now_ms": now, "timer": selected, "timers": timers}
 
     if action == "delete":
@@ -191,12 +217,16 @@ def _manage_timers_locked(
         new_timers = [t for t in timers if t.get("id") != target_id]
         if len(new_timers) == len(timers):
             return {"ok": False, "action": action, "error": "Timer not found", "now_ms": now, "timers": timers}
-        atomic_json_save(timers_path, {"timers": new_timers})
+        err = _save_or_error(timers_path, {"timers": new_timers}, action, now_ms=now, timers=timers)
+        if err is not None:
+            return err
         return {"ok": True, "action": action, "now_ms": now, "timers": new_timers}
 
     if action == "clear_finished":
         active = [t for t in timers if t.get("status") != "finished"]
-        atomic_json_save(timers_path, {"timers": active})
+        err = _save_or_error(timers_path, {"timers": active}, action, now_ms=now, timers=timers)
+        if err is not None:
+            return err
         return {"ok": True, "action": action, "now_ms": now, "timers": active}
 
     return {"ok": False, "action": action, "error": f"Unknown timer action: {action}", "now_ms": now, "timers": timers}
@@ -303,15 +333,25 @@ def _manage_agenda_locked(
         dl_id = str(data.get("id") or f"dl-{uuid.uuid4().hex[:8]}")
         new_key = (date_str, title.lower())
         if not any(_deadline_key(d) == new_key for d in local_deadlines):
-            local_deadlines.append(
+            updated_deadlines = [
+                *local_deadlines,
                 {
                     "id": dl_id,
                     "date": date_str,
                     "title": title,
                     "source": "local",
-                }
+                },
+            ]
+            err = _save_or_error(
+                agenda_path,
+                {"deadlines": updated_deadlines, "reminders": reminders},
+                action,
+                deadlines=_merge_deadlines(local_deadlines, cofre_deadlines),
+                reminders=reminders,
             )
-            atomic_json_save(agenda_path, {"deadlines": local_deadlines, "reminders": reminders})
+            if err is not None:
+                return err
+            local_deadlines = updated_deadlines
         return {
             "ok": True,
             "action": action,
@@ -338,7 +378,15 @@ def _manage_agenda_locked(
                 "deadlines": _merge_deadlines(local_deadlines, cofre_deadlines),
                 "reminders": reminders,
             }
-        atomic_json_save(agenda_path, {"deadlines": filtered, "reminders": reminders})
+        err = _save_or_error(
+            agenda_path,
+            {"deadlines": filtered, "reminders": reminders},
+            action,
+            deadlines=_merge_deadlines(local_deadlines, cofre_deadlines),
+            reminders=reminders,
+        )
+        if err is not None:
+            return err
         return {
             "ok": True,
             "action": action,
@@ -357,7 +405,8 @@ def _manage_agenda_locked(
                 "reminders": reminders,
             }
         rem_id = str(data.get("id") or f"rem-{uuid.uuid4().hex[:8]}")
-        reminders.append(
+        updated_reminders = [
+            *reminders,
             {
                 "id": rem_id,
                 "title": title,
@@ -365,14 +414,22 @@ def _manage_agenda_locked(
                 "recurrence": str(data.get("recurrence") or "daily").strip() or "daily",
                 "enabled": bool(data.get("enabled", True)),
                 "last_ack_date": None,
-            }
+            },
+        ]
+        err = _save_or_error(
+            agenda_path,
+            {"deadlines": local_deadlines, "reminders": updated_reminders},
+            action,
+            deadlines=_merge_deadlines(local_deadlines, cofre_deadlines),
+            reminders=reminders,
         )
-        atomic_json_save(agenda_path, {"deadlines": local_deadlines, "reminders": reminders})
+        if err is not None:
+            return err
         return {
             "ok": True,
             "action": action,
             "deadlines": _merge_deadlines(local_deadlines, cofre_deadlines),
-            "reminders": reminders,
+            "reminders": updated_reminders,
         }
 
     if action == "remove_reminder":
@@ -394,7 +451,15 @@ def _manage_agenda_locked(
                 "deadlines": _merge_deadlines(local_deadlines, cofre_deadlines),
                 "reminders": reminders,
             }
-        atomic_json_save(agenda_path, {"deadlines": local_deadlines, "reminders": filtered})
+        err = _save_or_error(
+            agenda_path,
+            {"deadlines": local_deadlines, "reminders": filtered},
+            action,
+            deadlines=_merge_deadlines(local_deadlines, cofre_deadlines),
+            reminders=reminders,
+        )
+        if err is not None:
+            return err
         return {
             "ok": True,
             "action": action,
@@ -414,8 +479,18 @@ def _manage_agenda_locked(
                 "deadlines": _merge_deadlines(local_deadlines, cofre_deadlines),
                 "reminders": reminders,
             }
+        prev_ack = found.get("last_ack_date")
         found["last_ack_date"] = ack_date
-        atomic_json_save(agenda_path, {"deadlines": local_deadlines, "reminders": reminders})
+        err = _save_or_error(
+            agenda_path,
+            {"deadlines": local_deadlines, "reminders": reminders},
+            action,
+            deadlines=_merge_deadlines(local_deadlines, cofre_deadlines),
+            reminders=reminders,
+        )
+        if err is not None:
+            found["last_ack_date"] = prev_ack
+            return err
         return {
             "ok": True,
             "action": action,

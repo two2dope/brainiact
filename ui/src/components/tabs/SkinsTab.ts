@@ -10,8 +10,11 @@ export interface SkinsTabClient {
 export class SkinsTab implements TacticalTabPanel {
   private readonly client: SkinsTabClient;
   private readonly cardButtons = new Map<string, HTMLButtonElement>();
+  private inheritBtn!: HTMLButtonElement;
   private globalBtn!: HTMLButtonElement;
   private activeSkinId = "brainiact-neon";
+  private globalSkinId = "brainiact-neon";
+  private sessionSkin: string | null = null;
   private activeSessionId: string | null = null;
   private scopeHintEl!: HTMLElement;
 
@@ -48,6 +51,15 @@ export class SkinsTab implements TacticalTabPanel {
     const footer = document.createElement("div");
     footer.className = "skins-footer";
 
+    this.inheritBtn = document.createElement("button");
+    this.inheritBtn.type = "button";
+    this.inheritBtn.className = "btn";
+    this.inheritBtn.textContent = "Herdar global";
+    this.inheritBtn.hidden = true;
+    this.inheritBtn.addEventListener("click", () => {
+      void this.clearSessionSkin();
+    });
+
     this.globalBtn = document.createElement("button");
     this.globalBtn.type = "button";
     this.globalBtn.className = "btn";
@@ -56,7 +68,7 @@ export class SkinsTab implements TacticalTabPanel {
       void this.applyGlobalSkin();
     });
 
-    footer.append(this.globalBtn);
+    footer.append(this.inheritBtn, this.globalBtn);
     card.append(header, gallery, footer);
     stack.append(card);
     container.append(stack);
@@ -64,10 +76,19 @@ export class SkinsTab implements TacticalTabPanel {
 
   update(snapshot: PollSnapshot): void {
     this.activeSessionId = snapshot.session_id || null;
-    this.activeSkinId = snapshot.skin || snapshot.prefs?.skin || "brainiact-neon";
-    this.scopeHintEl.textContent = this.activeSessionId
-      ? `Sessão ${this.activeSessionId.slice(0, 8)}`
-      : "Padrão global";
+    this.globalSkinId = snapshot.prefs?.skin || "brainiact-neon";
+    this.sessionSkin = snapshot.session_skin || null;
+    this.activeSkinId = snapshot.skin || this.sessionSkin || this.globalSkinId;
+
+    if (this.activeSessionId) {
+      this.scopeHintEl.textContent = this.sessionSkin
+        ? `Skin da sessão: ${this.activeSkinId} (override da sessão)`
+        : `Skin da sessão: ${this.activeSkinId} (padrão global)`;
+    } else {
+      this.scopeHintEl.textContent = `Padrão global: ${this.globalSkinId}`;
+    }
+
+    this.inheritBtn.hidden = !(this.activeSessionId && this.sessionSkin);
 
     for (const [id, btn] of this.cardButtons) {
       btn.setAttribute("aria-pressed", id === this.activeSkinId ? "true" : "false");
@@ -124,6 +145,9 @@ export class SkinsTab implements TacticalTabPanel {
 
   private async applySessionSkin(skin: SkinMeta): Promise<void> {
     this.activeSkinId = skin.id;
+    if (this.activeSessionId) {
+      this.sessionSkin = skin.id;
+    }
     for (const [id, btn] of this.cardButtons) {
       btn.setAttribute("aria-pressed", id === skin.id ? "true" : "false");
     }
@@ -144,9 +168,25 @@ export class SkinsTab implements TacticalTabPanel {
     }
   }
 
+  private async clearSessionSkin(): Promise<void> {
+    if (!this.activeSessionId) {
+      return;
+    }
+    try {
+      await this.client.setPrefs({ session_id: this.activeSessionId, skin: null });
+      this.client.notifyToast("Sessão voltou a herdar o padrão global.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao herdar skin global.";
+      this.client.notifyToast(msg);
+    }
+  }
+
   private async applyGlobalSkin(): Promise<void> {
     try {
       await this.client.setPrefs({ skin: this.activeSkinId });
+      if (this.activeSessionId && this.sessionSkin !== null) {
+        await this.client.setPrefs({ session_id: this.activeSessionId, skin: null });
+      }
       this.client.notifyToast(`Padrão global definido: ${this.activeSkinId}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erro ao salvar skin global.";
