@@ -379,7 +379,7 @@ export function shouldAutoPinSession(
     viewMode === "aux_pane" &&
     !alreadyAutoPinned &&
     currentPinned === null &&
-    Boolean(incomingSessionId)
+    Boolean(incomingSessionId && incomingSessionId.trim())
   );
 }
 
@@ -421,6 +421,7 @@ export class PollCoordinator {
 
   pinSessionQuiet(sessionId: string | null): void {
     this.selectedSessionId = sessionId && sessionId.trim() ? sessionId.trim() : null;
+    this.pollGeneration += 1;
   }
 
   invalidate(): void {
@@ -491,8 +492,19 @@ export class PollCoordinator {
   }
 }
 
+export interface McpAppBridge {
+  ontoolinput?: App["ontoolinput"];
+  ontoolresult?: App["ontoolresult"];
+  onhostcontextchanged?: App["onhostcontextchanged"];
+  connect(): Promise<unknown>;
+  getHostContext(): McpUiHostContext | undefined;
+  getHostCapabilities?(): McpUiHostCapabilities | undefined;
+  callServerTool: App["callServerTool"];
+  updateModelContext: App["updateModelContext"];
+}
+
 export class McpAppClient {
-  private readonly app: App;
+  private readonly app: McpAppBridge;
   private readonly queue: RequestQueue;
   private readonly pollCoordinator = new PollCoordinator();
   private snapshot: PollSnapshot;
@@ -509,8 +521,8 @@ export class McpAppClient {
   private readonly toastListeners = new Set<(message: string) => void>();
   private readonly themeListeners = new Set<() => void>();
 
-  constructor() {
-    this.app = new App({ name: "Brainiact", version: "1.0.0" }, {});
+  constructor(app?: McpAppBridge) {
+    this.app = app ?? new App({ name: "Brainiact", version: "1.0.0" }, {});
     this.queue = new RequestQueue(4);
     this.snapshot = createInitialSnapshot();
   }
@@ -544,6 +556,17 @@ export class McpAppClient {
       if (ctx?.theme) {
         this.notifyTheme();
       }
+      if (
+        shouldAutoPinSession(
+          this.getViewMode(),
+          this.pollCoordinator.getSelectedSessionId(),
+          this.snapshot.session_id,
+          this.hasAutoPinned,
+        )
+      ) {
+        this.hasAutoPinned = true;
+        this.pollCoordinator.pinSessionQuiet(this.snapshot.session_id);
+      }
       await this.pollOnce(true);
     } catch {
       this.connected = false;
@@ -555,7 +578,11 @@ export class McpAppClient {
   }
 
   getCapabilities(): McpUiHostCapabilities | undefined {
-    return this.connected ? this.app.getHostCapabilities() : undefined;
+    try {
+      return this.app.getHostCapabilities?.();
+    } catch {
+      return undefined;
+    }
   }
 
   getViewMode(): "aux_pane" | "global" {
@@ -681,6 +708,11 @@ export class McpAppClient {
   async pinSession(sessionId: string | null): Promise<void> {
     this.hasAutoPinned = true;
     await this.selectSession(sessionId);
+  }
+
+  pinSessionLocally(sessionId: string | null): void {
+    this.hasAutoPinned = true;
+    this.pollCoordinator.pinSessionQuiet(sessionId);
   }
 
   applyTimers(timers: TimerItem[], nowMs: number): void {

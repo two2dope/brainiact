@@ -143,6 +143,14 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
+export function hasTurnError(snapshot: PollSnapshot): boolean {
+  return (
+    Number(snapshot.turn_errors || 0) > 0 ||
+    Boolean(snapshot.synaptic?.error_lock) ||
+    snapshot.synaptic?.state === "bug_lock"
+  );
+}
+
 export interface GaugesMountTarget {
   leftWing: HTMLElement;
   rightWing: HTMLElement;
@@ -220,7 +228,7 @@ export class GaugesGrid {
       root.setAttribute("aria-label", "Mostradores de Sessão");
 
       const wingsRow = document.createElement("div");
-      wingsRow.className = "gauges-trio";
+      wingsRow.className = "gauges-trio gauges-trio-fallback";
       leftWing = document.createElement("div");
       leftWing.className = "cockpit-wing cockpit-wing-left";
       rightWing = document.createElement("div");
@@ -482,7 +490,8 @@ export class GaugesGrid {
     this.ctxModelBtn.type = "button";
     this.ctxModelBtn.className = "hero-model-badge telemetry-model-btn";
     this.ctxModelBtn.textContent = "modelo —";
-    this.ctxModelBtn.title = "Modelo ativo (clique para copiar)";
+    this.ctxModelBtn.disabled = true;
+    this.ctxModelBtn.title = "Modelo ativo ainda não reportado";
     this.ctxModelBtn.addEventListener("click", () => {
       if (this.currentModelName) {
         callbacks.onModelClick?.(this.currentModelName);
@@ -533,9 +542,10 @@ export class GaugesGrid {
     this.ctxDialBtn.title = `Contexto: ${formatInt(tokens)} / ${formatInt(limit)} (${pct.toFixed(1)}%). Clique para abrir Raio-X /context`;
 
     this.ctxModelBtn.textContent = modelLabel;
+    this.ctxModelBtn.disabled = !this.currentModelName;
     this.ctxModelBtn.title = this.currentModelName
       ? `Modelo ativo: ${this.currentModelName} (clique para copiar)`
-      : "Modelo ativo (clique para copiar)";
+      : "Modelo ativo ainda não reportado";
     this.ctxTokensEl.textContent = `${formatInt(tokens)} / ${formatInt(limit)}`;
     this.ctxCacheEl.textContent = `Cache ${cachePct.toFixed(1)}%`;
     this.ctxCacheEl.title = `Taxa de cache hit da sessão: ${cachePct.toFixed(1)}%`;
@@ -550,7 +560,7 @@ export class GaugesGrid {
     // 2. Turno
     const tools = Math.max(0, Number(snapshot.turn_tools || 0));
     const errors = Math.max(0, Number(snapshot.turn_errors || 0));
-    const hasError = errors > 0 || Boolean(snapshot.synaptic?.error_lock);
+    const hasError = hasTurnError(snapshot);
     this.turnCard.dataset.error = hasError ? "true" : "false";
 
     const turnPct = tools > 0 ? Math.min(100, Math.max(12, tools * 2)) : 0;

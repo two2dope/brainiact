@@ -135,11 +135,25 @@ export class FleetStrip {
     }
   }
 
+  private prefersReducedMotion(): boolean {
+    try {
+      return (
+        typeof matchMedia === "function" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+    } catch {
+      return false;
+    }
+  }
+
   public highlight(): void {
     if (this.root.hidden) {
       return;
     }
-    this.root.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    this.root.scrollIntoView?.({
+      behavior: this.prefersReducedMotion() ? "auto" : "smooth",
+      block: "nearest",
+    });
     this.root.classList?.remove("is-highlighted");
     this.root.classList?.add("is-highlighted");
     if (this.highlightTimer !== null) {
@@ -149,5 +163,12 @@ export class FleetStrip {
       this.root.classList?.remove("is-highlighted");
       this.highlightTimer = null;
     }, 1400);
+  }
+
+  public destroy(): void {
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
   }
 }

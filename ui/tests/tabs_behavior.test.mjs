@@ -6,6 +6,7 @@ import {
   shouldAutoPinSession,
 } from "../src/bridge/mcpClient.ts";
 import { SKIN_META } from "../src/assets/skins.ts";
+import { FleetStrip } from "../src/components/FleetStrip.ts";
 import { MascotStage } from "../src/components/MascotStage.ts";
 import { SkinsTab } from "../src/components/tabs/SkinsTab.ts";
 import {
@@ -22,17 +23,20 @@ import {
   computeTimerProgress,
   extractActivityBasename,
   formatSessionTotalsCompact,
+  hasTurnError,
 } from "../src/components/GaugesGrid.ts";
 import {
   derivePalette,
   destroyKubaiIcon,
   mountKubaiIcon,
+  relativeLuminance,
   setKubaiAccent,
   setKubaiHover,
   tint,
 } from "../src/icons/kubaiEngine.ts";
 import { TAB_KUBAI_ICONS } from "../src/icons/tabIcons.ts";
 import {
+  ActionsTab,
   COMPACT_COMMAND,
   CONTEXT_CATEGORIES_ORDER,
   CONTEXT_QUOTA_NOTE,
@@ -593,6 +597,21 @@ function createDomStub() {
       this.focused = false;
       this._textContent = "";
       this._innerHTML = "";
+      this.classList = {
+        add: (...tokens) => {
+          const set = new Set(this.className.split(/\s+/).filter(Boolean));
+          for (const t of tokens) set.add(t);
+          this.className = [...set].join(" ");
+        },
+        remove: (...tokens) => {
+          const drop = new Set(tokens);
+          this.className = this.className
+            .split(/\s+/)
+            .filter((t) => t && !drop.has(t))
+            .join(" ");
+        },
+        contains: (token) => this.className.split(/\s+/).filter(Boolean).includes(token),
+      };
     }
     get textContent() {
       return this._textContent;
@@ -693,6 +712,10 @@ function createDomStub() {
     const attrMatch = selector.match(/^\[([^=\]]+)="([^"]+)"\]$/);
     if (attrMatch) {
       return el.getAttribute(attrMatch[1]) === attrMatch[2];
+    }
+    const attrPresence = selector.match(/^\[([^=\]]+)\]$/);
+    if (attrPresence) {
+      return el.getAttribute(attrPresence[1]) !== null;
     }
     return el.tagName.toLowerCase() === selector.toLowerCase();
   }
@@ -1249,6 +1272,310 @@ test("V1.2 SkinsTab pins active session when applying session skin and exposes P
     const footerBtns = container.querySelector(".skins-footer").children;
     assert.ok(footerBtns[0].title.includes("override"));
     assert.ok(footerBtns[1].title.includes("padrão"));
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+function makeTabSnapshot(overrides = {}) {
+  return {
+    changed: true,
+    mtime: 10,
+    session_id: "sess-A",
+    workspace_paths: ["C:\\repo"],
+    model_name: "gemini-3-pro",
+    context_tokens: 1000,
+    context_limit: 1_000_000,
+    context_pct: 0.1,
+    cache_hit_pct: 0,
+    session_totals: { input: 1000, cache_read: 0, output: 0 },
+    turn_tools: 3,
+    turn_errors: 0,
+    last_error: null,
+    last_cmd: "npm test",
+    last_file: "main.ts",
+    skin: "brainiact-neon",
+    session_skin: null,
+    synaptic: {
+      state: "idle",
+      color: "#00f0ff",
+      pulse_hz: 0.8,
+      label: "IDLE",
+      detail: "",
+      tool: null,
+      target: null,
+      error_lock: false,
+    },
+    fleet: [],
+    prefs: {
+      cognitive_profile: "padrao",
+      silence_mode: "normal",
+      skin: "brainiact-neon",
+      context_preset: "50/70/85",
+      sound_enabled: true,
+    },
+    shortcuts: [],
+    recent_sessions: [],
+    ...overrides,
+  };
+}
+
+test("V1.2 ActionsTab.openBreakdown() fences stale-session responses and resets loading button cleanly", async () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    let resolveStale;
+    let resolveFresh;
+    const calls = [];
+    const toasts = [];
+
+    const tab = new ActionsTab({
+      callTool(name, args) {
+        calls.push({ name, args });
+        return new Promise((resolve) => {
+          if (calls.length === 1) resolveStale = resolve;
+          else resolveFresh = resolve;
+        });
+      },
+      async copyText() {
+        return true;
+      },
+      async deliverPromptOrContext() {
+        return { ok: true, mode: "clipboard", text: "" };
+      },
+      notifyToast(msg) {
+        toasts.push(msg);
+      },
+    });
+
+    tab.mount(container);
+    tab.update(makeTabSnapshot({ session_id: "sess-A" }));
+    tab.openBreakdown();
+
+    const xrayBtn = container.querySelector(".btn-primary");
+    assert.equal(xrayBtn.disabled, true);
+    assert.equal(xrayBtn.textContent, "Analisando...");
+
+    // Switch session mid-flight -> must cancel/fence stale request and reset button
+    tab.update(makeTabSnapshot({ session_id: "sess-B" }));
+    assert.equal(xrayBtn.disabled, false);
+    assert.equal(xrayBtn.textContent, "Raio-X /context");
+
+    const breakdownPanel = container.querySelectorAll(".panel-card")[1];
+    assert.equal(breakdownPanel.hidden, true);
+
+    // Start a new request for sess-B, then resolve stale sess-A first
+    tab.openBreakdown();
+    assert.equal(xrayBtn.disabled, true);
+    resolveStale({
+      model_name: "stale-model",
+      categories: { user_input: { tokens: 999, pct_of_context: 99 } },
+      top_consumers: [{ step_index: 1, category: "user_input", label: "STALE_A", approx_tokens: 999 }],
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    // Stale response must be ignored: panel still hidden and button still waiting on sess-B
+    assert.equal(breakdownPanel.hidden, true);
+    assert.equal(xrayBtn.disabled, true);
+    assert.equal(container.querySelector(".consumers-list").children.length, 0);
+
+    // Resolve sess-B -> renders sess-B and re-enables button
+    resolveFresh({
+      model_name: "fresh-model",
+      categories: { tool_outputs: { tokens: 200, pct_of_context: 20 } },
+      top_consumers: [{ step_index: 1, category: "tool_outputs", label: "FRESH_B", approx_tokens: 200 }],
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.equal(breakdownPanel.hidden, false);
+    assert.equal(xrayBtn.disabled, false);
+    assert.equal(xrayBtn.textContent, "Raio-X /context");
+    assert.equal(toasts.length, 0);
+    assert.equal(
+      container.querySelector(".consumers-list").children[0].children[0].textContent,
+      "FRESH_B",
+    );
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 SkinsTab.applySessionSkin() locks session locally before setPrefs (no double poll) and reverts optimistic state on error", async () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const log = [];
+    const toasts = [];
+    let shouldReject = false;
+
+    const tab = new SkinsTab({
+      isSessionPinned() {
+        return false;
+      },
+      pinSessionLocally(sid) {
+        log.push(`pinLocally:${sid}`);
+      },
+      async pinSession(sid) {
+        log.push(`pinSession:${sid}`);
+      },
+      async setPrefs(patch) {
+        log.push(`setPrefs:${patch.skin}:${patch.session_id}`);
+        if (shouldReject) {
+          throw new Error("Falha de rede");
+        }
+      },
+      notifyToast(msg) {
+        toasts.push(msg);
+      },
+    });
+
+    tab.mount(container);
+    tab.update(makeTabSnapshot({ session_id: "sess-1", skin: "brainiact-neon", session_skin: null }));
+
+    const cards = container.querySelectorAll(".skin-card");
+    assert.equal(cards[0].getAttribute("aria-pressed"), "true");
+    assert.equal(cards[1].getAttribute("aria-pressed"), "false");
+
+    // Success path: pinSessionLocally runs BEFORE setPrefs, and pinSession is NOT called
+    cards[1].dispatch("click");
+    await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(log, ["pinLocally:sess-1", "setPrefs:aero-glass:sess-1"]);
+    assert.equal(cards[1].getAttribute("aria-pressed"), "true");
+    assert.equal(cards[0].getAttribute("aria-pressed"), "false");
+
+    // Error path: reverts optimistic aria-pressed and activeSkinId/sessionSkin
+    log.length = 0;
+    toasts.length = 0;
+    shouldReject = true;
+    cards[2].dispatch("click");
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.equal(cards[1].getAttribute("aria-pressed"), "true");
+    assert.equal(cards[2].getAttribute("aria-pressed"), "false");
+    assert.deepEqual(toasts, ["Falha de rede"]);
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 FleetStrip.highlight() respects prefers-reduced-motion and GaugesGrid hasTurnError / model button / fallback wrapper", () => {
+  const prevDoc = globalThis.document;
+  const prevMatchMedia = globalThis.matchMedia;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    // 1. FleetStrip.highlight()
+    const fleetHost = stubDoc.createElement("div");
+    const strip = new FleetStrip(fleetHost);
+    const root = fleetHost.querySelector(".fleet-strip");
+    const scrollCalls = [];
+    root.scrollIntoView = (opts) => scrollCalls.push(opts);
+
+    // Hidden when no fleet -> no-op
+    strip.update(makeTabSnapshot({ fleet: [] }));
+    strip.highlight();
+    assert.equal(scrollCalls.length, 0);
+
+    // Visible fleet with reduced motion = false -> smooth
+    globalThis.matchMedia = () => ({ matches: false });
+    strip.update(makeTabSnapshot({ fleet: [{ id: "a1", status: "running" }] }));
+    strip.highlight();
+    assert.deepEqual(scrollCalls[0], { behavior: "smooth", block: "nearest" });
+    assert.equal(root.classList.contains("is-highlighted"), true);
+
+    // Visible fleet with reduced motion = true -> auto
+    globalThis.matchMedia = () => ({ matches: true });
+    strip.highlight();
+    assert.deepEqual(scrollCalls[1], { behavior: "auto", block: "nearest" });
+    strip.destroy?.();
+
+    // 2. hasTurnError parity + model button disabled state + fallback wrapper
+    assert.equal(hasTurnError(makeTabSnapshot({ turn_errors: 0, synaptic: { state: "idle", error_lock: false, color: "#00f0ff", pulse_hz: 0.8, label: "IDLE", detail: "", tool: null, target: null } })), false);
+    assert.equal(hasTurnError(makeTabSnapshot({ turn_errors: 2 })), true);
+    assert.equal(hasTurnError(makeTabSnapshot({ synaptic: { state: "idle", error_lock: true, color: "#ef4444", pulse_hz: 3, label: "ERR", detail: "", tool: null, target: null } })), true);
+    assert.equal(hasTurnError(makeTabSnapshot({ synaptic: { state: "bug_lock", error_lock: false, color: "#ef4444", pulse_hz: 3, label: "BUG", detail: "", tool: null, target: null } })), true);
+
+    const gridHost = stubDoc.createElement("div");
+    const grid = new GaugesGrid(gridHost);
+    const fallbackRow = gridHost.querySelector(".gauges-trio-fallback");
+    assert.ok(fallbackRow, "Expected standalone GaugesGrid fallback to mount .gauges-trio-fallback");
+    assert.equal(fallbackRow.children.length, 2);
+
+    const modelBtn = gridHost.querySelector(".telemetry-model-btn");
+    const turnDial = gridHost.querySelectorAll(".cockpit-dial")[1];
+
+    grid.update(makeTabSnapshot({ model_name: "", turn_errors: 0, synaptic: { state: "bug_lock", error_lock: false, color: "#ef4444", pulse_hz: 3, label: "BUG", detail: "", tool: null, target: null } }));
+    assert.equal(modelBtn.disabled, true);
+    assert.equal(modelBtn.title, "Modelo ativo ainda não reportado");
+    assert.equal(turnDial.dataset.error, "true");
+
+    grid.update(makeTabSnapshot({ model_name: "claude-opus-4" }));
+    assert.equal(modelBtn.disabled, false);
+    assert.equal(modelBtn.title, "Modelo ativo: claude-opus-4 (clique para copiar)");
+    assert.equal(turnDial.dataset.error, "false");
+
+    grid.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.matchMedia = prevMatchMedia;
+  }
+});
+
+test("V1.2 kubaiEngine dark-mode whites luminance fallback uses deep marks on bright cyan (#00F0FF, #38BDF8, #22D3EE) and #fff on #2563EB", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    assert.ok(relativeLuminance("#FFFFFF") > 0.99);
+    assert.ok(relativeLuminance("#000000") < 0.01);
+
+    const whiteMarkEl = stubDoc.createElement("g");
+    whiteMarkEl.setAttribute("stroke", "#fff");
+    whiteMarkEl.setAttribute("data-w", "stroke");
+
+    const svgStub = stubDoc.createElement("svg");
+    svgStub.append(stubDoc.createElement("defs"));
+    svgStub.append(whiteMarkEl);
+
+    const host = {
+      _innerHTML: "",
+      set innerHTML(val) {
+        this._innerHTML = val;
+      },
+      get innerHTML() {
+        return this._innerHTML;
+      },
+      querySelector(sel) {
+        return sel === "svg" ? svgStub : null;
+      },
+    };
+
+    const inst = mountKubaiIcon(TAB_KUBAI_ICONS.prompts, 1, host, "#00F0FF", false);
+    for (const brightCyan of ["#00F0FF", "#38BDF8", "#22D3EE"]) {
+      setKubaiAccent(inst, brightCyan, false);
+      const pal = derivePalette(brightCyan, false);
+      const expectedDeep = tint("#2F6FE0", pal.edge.slice(1).match(/.{2}/g).map((x) => Number.parseInt(x, 16)));
+      assert.equal(
+        whiteMarkEl.getAttribute("stroke"),
+        expectedDeep,
+        `Expected ${brightCyan} in dark mode to use deep mark ${expectedDeep}`,
+      );
+      assert.notEqual(whiteMarkEl.getAttribute("stroke"), "#fff");
+    }
+
+    // Deep cobalt keeps #fff in dark mode
+    setKubaiAccent(inst, "#2563EB", false);
+    assert.equal(whiteMarkEl.getAttribute("stroke"), "#fff");
+
+    destroyKubaiIcon(inst);
   } finally {
     globalThis.document = prevDoc;
   }

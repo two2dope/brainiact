@@ -94,6 +94,14 @@ function rgb(h: string): number[] {
   return [1, 3, 5].map((i) => Number.parseInt(norm.slice(i, i + 2), 16));
 }
 
+export function relativeLuminance(hexColor: string): number {
+  const channels = rgb(hexColor).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
 export function tint(src: string, sel: number[]): string {
   const s = rgb(src);
   return hex(
@@ -517,6 +525,7 @@ function render(inst: KubaiInstance, phaseInfo?: { out: boolean; e: number }): v
   }
 
   const deep = inst.palette.deepMarks;
+  const useDeepWhiteMarks = deep || relativeLuminance(tint("#7FAEFF", p.c)) > 0.34;
   const key = hex(p.c) + hex(p.e) + String(deep);
   if (inst.painted === key) return;
   inst.painted = key;
@@ -528,7 +537,7 @@ function render(inst: KubaiInstance, phaseInfo?: { out: boolean; e: number }): v
   for (const el of inst.whites) {
     const attr = el.getAttribute("data-w");
     if (attr) {
-      el.setAttribute(attr, deep ? tint("#2F6FE0", p.e) : "#fff");
+      el.setAttribute(attr, useDeepWhiteMarks ? tint("#2F6FE0", p.e) : "#fff");
     }
   }
   for (const stop of inst.pures) {

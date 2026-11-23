@@ -6,6 +6,7 @@ export interface SkinsTabClient {
   setPrefs(patch: Record<string, unknown>): Promise<void>;
   notifyToast(message: string): void;
   pinSession?(sessionId: string | null): Promise<void>;
+  pinSessionLocally?(sessionId: string | null): void;
   isSessionPinned?(): boolean;
 }
 
@@ -149,8 +150,12 @@ export class SkinsTab implements TacticalTabPanel {
   }
 
   private async applySessionSkin(skin: SkinMeta): Promise<void> {
+    const prevActiveSkinId = this.activeSkinId;
+    const prevSessionSkin = this.sessionSkin;
+    const targetSid = this.activeSessionId;
+
     this.activeSkinId = skin.id;
-    if (this.activeSessionId) {
+    if (targetSid) {
       this.sessionSkin = skin.id;
     }
     for (const [id, btn] of this.cardButtons) {
@@ -158,19 +163,29 @@ export class SkinsTab implements TacticalTabPanel {
     }
     try {
       const patch: Record<string, unknown> = { skin: skin.id };
-      if (this.activeSessionId) {
-        patch.session_id = this.activeSessionId;
+      let pinnedLocally = false;
+      if (targetSid) {
+        patch.session_id = targetSid;
+        if (!this.client.isSessionPinned?.() && typeof this.client.pinSessionLocally === "function") {
+          this.client.pinSessionLocally(targetSid);
+          pinnedLocally = true;
+        }
       }
       await this.client.setPrefs(patch);
-      if (this.activeSessionId && !this.client.isSessionPinned?.()) {
-        await this.client.pinSession?.(this.activeSessionId);
+      if (targetSid && !pinnedLocally && !this.client.isSessionPinned?.()) {
+        await this.client.pinSession?.(targetSid);
       }
       this.client.notifyToast(
-        this.activeSessionId
+        targetSid
           ? `Skin da sessão: ${skin.name}`
           : `Skin padrão: ${skin.name}`,
       );
     } catch (err) {
+      this.activeSkinId = prevActiveSkinId;
+      this.sessionSkin = prevSessionSkin;
+      for (const [id, btn] of this.cardButtons) {
+        btn.setAttribute("aria-pressed", id === prevActiveSkinId ? "true" : "false");
+      }
       const msg = err instanceof Error ? err.message : "Erro ao aplicar skin.";
       this.client.notifyToast(msg);
     }

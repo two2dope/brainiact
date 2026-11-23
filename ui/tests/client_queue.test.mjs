@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  McpAppClient,
   PollCoordinator,
   RequestQueue,
   deliverPromptOrContext,
+  shouldAutoPinSession,
 } from "../src/bridge/mcpClient.ts";
 
 test("RequestQueue enforces max 4 concurrent in-flight calls across 10 tasks", async () => {
@@ -254,4 +256,198 @@ test("PollCoordinator queues pendingForcedPoll when poll(true) arrives during in
   assert.equal(applied.length, 1);
   assert.equal(applied[0].synaptic.state, "idle");
   assert.equal(coord.getLastMtime(), 20);
+});
+
+test("shouldAutoPinSession rejects whitespace-only incomingSessionId", () => {
+  assert.equal(shouldAutoPinSession("aux_pane", null, "   ", false), false);
+  assert.equal(shouldAutoPinSession("aux_pane", null, "\t\n", false), false);
+  assert.equal(shouldAutoPinSession("aux_pane", null, "sess-1", false), true);
+});
+
+test("PollCoordinator.pinSessionQuiet trims empty strings to null and bumps pollGeneration to fence stale in-flight poll", async () => {
+  const coord = new PollCoordinator();
+  coord.setLastMtime(100);
+  const d1 = deferred();
+  const applied = [];
+
+  // Start an unpinned background poll
+  const pUnpinned = coord.poll(
+    false,
+    () => d1.promise,
+    (snap) => applied.push(snap),
+  );
+
+  // Mid-flight, auto-pin or pinSessionLocally locks sess-A quietly
+  coord.pinSessionQuiet("   ");
+  assert.equal(coord.getSelectedSessionId(), null);
+  coord.pinSessionQuiet("  sess-A  ");
+  assert.equal(coord.getSelectedSessionId(), "sess-A");
+  assert.equal(coord.getLastMtime(), 100);
+
+  // Stale unpinned poll resolves with sess-B and higher mtime=999 -> must be discarded!
+  d1.resolve({
+    changed: true,
+    mtime: 999,
+    session_id: "sess-B",
+    synaptic: { state: "code" },
+  });
+  await pUnpinned;
+
+  assert.equal(applied.length, 0);
+  assert.equal(coord.getLastMtime(), 100);
+});
+
+function makeSnap(sessionId, mtime = 10, state = "idle") {
+  return {
+    changed: true,
+    mtime,
+    session_id: sessionId,
+    workspace_paths: [],
+    model_name: "gemini-3-pro",
+    context_tokens: 100,
+    context_limit: 1_000_000,
+    context_pct: 0.01,
+    cache_hit_pct: 0,
+    session_totals: { input: 100, cache_read: 0, output: 0 },
+    turn_tools: 0,
+    turn_errors: 0,
+    last_error: null,
+    last_cmd: "",
+    last_file: "",
+    skin: "brainiact-neon",
+    synaptic: {
+      state,
+      color: "#00f0ff",
+      pulse_hz: 0.8,
+      label: "IDLE",
+      detail: "",
+      tool: null,
+      target: null,
+      error_lock: false,
+    },
+    fleet: [],
+    prefs: {
+      cognitive_profile: "padrao",
+      silence_mode: "normal",
+      skin: "brainiact-neon",
+      context_preset: "50/70/85",
+      sound_enabled: true,
+    },
+    shortcuts: [],
+    recent_sessions: [],
+  };
+}
+
+test("McpAppClient.connect() auto-pins sess-A from ontoolresult during connect() and polls sess-A explicitly", async () => {
+  const toolCalls = [];
+  const mockApp = {
+    ontoolinput: undefined,
+    ontoolresult: undefined,
+    onhostcontextchanged: undefined,
+    getHostCapabilities() {
+      return { updateModelContext: { text: {} }, serverTools: {} };
+    },
+    getHostContext() {
+      return undefined;
+    },
+    async connect() {
+      // Simulate host delivering initial tool result BEFORE connect() resolves (while connected === false)
+      mockApp.ontoolresult?.({
+        structuredContent: makeSnap("sess-A", 50, "think"),
+      });
+    },
+    async callServerTool(req) {
+      toolCalls.push(req);
+      if (req.name === "app_poll_state") {
+        return { structuredContent: makeSnap("sess-A", 55, "idle") };
+      }
+      if (req.name === "app_manage_timers") {
+        return { structuredContent: { ok: true, now_ms: 1000, timers: [] } };
+      }
+      return { structuredContent: { ok: true } };
+    },
+    async updateModelContext() {
+      return {};
+    },
+  };
+
+  const client = new McpAppClient(mockApp);
+  await client.connect();
+
+  assert.equal(client.isConnected(), true);
+  assert.equal(client.getViewMode(), "aux_pane");
+  assert.equal(client.isSessionPinned(), true);
+  assert.equal(client.getPinnedSessionId(), "sess-A");
+
+  const pollCall = toolCalls.find((c) => c.name === "app_poll_state");
+  assert.ok(pollCall, "Expected app_poll_state during connect()");
+  assert.deepEqual(pollCall.arguments, { session_id: "sess-A" });
+});
+
+test("McpAppClient.pinSessionLocally locks session without extra poll and fences stale in-flight unpinned poll returning sess-B", async () => {
+  const d2 = deferred();
+  const d3 = deferred();
+  const toolCalls = [];
+  let pollSeq = 0;
+  const mockApp = {
+    ontoolinput: undefined,
+    ontoolresult: undefined,
+    onhostcontextchanged: undefined,
+    getHostCapabilities() {
+      return { serverTools: {} };
+    },
+    getHostContext() {
+      return undefined;
+    },
+    async connect() {},
+    async callServerTool(req) {
+      toolCalls.push(req);
+      if (req.name === "app_poll_state") {
+        pollSeq += 1;
+        if (pollSeq === 1) {
+          return { structuredContent: makeSnap("sess-A", 10, "idle") };
+        }
+        if (pollSeq === 2) {
+          return d2.promise;
+        }
+        return d3.promise;
+      }
+      return { structuredContent: { ok: true, now_ms: 1000, timers: [] } };
+    },
+    async updateModelContext() {
+      return {};
+    },
+  };
+
+  const client = new McpAppClient(mockApp);
+  await client.connect();
+  assert.equal(client.getSnapshot().session_id, "sess-A");
+  assert.equal(client.isSessionPinned(), false);
+
+  // Start an unpinned poll and wait one microtask so RequestQueue dispatches callServerTool
+  const inFlightPoll = client.pollOnce(false);
+  await Promise.resolve();
+  const pollCountBefore = toolCalls.filter((c) => c.name === "app_poll_state").length;
+  assert.equal(pollCountBefore, 2);
+
+  // Lock locally (e.g. from SkinsTab before setPrefs) — must NOT fire an extra pollOnce
+  client.pinSessionLocally("sess-A");
+  assert.equal(client.isSessionPinned(), true);
+  assert.equal(client.getPinnedSessionId(), "sess-A");
+  assert.equal(toolCalls.filter((c) => c.name === "app_poll_state").length, 2);
+
+  // Stale unpinned poll resolves with sess-B and mtime=999 -> must be discarded!
+  d2.resolve({ structuredContent: makeSnap("sess-B", 999, "code") });
+  await inFlightPoll;
+
+  assert.equal(client.getSnapshot().session_id, "sess-A");
+  assert.equal(client.getSnapshot().mtime, 10);
+
+  // Subsequent poll must use session_id: "sess-A" and since_mtime: 10 (not 999)
+  const pNext = client.pollOnce(false);
+  d3.resolve({ structuredContent: { changed: false, mtime: 10 } });
+  await pNext;
+
+  const thirdPoll = toolCalls.filter((c) => c.name === "app_poll_state")[2];
+  assert.deepEqual(thirdPoll.arguments, { session_id: "sess-A", since_mtime: 10 });
 });

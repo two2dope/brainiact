@@ -174,6 +174,7 @@ export class ActionsTab implements TacticalTabPanel {
   private consumersListEl!: HTMLElement;
   private quotaNoteEl!: HTMLElement;
   private xrayLoading = false;
+  private breakdownSeq = 0;
 
   constructor(client: ActionsTabClient) {
     this.client = client;
@@ -310,6 +311,10 @@ export class ActionsTab implements TacticalTabPanel {
     const nextSessionId = snapshot.session_id || null;
     if (nextSessionId !== this.activeSessionId) {
       this.activeSessionId = nextSessionId;
+      this.breakdownSeq += 1;
+      this.xrayLoading = false;
+      this.xrayBtn.disabled = false;
+      this.xrayBtn.textContent = "Raio-X /context";
       this.barsListEl.textContent = "";
       this.consumersListEl.textContent = "";
       this.breakdownBox.hidden = true;
@@ -342,24 +347,33 @@ export class ActionsTab implements TacticalTabPanel {
     if (this.xrayLoading) {
       return;
     }
+    const seq = ++this.breakdownSeq;
+    const sid = this.snapshot?.session_id;
     this.xrayLoading = true;
     this.xrayBtn.disabled = true;
     this.xrayBtn.textContent = "Analisando...";
     try {
-      const sid = this.snapshot?.session_id;
       const args: Record<string, unknown> = sid ? { session_id: sid } : {};
       const raw = await this.client.callTool<ContextBreakdownResponse>(
         "app_read_context_breakdown",
         args,
       );
+      if (seq !== this.breakdownSeq) {
+        return;
+      }
       this.renderBreakdown(normalizeContextBreakdown(raw));
     } catch (err) {
+      if (seq !== this.breakdownSeq) {
+        return;
+      }
       const msg = err instanceof Error ? err.message : "Falha ao ler /context.";
       this.client.notifyToast(msg);
     } finally {
-      this.xrayLoading = false;
-      this.xrayBtn.disabled = false;
-      this.xrayBtn.textContent = "Raio-X /context";
+      if (seq === this.breakdownSeq) {
+        this.xrayLoading = false;
+        this.xrayBtn.disabled = false;
+        this.xrayBtn.textContent = "Raio-X /context";
+      }
     }
   }
 

@@ -4,7 +4,7 @@ import "./styles/layout.css";
 import { getSkinAsset } from "./assets/skins.ts";
 import { McpAppClient, type PollSnapshot, type RecentSession } from "./bridge/mcpClient.ts";
 import { FleetStrip } from "./components/FleetStrip.ts";
-import { GaugesGrid } from "./components/GaugesGrid.ts";
+import { GaugesGrid, hasTurnError } from "./components/GaugesGrid.ts";
 import { MascotStage } from "./components/MascotStage.ts";
 import { TabsShell } from "./components/TabsShell.ts";
 import { ActionsTab } from "./components/tabs/ActionsTab.ts";
@@ -165,11 +165,7 @@ function bootstrap(): void {
         actionsTab.openBreakdown();
       },
       onTurnClick: (snapshot) => {
-        const isErr =
-          snapshot.synaptic?.state === "bug_lock" ||
-          Boolean(snapshot.synaptic?.error_lock) ||
-          Boolean(snapshot.last_error);
-        if (isErr) {
+        if (hasTurnError(snapshot)) {
           const parts = ["Investigue o erro atual do turno na sessão."];
           if (snapshot.last_error) parts.push(`Erro: ${snapshot.last_error}`);
           if (snapshot.last_cmd) parts.push(`Comando: ${snapshot.last_cmd}`);
@@ -216,13 +212,6 @@ function bootstrap(): void {
     initialIsLight,
   );
 
-  sessionSelect.addEventListener("change", () => {
-    const val = sessionSelect.value;
-    if (val) {
-      void client.pinSession(val);
-    }
-  });
-
   const syncPinButton = (snapshot: PollSnapshot): void => {
     const hasSession = Boolean(snapshot.session_id);
     sessionPinBtn.hidden = !hasSession;
@@ -236,6 +225,14 @@ function bootstrap(): void {
       ? "Sessão fixada no painel (skin travada nesta conversa). Clique para seguir a conversa ativa automaticamente"
       : "Seguindo a conversa ativa automaticamente. Clique para fixar esta sessão e travar a skin";
   };
+
+  sessionSelect.addEventListener("change", () => {
+    const val = sessionSelect.value;
+    if (val) {
+      void client.pinSession(val);
+      syncPinButton(client.getSnapshot());
+    }
+  });
 
   sessionPinBtn.addEventListener("click", () => {
     const current = client.getSnapshot();
@@ -356,6 +353,7 @@ function bootstrap(): void {
 
   window.addEventListener("pagehide", () => {
     client.stopPolling();
+    fleetStrip.destroy();
     gaugesGrid.destroy();
     timerTab.destroy();
     tabsShell.destroy();
