@@ -140,9 +140,10 @@ function bootstrap(): void {
   });
 
   const initialSkinMeta = getSkinAsset(client.getSnapshot().skin || client.getSnapshot().prefs?.skin);
+  const initialIsLight = document.documentElement.dataset.theme === "light";
   tabsShell.setThemeAccent(
-    initialSkinMeta.accent,
-    document.documentElement.dataset.theme === "light",
+    initialIsLight ? initialSkinMeta.lightAccent : initialSkinMeta.accent,
+    initialIsLight,
   );
 
   sessionSelect.addEventListener("change", () => {
@@ -171,9 +172,10 @@ function bootstrap(): void {
     const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
     shell.dataset.skin = skinMeta.id;
     shell.dataset.synaptic = snapshot.synaptic?.state || "idle";
+    const isLight = document.documentElement.dataset.theme === "light";
     tabsShell.setThemeAccent(
-      skinMeta.accent,
-      document.documentElement.dataset.theme === "light",
+      isLight ? skinMeta.lightAccent : skinMeta.accent,
+      isLight,
     );
 
     const profile = (snapshot.prefs?.cognitive_profile || "padrao").toLowerCase();
@@ -233,9 +235,10 @@ function bootstrap(): void {
   client.subscribeTheme(() => {
     const snap = client.getSnapshot();
     const skinMeta = getSkinAsset(snap.skin || snap.prefs?.skin);
+    const isLight = document.documentElement.dataset.theme === "light";
     tabsShell.setThemeAccent(
-      skinMeta.accent,
-      document.documentElement.dataset.theme === "light",
+      isLight ? skinMeta.lightAccent : skinMeta.accent,
+      isLight,
     );
   });
 

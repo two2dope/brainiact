@@ -117,12 +117,12 @@ export function mute(h: string, sat: number, dark: number): string {
   return hex(c.map((v) => (v + (g - v) * sat) * (1 - dark)));
 }
 
-function derivePalette(accentHex: string, isLightTheme: boolean): KubaiPalette {
+export function derivePalette(accentHex: string, isLightTheme: boolean): KubaiPalette {
   const base = normalizeHex(accentHex);
   if (isLightTheme) {
     return {
-      fill: mute(base, 0, 0.08),
-      edge: mute(base, 0.04, 0.28),
+      fill: soften(base, 0.05),
+      edge: mute(base, 0, 0.22),
       deepMarks: true,
     };
   }
@@ -489,14 +489,9 @@ function cancelRaf(id: number): void {
 }
 
 // ---------- Runtime ----------
-function targetOf(inst: KubaiInstance): KubaiPose {
+function targetOf(inst: KubaiInstance): Record<string, number> {
   const h = inst.hover > 0;
-  const t = inst.icon.target(h, inst.s);
-  return {
-    ...t,
-    c: rgb(inst.palette.fill),
-    e: rgb(inst.palette.edge),
-  };
+  return inst.icon.target(h, inst.s);
 }
 
 function render(inst: KubaiInstance, phaseInfo?: { out: boolean; e: number }): void {
@@ -560,19 +555,31 @@ function go(inst: KubaiInstance): void {
   inst.raf = 0;
 
   if (isReducedMotion() || typeof requestAnimationFrame !== "function") {
-    inst.cur = to;
+    inst.cur = {
+      ...to,
+      c: inst.cur.c,
+      e: inst.cur.e,
+    };
     render(inst);
     return;
   }
 
-  const from = inst.cur;
+  const from: Record<string, number> = {};
+  for (const k of Object.keys(to)) {
+    const val = inst.cur[k];
+    from[k] = typeof val === "number" ? val : to[k];
+  }
   const t0 = nowMs();
   const out = inst.hover === 0;
   const tick = (now: number) => {
     if (inst.destroyed) return;
     const raw = Math.min(1, (now - t0) / DUR);
     const eased = EASE(raw);
-    inst.cur = interp(from, to, eased);
+    inst.cur = {
+      ...interp(from, to, eased),
+      c: inst.cur.c,
+      e: inst.cur.e,
+    };
     render(inst, { out, e: eased });
     if (raw < 1) {
       inst.raf = scheduleRaf(tick);
@@ -614,7 +621,11 @@ export function mountKubaiIcon<T extends Record<string, number>>(
       cur: { c: rgb(palette.fill), e: rgb(palette.edge) },
       destroyed: false,
     };
-    inst.cur = targetOf(inst);
+    inst.cur = {
+      ...targetOf(inst),
+      c: rgb(palette.fill),
+      e: rgb(palette.edge),
+    };
     return inst;
   }
 
@@ -677,7 +688,11 @@ export function mountKubaiIcon<T extends Record<string, number>>(
     cur: { c: rgb(palette.fill), e: rgb(palette.edge) },
     destroyed: false,
   };
-  inst.cur = targetOf(inst);
+  inst.cur = {
+    ...targetOf(inst),
+    c: rgb(palette.fill),
+    e: rgb(palette.edge),
+  };
   render(inst);
   return inst;
 }

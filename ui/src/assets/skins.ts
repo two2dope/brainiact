@@ -19,6 +19,7 @@ export interface SkinMeta {
   name: string;
   tagline: string;
   accent: string;
+  lightAccent: string;
   secondary: string;
   src: string;
 }
@@ -29,6 +30,7 @@ export const SKIN_META: readonly SkinMeta[] = [
     name: "Brainiact Neon",
     tagline: "Cúpula cristal · cérebro ciano & magenta",
     accent: "#00f0ff",
+    lightAccent: "#0e6b84",
     secondary: "#ff007f",
     src: brainiactNeonSrc,
   },
@@ -37,6 +39,7 @@ export const SKIN_META: readonly SkinMeta[] = [
     name: "Aero Glass",
     tagline: "Cúpula azul-gelo · titânio polido",
     accent: "#38bdf8",
+    lightAccent: "#0369a1",
     secondary: "#e0f2fe",
     src: aeroGlassSrc,
   },
@@ -45,6 +48,7 @@ export const SKIN_META: readonly SkinMeta[] = [
     name: "Milspec Radar",
     tagline: "Cúpula fumê · fósforo tático",
     accent: "#4ade80",
+    lightAccent: "#157338",
     secondary: "#f59e0b",
     src: milspecRadarSrc,
   },
@@ -53,6 +57,7 @@ export const SKIN_META: readonly SkinMeta[] = [
     name: "Obsidian Gold",
     tagline: "Cúpula obsidiana · ametista & ouro",
     accent: "#facc15",
+    lightAccent: "#8a4f0a",
     secondary: "#a855f7",
     src: obsidianGoldSrc,
   },
@@ -61,6 +66,7 @@ export const SKIN_META: readonly SkinMeta[] = [
     name: "Industrial",
     tagline: "Cúpula rebitada · âmbar & cobre",
     accent: "#facc15",
+    lightAccent: "#9a3412",
     secondary: "#f97316",
     src: industrialSrc,
   },

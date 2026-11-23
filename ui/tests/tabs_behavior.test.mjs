@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  TabsShell,
   TACTICAL_TABS,
   computeTabClickTransition,
   getViewDeliveryMeta,
@@ -9,11 +10,20 @@ import {
   resolveTabFromView,
 } from "../src/components/TabsShell.ts";
 import {
+  GaugesGrid,
   computeArcOffset,
   computeTimerProgress,
   extractActivityBasename,
   formatSessionTotalsCompact,
 } from "../src/components/GaugesGrid.ts";
+import {
+  derivePalette,
+  destroyKubaiIcon,
+  mountKubaiIcon,
+  setKubaiAccent,
+  setKubaiHover,
+  tint,
+} from "../src/icons/kubaiEngine.ts";
 import { TAB_KUBAI_ICONS } from "../src/icons/tabIcons.ts";
 import {
   COMPACT_COMMAND,
@@ -452,6 +462,22 @@ test("V1.1 GaugesGrid: extractActivityBasename strips Windows/POSIX paths and pr
     extractActivityBasename("C:\\Users\\Thomáz\\Projetos\\brainiact\\"),
     "brainiact",
   );
+  assert.equal(
+    extractActivityBasename('"C:\\Program Files\\Brainiact App\\run_tests.py"'),
+    "run_tests.py",
+  );
+  assert.equal(
+    extractActivityBasename('python "C:\\Program Files\\Brainiact App\\run_tests.py" --fast'),
+    'python "run_tests.py" --fast',
+  );
+  assert.equal(
+    extractActivityBasename("pytest /Users/dev/project/tests/test_api.py -q"),
+    "pytest test_api.py -q",
+  );
+  assert.equal(
+    extractActivityBasename('bash "/Users/dev/my scripts/deploy.sh" --dry-run'),
+    'bash "deploy.sh" --dry-run',
+  );
   assert.equal(extractActivityBasename("pytest -q"), "pytest -q");
   assert.equal(extractActivityBasename("Sem atividade no turno"), "Sem atividade no turno");
   assert.equal(extractActivityBasename(""), "");
@@ -522,5 +548,387 @@ test("V1.1 Kubai Icons: TAB_KUBAI_ICONS covers all 8 TACTICAL_TABS and evaluates
       def.draw(rest, {}, {});
       def.draw(hover, {}, {});
     });
+  }
+});
+
+function hexToRelativeLuminance(hexColor) {
+  const clean = hexColor.replace(/^#/, "");
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = Number.parseInt(clean.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastOnWhite(hexColor) {
+  const lum = hexToRelativeLuminance(hexColor);
+  return 1.05 / (lum + 0.05);
+}
+
+function createDomStub() {
+  class StubElement {
+    constructor(tagName, namespaceURI = null) {
+      this.tagName = tagName;
+      this.namespaceURI = namespaceURI;
+      this.children = [];
+      this.parentNode = null;
+      this.attrs = new Map();
+      this.dataset = {};
+      this.listeners = new Map();
+      this.className = "";
+      this.id = "";
+      this.type = "";
+      this.title = "";
+      this.hidden = false;
+      this.tabIndex = 0;
+      this.focused = false;
+      this._textContent = "";
+      this._innerHTML = "";
+    }
+    get textContent() {
+      return this._textContent;
+    }
+    set textContent(val) {
+      this._textContent = String(val ?? "");
+      if (this._textContent === "") {
+        this.children = [];
+      }
+    }
+    get innerHTML() {
+      return this._innerHTML;
+    }
+    set innerHTML(val) {
+      this._innerHTML = String(val ?? "");
+    }
+    setAttribute(name, value) {
+      const str = String(value);
+      this.attrs.set(name, str);
+      if (name === "class") {
+        this.className = str;
+      } else if (name === "id") {
+        this.id = str;
+      } else if (name.startsWith("data-")) {
+        const camel = name
+          .slice(5)
+          .replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        this.dataset[camel] = str;
+      }
+    }
+    getAttribute(name) {
+      if (name === "class") return this.className || null;
+      if (name === "id") return this.id || null;
+      return this.attrs.has(name) ? this.attrs.get(name) : null;
+    }
+    append(...nodes) {
+      for (const node of nodes) {
+        if (node && typeof node === "object") {
+          node.parentNode = this;
+          this.children.push(node);
+        }
+      }
+    }
+    appendChild(node) {
+      this.append(node);
+      return node;
+    }
+    addEventListener(type, fn) {
+      const list = this.listeners.get(type) ?? [];
+      list.push(fn);
+      this.listeners.set(type, list);
+    }
+    dispatch(type, eventOverrides = {}) {
+      let prevented = false;
+      const ev = {
+        type,
+        target: this,
+        preventDefault() {
+          prevented = true;
+        },
+        get defaultPrevented() {
+          return prevented;
+        },
+        ...eventOverrides,
+      };
+      for (const fn of this.listeners.get(type) ?? []) {
+        fn(ev);
+      }
+      return ev;
+    }
+    focus() {
+      this.focused = true;
+      this.dispatch("focus");
+    }
+    querySelector(selector) {
+      return this.querySelectorAll(selector)[0] ?? null;
+    }
+    querySelectorAll(selector) {
+      const results = [];
+      const visit = (node) => {
+        for (const child of node.children) {
+          if (matchesSelector(child, selector)) {
+            results.push(child);
+          }
+          visit(child);
+        }
+      };
+      visit(this);
+      return results;
+    }
+  }
+
+  function matchesSelector(el, selector) {
+    if (selector.startsWith(".")) {
+      const cls = selector.slice(1);
+      return el.className.split(/\s+/).includes(cls);
+    }
+    const attrMatch = selector.match(/^\[([^=\]]+)="([^"]+)"\]$/);
+    if (attrMatch) {
+      return el.getAttribute(attrMatch[1]) === attrMatch[2];
+    }
+    return el.tagName.toLowerCase() === selector.toLowerCase();
+  }
+
+  let activeFocusEl = null;
+  class TrackingStubElement extends StubElement {
+    focus() {
+      if (activeFocusEl && activeFocusEl !== this) {
+        activeFocusEl.focused = false;
+        activeFocusEl.dispatch("blur");
+      }
+      activeFocusEl = this;
+      super.focus();
+    }
+  }
+
+  return {
+    documentElement: new TrackingStubElement("html"),
+    createElement(tag) {
+      return new TrackingStubElement(tag);
+    },
+    createElementNS(ns, tag) {
+      return new TrackingStubElement(tag, ns);
+    },
+  };
+}
+
+test("V1.1 Kubai Engine: tint, derivePalette contrast, Node fallback, hover, mid-hover accent, and destroy", () => {
+  assert.equal(tint("#5393FF", [14, 107, 132]), "#0E6B84");
+
+  const darkPal = derivePalette("#00f0ff", false);
+  assert.match(darkPal.fill, /^#[0-9A-F]{6}$/);
+  assert.match(darkPal.edge, /^#[0-9A-F]{6}$/);
+  assert.equal(darkPal.deepMarks, true);
+
+  for (const lightAccent of ["#0e6b84", "#0369a1", "#157338", "#8a4f0a", "#9a3412"]) {
+    const lightPal = derivePalette(lightAccent, true);
+    assert.match(lightPal.fill, /^#[0-9A-F]{6}$/);
+    assert.match(lightPal.edge, /^#[0-9A-F]{6}$/);
+    assert.ok(
+      contrastOnWhite(lightPal.fill) >= 4.5,
+      `Expected light fill ${lightPal.fill} (from ${lightAccent}) to keep >= 4.5:1 AA contrast on #fff, got ${contrastOnWhite(lightPal.fill).toFixed(2)}`,
+    );
+    assert.ok(
+      contrastOnWhite(lightPal.edge) >= 7.0,
+      `Expected light edge ${lightPal.edge} (from ${lightAccent}) to stay crisp >= 7:1 on #fff, got ${contrastOnWhite(lightPal.edge).toFixed(2)}`,
+    );
+  }
+
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCancelRaf = globalThis.cancelAnimationFrame;
+  const prevMatchMedia = globalThis.matchMedia;
+  const rafQueue = new Map();
+  let nextRafId = 1;
+
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.requestAnimationFrame = (cb) => {
+    const id = nextRafId++;
+    rafQueue.set(id, cb);
+    return id;
+  };
+  globalThis.cancelAnimationFrame = (id) => {
+    rafQueue.delete(id);
+  };
+
+  try {
+    const inst = mountKubaiIcon(TAB_KUBAI_ICONS.acoes, 0, {}, "#00F0FF", false);
+    assert.equal(inst.destroyed, false);
+    assert.equal(inst.hover, 0);
+    assert.equal(inst.cur.o, 0);
+
+    // Start hover animation so RAF is pending
+    setKubaiHover(inst, true);
+    assert.equal(inst.hover, 1);
+    assert.ok(inst.raf > 0, "Expected RAF to be scheduled when hover starts");
+
+    // Switch accent mid-hover
+    setKubaiAccent(inst, "#8a4f0a", true);
+    const expectedPal = derivePalette("#8a4f0a", true);
+    assert.equal(inst.palette.fill, expectedPal.fill);
+    assert.equal(inst.palette.edge, expectedPal.edge);
+    const cAfterAccent = [...inst.cur.c];
+    const eAfterAccent = [...inst.cur.e];
+
+    // Fire pending RAF tick; geometry advances, colors must NOT revert to old accent
+    const [[firstId, firstTick]] = [...rafQueue.entries()];
+    assert.equal(typeof firstTick, "function");
+    rafQueue.delete(firstId);
+    firstTick(performance.now() + 230);
+    assert.deepEqual(inst.cur.c, cAfterAccent);
+    assert.deepEqual(inst.cur.e, eAfterAccent);
+    assert.ok(typeof inst.cur.o === "number" && inst.cur.o > 0, "Geometry should animate forward");
+
+    // Destroy cancels pending RAF and ignores subsequent calls
+    destroyKubaiIcon(inst);
+    assert.equal(inst.destroyed, true);
+    assert.equal(inst.raf, 0);
+    assert.equal(rafQueue.size, 0);
+    setKubaiHover(inst, false);
+    assert.equal(inst.hover, 1);
+  } finally {
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCancelRaf;
+    globalThis.matchMedia = prevMatchMedia;
+  }
+});
+
+test("V1.1 TabsShell DOM: ARIA tablist structure, drawer toggle, keyboard nav, touch/focus isolation, memoization, and destroy", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const activated = [];
+    const panels = Object.fromEntries(
+      TACTICAL_TABS.map((tab) => [
+        tab.id,
+        {
+          mount(el) {
+            el.dataset.mounted = tab.id;
+          },
+          onActivate() {
+            activated.push(tab.id);
+          },
+        },
+      ]),
+    );
+
+    const shell = new TabsShell(container, panels);
+    const root = container.querySelector(".tabs-shell");
+    assert.ok(root);
+    assert.equal(root.dataset.drawer, "closed");
+    assert.equal(shell.isDrawerOpen(), false);
+
+    // .tabs-bar contains .tabs-list (role="tablist") and .tabs-drawer-toggle outside tablist
+    const tabsBar = root.querySelector(".tabs-bar");
+    const tabList = root.querySelector('[role="tablist"]');
+    const toggleBtn = root.querySelector(".tabs-drawer-toggle");
+    assert.ok(tabsBar);
+    assert.ok(tabList);
+    assert.ok(toggleBtn);
+    assert.equal(tabsBar.getAttribute("role"), null);
+    assert.equal(tabList.getAttribute("aria-label"), "Caixa Tática");
+    assert.equal(tabList.children.length, 8);
+    assert.ok(tabsBar.children.includes(tabList));
+    assert.ok(tabsBar.children.includes(toggleBtn));
+    assert.ok(!tabList.children.includes(toggleBtn));
+    assert.equal(toggleBtn.getAttribute("aria-expanded"), "false");
+
+    const tabBtns = tabList.children;
+    for (const btn of tabBtns) {
+      assert.equal(btn.getAttribute("role"), "tab");
+      assert.equal(btn.getAttribute("aria-expanded"), null);
+      assert.equal(btn.getAttribute("aria-selected"), "false");
+    }
+    assert.equal(tabBtns[0].tabIndex, 0);
+    assert.equal(tabBtns[1].tabIndex, -1);
+
+    // Click inactive tab -> opens drawer, selects only clicked tab
+    tabBtns[2].dispatch("click");
+    assert.equal(shell.isDrawerOpen(), true);
+    assert.equal(shell.getActiveTab(), "cola");
+    assert.equal(root.dataset.drawer, "open");
+    assert.equal(toggleBtn.getAttribute("aria-expanded"), "true");
+    assert.equal(tabBtns[2].getAttribute("aria-selected"), "true");
+    assert.equal(tabBtns[0].getAttribute("aria-selected"), "false");
+    assert.deepEqual(activated, ["cola"]);
+
+    // Re-click active tab -> collapses
+    tabBtns[2].dispatch("click");
+    assert.equal(shell.isDrawerOpen(), false);
+    assert.equal(root.dataset.drawer, "closed");
+    assert.equal(toggleBtn.getAttribute("aria-expanded"), "false");
+
+    // Toggle button opens and closes cleanly
+    toggleBtn.dispatch("click");
+    assert.equal(shell.isDrawerOpen(), true);
+    toggleBtn.dispatch("click");
+    assert.equal(shell.isDrawerOpen(), false);
+
+    // Keyboard navigation updates active tab, focus, and roving tabIndex
+    tabBtns[2].dispatch("keydown", { key: "ArrowRight" });
+    assert.equal(shell.getActiveTab(), "timer");
+    assert.equal(tabBtns[3].tabIndex, 0);
+    assert.equal(tabBtns[2].tabIndex, -1);
+    assert.equal(tabBtns[3].focused, true);
+
+    tabBtns[3].dispatch("keydown", { key: "ArrowLeft" });
+    assert.equal(shell.getActiveTab(), "cola");
+    assert.equal(tabBtns[2].tabIndex, 0);
+
+    tabBtns[2].dispatch("keydown", { key: "End" });
+    assert.equal(shell.getActiveTab(), "ajustes");
+    assert.equal(tabBtns[7].tabIndex, 0);
+
+    tabBtns[7].dispatch("keydown", { key: "Home" });
+    assert.equal(shell.getActiveTab(), "acoes");
+    assert.equal(tabBtns[0].tabIndex, 0);
+
+    // Hover vs focus isolation & touch ignore
+    const inst0 = shell.kubaiInstances[0];
+    tabBtns[0].focus();
+    assert.equal(inst0.hover, 1);
+    tabBtns[0].dispatch("pointerenter", { pointerType: "mouse" });
+    tabBtns[0].dispatch("pointerleave", { pointerType: "mouse" });
+    assert.equal(inst0.hover, 1, "pointerleave must not drop keyboard focus animation");
+    tabBtns[0].dispatch("blur");
+    assert.equal(inst0.hover, 0);
+
+    tabBtns[0].dispatch("pointerenter", { pointerType: "touch" });
+    assert.equal(inst0.hover, 0, "touch pointerenter must not trigger hover");
+
+    // setThemeAccent memoizes identical calls
+    shell.setThemeAccent("#0e6b84", true);
+    inst0.painted = "sentinel";
+    shell.setThemeAccent("#0e6b84", true);
+    assert.equal(inst0.painted, "sentinel", "Identical setThemeAccent call should be a no-op");
+    shell.setThemeAccent("#00f0ff", false);
+    assert.notEqual(inst0.painted, "sentinel", "Changed accent/theme should repaint");
+
+    // destroy cleans up all kubai instances
+    shell.destroy();
+    assert.ok(shell.kubaiInstances.every((inst) => inst.destroyed));
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.1 GaugesGrid DOM: turnRingEl is wrapped in <g transform='rotate(-90 30 30)'>", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const grid = new GaugesGrid(container);
+    const ring = container.querySelector(".dial-pulse-ring");
+    assert.ok(ring);
+    assert.equal(ring.getAttribute("transform"), null);
+    assert.ok(ring.parentNode);
+    assert.equal(ring.parentNode.tagName.toLowerCase(), "g");
+    assert.equal(ring.parentNode.getAttribute("transform"), "rotate(-90 30 30)");
+    grid.destroy();
+  } finally {
+    globalThis.document = prevDoc;
   }
 });

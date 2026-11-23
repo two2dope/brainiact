@@ -128,6 +128,8 @@ export class TabsShell {
   private viewMode: "aux_pane" | "global" = "aux_pane";
   private modeHintText = "";
   private initialViewApplied = false;
+  private lastAccentHex = "";
+  private lastIsLight: boolean | null = null;
 
   constructor(container: HTMLElement, panels: Record<TabId, TacticalTabPanel>) {
     this.panels = panels;
@@ -139,8 +141,11 @@ export class TabsShell {
 
     const tabBar = document.createElement("div");
     tabBar.className = "tabs-bar";
-    tabBar.setAttribute("role", "tablist");
-    tabBar.setAttribute("aria-label", "Caixa Tática");
+
+    const tabsList = document.createElement("div");
+    tabsList.className = "tabs-list";
+    tabsList.setAttribute("role", "tablist");
+    tabsList.setAttribute("aria-label", "Caixa Tática");
 
     const isLight =
       typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
@@ -173,10 +178,35 @@ export class TabsShell {
       labelEl.textContent = tab.label;
 
       btn.append(iconEl, labelEl);
-      btn.addEventListener("pointerenter", () => setKubaiHover(kubaiInst, true));
-      btn.addEventListener("pointerleave", () => setKubaiHover(kubaiInst, false));
-      btn.addEventListener("focus", () => setKubaiHover(kubaiInst, true));
-      btn.addEventListener("blur", () => setKubaiHover(kubaiInst, false));
+
+      let isHovered = false;
+      let isFocused = false;
+      const syncKubaiHover = (): void => {
+        setKubaiHover(kubaiInst, isHovered || isFocused);
+      };
+
+      btn.addEventListener("pointerenter", (ev) => {
+        if ((ev as PointerEvent).pointerType === "touch") {
+          return;
+        }
+        isHovered = true;
+        syncKubaiHover();
+      });
+      btn.addEventListener("pointerleave", (ev) => {
+        if ((ev as PointerEvent).pointerType === "touch") {
+          return;
+        }
+        isHovered = false;
+        syncKubaiHover();
+      });
+      btn.addEventListener("focus", () => {
+        isFocused = true;
+        syncKubaiHover();
+      });
+      btn.addEventListener("blur", () => {
+        isFocused = false;
+        syncKubaiHover();
+      });
       btn.addEventListener("click", () => {
         const next = computeTabClickTransition(this.activeTab, this.drawerOpen, tab.id);
         this.activeTab = next.activeTab;
@@ -191,7 +221,7 @@ export class TabsShell {
       });
 
       this.tabButtons.set(tab.id, btn);
-      tabBar.append(btn);
+      tabsList.append(btn);
     });
 
     this.drawerToggleBtn = document.createElement("button");
@@ -204,7 +234,7 @@ export class TabsShell {
         this.panels[this.activeTab].onActivate?.();
       }
     });
-    tabBar.append(this.drawerToggleBtn);
+    tabBar.append(tabsList, this.drawerToggleBtn);
 
     this.modeNoteEl = document.createElement("div");
     this.modeNoteEl.className = "tabs-mode-note";
@@ -257,6 +287,11 @@ export class TabsShell {
   }
 
   setThemeAccent(accentHex: string, isLight: boolean): void {
+    if (this.lastAccentHex === accentHex && this.lastIsLight === isLight) {
+      return;
+    }
+    this.lastAccentHex = accentHex;
+    this.lastIsLight = isLight;
     for (const inst of this.kubaiInstances) {
       setKubaiAccent(inst, accentHex, isLight);
     }
@@ -309,7 +344,6 @@ export class TabsShell {
       const panelEl = this.tabPanelsEl.get(tab.id);
       if (btn) {
         btn.setAttribute("aria-selected", isSelected ? "true" : "false");
-        btn.setAttribute("aria-expanded", isSelected ? "true" : "false");
         btn.tabIndex = isFocusedTab ? 0 : -1;
       }
       if (panelEl) {

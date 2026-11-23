@@ -17,25 +17,38 @@ function formatInt(tokens: number): string {
   return Math.max(0, Math.round(tokens)).toLocaleString("pt-BR");
 }
 
+function basenameOf(pathStr: string): string {
+  const parts = pathStr.split(/[\\/]/).filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : pathStr;
+}
+
 export function extractActivityBasename(raw: string): string {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) {
     return "";
   }
+  const unquoted =
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+      ? trimmed.slice(1, -1).trim()
+      : trimmed;
+
   const isPathLike =
-    /^[a-zA-Z]:[\\/]/.test(trimmed) ||
-    /^(\\\\|\/|\.\.?[\\/])/.test(trimmed) ||
-    (!/\s/.test(trimmed) && /[\\/]/.test(trimmed));
+    /^[a-zA-Z]:[\\/]/.test(unquoted) ||
+    /^(\\\\|\/|\.\.?[\\/])/.test(unquoted) ||
+    (!/\s/.test(unquoted) && /[\\/]/.test(unquoted));
 
   if (isPathLike) {
-    const parts = trimmed.split(/[\\/]/).filter(Boolean);
-    return parts.length > 0 ? parts[parts.length - 1] : trimmed;
+    return basenameOf(unquoted);
   }
 
-  return trimmed.replace(/[a-zA-Z]:[\\/][^\s"']+/g, (match) => {
-    const parts = match.split(/[\\/]/).filter(Boolean);
-    return parts.length > 0 ? parts[parts.length - 1] : match;
-  });
+  return trimmed
+    .replace(/"([a-zA-Z]:[\\/][^"]+)"/g, (_, inner: string) => `"${basenameOf(inner)}"`)
+    .replace(/'([a-zA-Z]:[\\/][^']+)'/g, (_, inner: string) => `'${basenameOf(inner)}'`)
+    .replace(/[a-zA-Z]:[\\/][^\s"']+/g, (match) => basenameOf(match))
+    .replace(/"((?:\.\.?\/|\/)[^"]+)"/g, (_, inner: string) => `"${basenameOf(inner)}"`)
+    .replace(/'((?:\.\.?\/|\/)[^']+)'/g, (_, inner: string) => `'${basenameOf(inner)}'`)
+    .replace(/(^|\s)((?:\.\.?\/|\/)[^\s"']+)/g, (_, lead: string, pathPart: string) => `${lead}${basenameOf(pathPart)}`);
 }
 
 export function computeArcOffset(
@@ -289,11 +302,12 @@ export class GaugesGrid {
       cy: 30,
       r: 17,
       class: "dial-pulse-ring",
-      transform: "rotate(-90 30 30)",
       "stroke-dasharray": turnArcMetrics.circumference.toFixed(2),
       "stroke-dashoffset": turnArcMetrics.offset.toFixed(2),
     });
-    turnSvg.append(turnOuter, svgEl("circle", { cx: 30, cy: 30, r: 17, class: "dial-track" }), this.turnRingEl);
+    const turnRingGroup = svgEl("g", { transform: "rotate(-90 30 30)" });
+    turnRingGroup.append(this.turnRingEl);
+    turnSvg.append(turnOuter, svgEl("circle", { cx: 30, cy: 30, r: 17, class: "dial-track" }), turnRingGroup);
 
     this.turnCountEl = document.createElement("span");
     this.turnCountEl.className = "dial-mini-value tabular";
