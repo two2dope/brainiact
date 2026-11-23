@@ -5,6 +5,8 @@ import type { TacticalTabPanel } from "../TabsShell.ts";
 export interface SkinsTabClient {
   setPrefs(patch: Record<string, unknown>): Promise<void>;
   notifyToast(message: string): void;
+  pinSession?(sessionId: string | null): Promise<void>;
+  isSessionPinned?(): boolean;
 }
 
 export class SkinsTab implements TacticalTabPanel {
@@ -55,6 +57,7 @@ export class SkinsTab implements TacticalTabPanel {
     this.inheritBtn.type = "button";
     this.inheritBtn.className = "btn";
     this.inheritBtn.textContent = "Herdar global";
+    this.inheritBtn.title = "Remove o override desta sessão e volta a usar a skin padrão global";
     this.inheritBtn.hidden = true;
     this.inheritBtn.addEventListener("click", () => {
       void this.clearSessionSkin();
@@ -64,6 +67,7 @@ export class SkinsTab implements TacticalTabPanel {
     this.globalBtn.type = "button";
     this.globalBtn.className = "btn";
     this.globalBtn.textContent = "Aplicar como padrão global";
+    this.globalBtn.title = "Define esta skin como padrão para novas sessões sem override";
     this.globalBtn.addEventListener("click", () => {
       void this.applyGlobalSkin();
     });
@@ -99,6 +103,7 @@ export class SkinsTab implements TacticalTabPanel {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "skin-card";
+    btn.title = `${skin.name} — ${skin.tagline}`;
     btn.setAttribute("aria-pressed", skin.id === this.activeSkinId ? "true" : "false");
     btn.addEventListener("click", () => {
       void this.applySessionSkin(skin);
@@ -157,6 +162,9 @@ export class SkinsTab implements TacticalTabPanel {
         patch.session_id = this.activeSessionId;
       }
       await this.client.setPrefs(patch);
+      if (this.activeSessionId && !this.client.isSessionPinned?.()) {
+        await this.client.pinSession?.(this.activeSessionId);
+      }
       this.client.notifyToast(
         this.activeSessionId
           ? `Skin da sessão: ${skin.name}`

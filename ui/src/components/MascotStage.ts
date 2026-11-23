@@ -7,6 +7,7 @@ export { resolveBubbleDisplay };
 export interface MascotStageCallbacks {
   onInvestigate: (prompt: string) => void;
   onClearBugLock: () => void;
+  onMascotClick?: (snapshot: PollSnapshot) => void;
 }
 
 function buildInvestigatePrompt(snapshot: PollSnapshot): string {
@@ -27,7 +28,12 @@ function buildInvestigatePrompt(snapshot: PollSnapshot): string {
 }
 
 export class MascotStage {
+  public readonly leftWingEl: HTMLElement;
+  public readonly rightWingEl: HTMLElement;
+  public readonly telemetryFooterEl: HTMLElement;
+
   private readonly root: HTMLElement;
+  private readonly triggerEl: HTMLButtonElement;
   private readonly spriteEl: HTMLImageElement;
   private readonly pillLabelEl: HTMLElement;
   private readonly bubbleEl: HTMLElement;
@@ -35,11 +41,21 @@ export class MascotStage {
   private readonly bugMsgEl: HTMLElement;
   private latestSnapshot: PollSnapshot | null = null;
   private currentSkinSrc = "";
+  private boopTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(container: HTMLElement, callbacks: MascotStageCallbacks) {
     this.root = document.createElement("section");
     this.root.className = "mascot-card";
-    this.root.setAttribute("aria-label", "Palco do Mascote Sináptico");
+    this.root.setAttribute("aria-label", "Cockpit Orbital do Mascote Sináptico");
+
+    const cockpitStage = document.createElement("div");
+    cockpitStage.className = "cockpit-stage";
+
+    this.leftWingEl = document.createElement("div");
+    this.leftWingEl.className = "cockpit-wing cockpit-wing-left";
+
+    this.rightWingEl = document.createElement("div");
+    this.rightWingEl.className = "cockpit-wing cockpit-wing-right";
 
     const arena = document.createElement("div");
     arena.className = "mascot-arena";
@@ -54,21 +70,26 @@ export class MascotStage {
     backSvg.setAttribute("viewBox", "0 0 240 240");
     backSvg.setAttribute("aria-hidden", "true");
     backSvg.innerHTML = `
-      <g class="orbital-ring-outer" fill="none" stroke="var(--synaptic-color)" stroke-linecap="round">
-        <circle cx="120" cy="120" r="106" stroke-width="1.6" stroke-opacity="0.32" stroke-dasharray="36 18 10 18" />
-        <path d="M 38 64 A 100 100 0 0 1 182 40" stroke-width="2.4" stroke-opacity="0.8" />
-        <path d="M 202 174 A 100 100 0 0 1 58 200" stroke-width="2" stroke-opacity="0.55" />
+      <g class="orbital-ring-outer" fill="none" stroke="var(--mascot-aura-color, var(--skin-accent))" stroke-linecap="round">
+        <circle cx="120" cy="120" r="106" stroke-width="1.6" stroke-opacity="0.34" stroke-dasharray="36 18 10 18" />
+        <path d="M 38 64 A 100 100 0 0 1 182 40" stroke-width="2.4" stroke-opacity="0.82" />
+        <path d="M 202 174 A 100 100 0 0 1 58 200" stroke-width="2" stroke-opacity="0.58" />
       </g>
       <g class="orbital-ring-inner" fill="none" stroke="var(--skin-secondary)" stroke-linecap="round">
-        <circle cx="120" cy="120" r="88" stroke-width="1.3" stroke-opacity="0.38" stroke-dasharray="18 14 4 14" />
-        <circle cx="120" cy="32" r="2.8" fill="var(--synaptic-color)" stroke="none" />
+        <circle cx="120" cy="120" r="88" stroke-width="1.3" stroke-opacity="0.4" stroke-dasharray="18 14 4 14" />
+        <circle cx="120" cy="32" r="2.8" fill="var(--mascot-aura-color, var(--skin-accent))" stroke="none" />
         <circle cx="120" cy="208" r="2.2" fill="var(--skin-secondary)" stroke="none" />
       </g>
-      <g class="orbital-pulse" fill="none" stroke="var(--synaptic-color)">
-        <circle cx="120" cy="120" r="72" stroke-width="1.2" stroke-opacity="0.4" />
+      <g class="orbital-pulse" fill="none" stroke="var(--mascot-aura-color, var(--skin-accent))">
+        <circle cx="120" cy="120" r="72" stroke-width="1.3" stroke-opacity="0.44" />
       </g>
-      <g class="orbital-aura" fill="none" stroke="var(--synaptic-color)">
-        <circle cx="120" cy="120" r="97" stroke-width="2.2" stroke-opacity="0.55" stroke-dasharray="6 10" />
+      <g class="orbital-aura" fill="none" stroke="var(--mascot-aura-color, var(--skin-accent))">
+        <circle cx="120" cy="120" r="97" stroke-width="2.2" stroke-opacity="0.65" stroke-dasharray="6 10" />
+      </g>
+      <g class="orbital-think-waves" fill="none" stroke-linecap="round">
+        <path class="think-wave-1" d="M 96 52 A 34 34 0 0 1 144 52" stroke="var(--skin-accent)" stroke-width="1.8" />
+        <path class="think-wave-2" d="M 82 38 A 50 50 0 0 1 158 38" stroke="var(--skin-secondary)" stroke-width="1.8" stroke-dasharray="6 6" />
+        <path class="think-wave-3" d="M 68 24 A 66 66 0 0 1 172 24" stroke="var(--skin-accent)" stroke-width="1.4" />
       </g>
     `;
 
@@ -78,7 +99,13 @@ export class MascotStage {
     frontSvg.setAttribute("aria-hidden", "true");
     frontSvg.innerHTML = `
       <g class="orbital-scanline">
-        <line x1="42" y1="120" x2="198" y2="120" stroke="var(--synaptic-color)" stroke-width="2.2" stroke-opacity="0.9" />
+        <line x1="42" y1="120" x2="198" y2="120" stroke="var(--skin-accent)" stroke-width="2.2" stroke-opacity="0.92" />
+      </g>
+      <g class="orbital-code-sparks" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="code-chevron-left" d="M 38 106 L 22 120 L 38 134" stroke="var(--skin-accent)" stroke-width="2.6" />
+        <path class="code-chevron-right" d="M 202 106 L 218 120 L 202 134" stroke="var(--skin-secondary)" stroke-width="2.6" />
+        <circle cx="30" cy="92" r="2.2" fill="var(--skin-secondary)" stroke="none" />
+        <circle cx="210" cy="148" r="2.2" fill="var(--skin-accent)" stroke="none" />
       </g>
       <g class="orbital-reticle" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round">
         <path d="M 52 72 L 52 52 L 72 52" />
@@ -90,15 +117,44 @@ export class MascotStage {
         <line x1="26" y1="120" x2="42" y2="120" />
         <line x1="198" y1="120" x2="214" y2="120" />
       </g>
+      <g class="orbital-success-stars" stroke="none">
+        <path class="success-star-1" d="M 44 48 L 47 56 L 55 59 L 47 62 L 44 70 L 41 62 L 33 59 L 41 56 Z" fill="#10b981" />
+        <path class="success-star-2" d="M 194 44 L 196.5 51 L 203.5 53.5 L 196.5 56 L 194 63 L 191.5 56 L 184.5 53.5 L 191.5 51 Z" fill="var(--skin-accent)" />
+        <path class="success-star-3" d="M 192 174 L 194 179 L 199 181 L 194 183 L 192 188 L 190 183 L 185 181 L 190 179 Z" fill="#10b981" />
+        <path class="success-star-4" d="M 48 176 L 50 181 L 55 183 L 50 185 L 48 190 L 46 185 L 41 183 L 46 181 Z" fill="var(--skin-accent)" />
+      </g>
     `;
+
+    this.triggerEl = document.createElement("button");
+    this.triggerEl.type = "button";
+    this.triggerEl.className = "mascot-trigger";
+    this.triggerEl.title = "Mascote Brainiact — clique para interagir";
+    this.triggerEl.addEventListener("click", () => {
+      this.triggerEl.dataset.boop = "true";
+      if (this.boopTimer !== null) {
+        clearTimeout(this.boopTimer);
+      }
+      this.boopTimer = setTimeout(() => {
+        delete this.triggerEl.dataset.boop;
+        this.boopTimer = null;
+      }, 320);
+      if (this.latestSnapshot) {
+        callbacks.onMascotClick?.(this.latestSnapshot);
+      }
+    });
 
     this.spriteEl = document.createElement("img");
     this.spriteEl.className = "mascot-sprite";
-    this.spriteEl.width = 126;
-    this.spriteEl.height = 126;
+    this.spriteEl.width = 108;
+    this.spriteEl.height = 108;
     this.spriteEl.alt = "Mascote Brainiact";
 
-    arena.append(glow, backSvg, this.spriteEl, frontSvg);
+    this.triggerEl.append(this.spriteEl);
+    arena.append(glow, backSvg, this.triggerEl, frontSvg);
+    cockpitStage.append(this.leftWingEl, arena, this.rightWingEl);
+
+    this.telemetryFooterEl = document.createElement("div");
+    this.telemetryFooterEl.className = "cockpit-telemetry";
 
     const statusRow = document.createElement("div");
     statusRow.className = "mascot-status-row";
@@ -144,7 +200,13 @@ export class MascotStage {
     bugActions.append(investigateBtn, clearBtn);
     this.bugBarEl.append(this.bugMsgEl, bugActions);
 
-    this.root.append(arena, statusRow, this.bubbleEl, this.bugBarEl);
+    this.root.append(
+      cockpitStage,
+      this.telemetryFooterEl,
+      statusRow,
+      this.bubbleEl,
+      this.bugBarEl,
+    );
     container.append(this.root);
   }
 
@@ -164,7 +226,10 @@ export class MascotStage {
     this.root.dataset.synaptic = state;
     this.root.dataset.errorLock = isErrorLock ? "true" : "false";
 
-    this.pillLabelEl.textContent = syn?.label || "STANDBY CÓSMICO";
+    const synLabel = syn?.label || "STANDBY CÓSMICO";
+    this.pillLabelEl.textContent = synLabel;
+    this.triggerEl.title = `${skinMeta.name} · ${synLabel} — clique para pulsar o mascote`;
+    this.triggerEl.setAttribute("aria-label", `${skinMeta.name} · ${synLabel}`);
 
     const bubble = resolveBubbleDisplay(snapshot);
     this.bubbleEl.hidden = !bubble.visible;

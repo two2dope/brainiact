@@ -22,17 +22,58 @@ export interface TabDescriptor {
   id: TabId;
   icon: string;
   label: string;
+  tooltip: string;
 }
 
 export const TACTICAL_TABS: readonly TabDescriptor[] = [
-  { id: "acoes", icon: "⚡", label: "Ações" },
-  { id: "prompts", icon: "💬", label: "Prompts" },
-  { id: "cola", icon: "⌘", label: "Cola" },
-  { id: "timer", icon: "⏱", label: "Timer" },
-  { id: "agenda", icon: "📅", label: "Agenda" },
-  { id: "skins", icon: "🎨", label: "Skins" },
-  { id: "memoria", icon: "🔐", label: "Memória" },
-  { id: "ajustes", icon: "⚙", label: "Ajustes" },
+  {
+    id: "acoes",
+    icon: "⚡",
+    label: "Ações",
+    tooltip: "Ações Táticas — Raio-X /context, /compact, Handoff e atalhos da sessão",
+  },
+  {
+    id: "prompts",
+    icon: "💬",
+    label: "Prompts",
+    tooltip: "Prompts — Atalhos rápidos para colar ou anexar no próximo prompt",
+  },
+  {
+    id: "cola",
+    icon: "⌘",
+    label: "Cola",
+    tooltip: "Cola — Catálogo de skills e comandos do ecossistema Antigravity",
+  },
+  {
+    id: "timer",
+    icon: "⏱",
+    label: "Timer",
+    tooltip: "Timer — Cronômetros e ciclos Pomodoro persistentes sem drift",
+  },
+  {
+    id: "agenda",
+    icon: "📅",
+    label: "Agenda",
+    tooltip: "Agenda — Prazos locais, lembretes e prazos do Cofre",
+  },
+  {
+    id: "skins",
+    icon: "🎨",
+    label: "Skins",
+    tooltip: "Skins — Aparência do cérebro e trava visual por conversa",
+  },
+  {
+    id: "memoria",
+    icon: "🔐",
+    label: "Memória",
+    tooltip: "Memória — Cofre _hot.md, memória Dream e notas rápidas",
+  },
+  {
+    id: "ajustes",
+    icon: "⚙",
+    label: "Ajustes",
+    tooltip: "Ajustes — Perfil cognitivo, modo de silêncio, alertas e áudio",
+  },
 ];
 
 const VIEW_TO_TAB: Record<string, TabId> = {
@@ -128,8 +169,7 @@ export class TabsShell {
   private viewMode: "aux_pane" | "global" = "aux_pane";
   private modeHintText = "";
   private initialViewApplied = false;
-  private lastAccentHex = "";
-  private lastIsLight: boolean | null = null;
+  private lastPaletteKey = "";
 
   constructor(container: HTMLElement, panels: Record<TabId, TacticalTabPanel>) {
     this.panels = panels;
@@ -159,7 +199,7 @@ export class TabsShell {
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-controls", `tab-panel-${tab.id}`);
       btn.setAttribute("aria-label", tab.label);
-      btn.title = tab.label;
+      btn.title = tab.tooltip;
 
       const iconEl = document.createElement("span");
       iconEl.className = "tab-icon";
@@ -271,11 +311,15 @@ export class TabsShell {
     return this.drawerOpen;
   }
 
-  activate(tabId: TabId): void {
+  openTab(tabId: TabId): void {
     this.activeTab = tabId;
     this.drawerOpen = true;
     this.applyDrawerState();
     this.panels[tabId].onActivate?.();
+  }
+
+  activate(tabId: TabId): void {
+    this.openTab(tabId);
   }
 
   setViewMode(hasUpdateModelContext: boolean): void {
@@ -286,15 +330,25 @@ export class TabsShell {
     this.applyDrawerState();
   }
 
-  setThemeAccent(accentHex: string, isLight: boolean): void {
-    if (this.lastAccentHex === accentHex && this.lastIsLight === isLight) {
+  setThemePalette(colors: Record<TabId, string>, isLight: boolean): void {
+    const key = `${isLight ? "L" : "D"}:${TACTICAL_TABS.map((t) => `${t.id}=${colors[t.id]}`).join(",")}`;
+    if (this.lastPaletteKey === key) {
       return;
     }
-    this.lastAccentHex = accentHex;
-    this.lastIsLight = isLight;
-    for (const inst of this.kubaiInstances) {
-      setKubaiAccent(inst, accentHex, isLight);
-    }
+    this.lastPaletteKey = key;
+    TACTICAL_TABS.forEach((tab, index) => {
+      const inst = this.kubaiInstances[index];
+      if (inst) {
+        setKubaiAccent(inst, colors[tab.id], isLight);
+      }
+    });
+  }
+
+  setThemeAccent(accentHex: string, isLight: boolean): void {
+    const uniform = Object.fromEntries(
+      TACTICAL_TABS.map((tab) => [tab.id, accentHex]),
+    ) as Record<TabId, string>;
+    this.setThemePalette(uniform, isLight);
   }
 
   destroy(): void {
@@ -333,9 +387,12 @@ export class TabsShell {
     const toggleLabel = this.drawerOpen
       ? "Recolher caixa tática"
       : "Expandir caixa tática";
+    const toggleTooltip = this.drawerOpen
+      ? "Recolher caixa tática"
+      : "Expandir caixa tática (abas e ferramentas)";
     this.drawerToggleBtn.setAttribute("aria-expanded", this.drawerOpen ? "true" : "false");
     this.drawerToggleBtn.setAttribute("aria-label", toggleLabel);
-    this.drawerToggleBtn.title = toggleLabel;
+    this.drawerToggleBtn.title = toggleTooltip;
 
     for (const tab of TACTICAL_TABS) {
       const isSelected = this.drawerOpen && tab.id === this.activeTab;

@@ -2,6 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  PollCoordinator,
+  shouldAutoPinSession,
+} from "../src/bridge/mcpClient.ts";
+import { SKIN_META } from "../src/assets/skins.ts";
+import { MascotStage } from "../src/components/MascotStage.ts";
+import { SkinsTab } from "../src/components/tabs/SkinsTab.ts";
+import {
   TabsShell,
   TACTICAL_TABS,
   computeTabClickTransition,
@@ -580,6 +587,8 @@ function createDomStub() {
       this.type = "";
       this.title = "";
       this.hidden = false;
+      this.disabled = false;
+      this.style = {};
       this.tabIndex = 0;
       this.focused = false;
       this._textContent = "";
@@ -717,12 +726,14 @@ test("V1.1 Kubai Engine: tint, derivePalette contrast, Node fallback, hover, mid
   const darkPal = derivePalette("#00f0ff", false);
   assert.match(darkPal.fill, /^#[0-9A-F]{6}$/);
   assert.match(darkPal.edge, /^#[0-9A-F]{6}$/);
-  assert.equal(darkPal.deepMarks, true);
+  assert.equal(darkPal.fill, "#00F0FF");
+  assert.equal(darkPal.deepMarks, false);
 
   for (const lightAccent of ["#0e6b84", "#0369a1", "#157338", "#8a4f0a", "#9a3412"]) {
     const lightPal = derivePalette(lightAccent, true);
     assert.match(lightPal.fill, /^#[0-9A-F]{6}$/);
     assert.match(lightPal.edge, /^#[0-9A-F]{6}$/);
+    assert.equal(lightPal.deepMarks, true);
     assert.ok(
       contrastOnWhite(lightPal.fill) >= 4.5,
       `Expected light fill ${lightPal.fill} (from ${lightAccent}) to keep >= 4.5:1 AA contrast on #fff, got ${contrastOnWhite(lightPal.fill).toFixed(2)}`,
@@ -928,6 +939,316 @@ test("V1.1 GaugesGrid DOM: turnRingEl is wrapped in <g transform='rotate(-90 30 
     assert.equal(ring.parentNode.tagName.toLowerCase(), "g");
     assert.equal(ring.parentNode.getAttribute("transform"), "rotate(-90 30 30)");
     grid.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 shouldAutoPinSession auto-pins once in aux_pane only and respects manual unpin", () => {
+  assert.equal(shouldAutoPinSession("aux_pane", null, "sess-1", false), true);
+  assert.equal(shouldAutoPinSession("aux_pane", null, "sess-1", true), false);
+  assert.equal(shouldAutoPinSession("aux_pane", "sess-0", "sess-1", false), false);
+  assert.equal(shouldAutoPinSession("aux_pane", null, null, false), false);
+  assert.equal(shouldAutoPinSession("aux_pane", null, "", false), false);
+  assert.equal(shouldAutoPinSession("global", null, "sess-1", false), false);
+});
+
+test("V1.2 PollCoordinator.pinSessionQuiet sets selectedSessionId without clearing lastMtime", () => {
+  const coord = new PollCoordinator();
+  coord.setLastMtime(4200);
+  coord.pinSessionQuiet("sess-pin");
+  assert.equal(coord.getSelectedSessionId(), "sess-pin");
+  assert.equal(coord.getLastMtime(), 4200);
+});
+
+test("V1.2 SKIN_META exposes 8 distinct valid hex colors in tabColors and AA-safe tabLightColors across all 5 skins", () => {
+  assert.equal(SKIN_META.length, 5);
+  const tabIds = TACTICAL_TABS.map((t) => t.id);
+
+  for (const skin of SKIN_META) {
+    assert.ok(skin.tabColors, `Missing tabColors for skin ${skin.id}`);
+    assert.ok(skin.tabLightColors, `Missing tabLightColors for skin ${skin.id}`);
+
+    const darkSet = new Set();
+    const lightSet = new Set();
+
+    for (const id of tabIds) {
+      const darkHex = skin.tabColors[id];
+      const lightHex = skin.tabLightColors[id];
+      assert.match(darkHex, /^#[0-9a-fA-F]{6}$/, `Invalid dark hex for ${skin.id}.${id}: ${darkHex}`);
+      assert.match(lightHex, /^#[0-9a-fA-F]{6}$/, `Invalid light hex for ${skin.id}.${id}: ${lightHex}`);
+      darkSet.add(darkHex.toLowerCase());
+      lightSet.add(lightHex.toLowerCase());
+
+      const lightPal = derivePalette(lightHex, true);
+      assert.ok(
+        contrastOnWhite(lightPal.fill) >= 4.5,
+        `Expected ${skin.id}.tabLightColors.${id} (${lightHex} -> ${lightPal.fill}) >= 4.5:1 on #fff, got ${contrastOnWhite(lightPal.fill).toFixed(2)}`,
+      );
+    }
+
+    assert.equal(darkSet.size, 8, `Expected 8 distinct dark tabColors in ${skin.id}`);
+    assert.equal(lightSet.size, 8, `Expected 8 distinct light tabLightColors in ${skin.id}`);
+  }
+});
+
+test("V1.2 TabsShell: TACTICAL_TABS tooltips, openTab(), and setThemePalette() per-tab tinting + memoization", () => {
+  for (const tab of TACTICAL_TABS) {
+    assert.equal(typeof tab.tooltip, "string");
+    assert.ok(tab.tooltip.trim().length > 10, `Expected non-empty tooltip for tab ${tab.id}`);
+  }
+
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const activated = [];
+    const panels = Object.fromEntries(
+      TACTICAL_TABS.map((tab) => [
+        tab.id,
+        {
+          mount() {},
+          onActivate() {
+            activated.push(tab.id);
+          },
+        },
+      ]),
+    );
+
+    const shell = new TabsShell(container, panels);
+    const tabBtns = container.querySelector('[role="tablist"]').children;
+    TACTICAL_TABS.forEach((tab, idx) => {
+      assert.equal(tabBtns[idx].title, tab.tooltip);
+    });
+
+    shell.openTab("timer");
+    assert.equal(shell.isDrawerOpen(), true);
+    assert.equal(shell.getActiveTab(), "timer");
+    assert.deepEqual(activated, ["timer"]);
+
+    const palette = SKIN_META[0].tabColors;
+    shell.setThemePalette(palette, false);
+    const fills = shell.kubaiInstances.map((inst) => inst.palette.fill);
+    assert.equal(new Set(fills).size, 8, "Expected 8 distinct per-tab Kubai fills");
+    assert.equal(shell.kubaiInstances[0].palette.fill, palette.acoes.toUpperCase());
+    assert.equal(shell.kubaiInstances[3].palette.fill, palette.timer.toUpperCase());
+
+    // Memoization: identical palette + theme skips repaint
+    shell.kubaiInstances[0].painted = "sentinel";
+    shell.setThemePalette({ ...palette }, false);
+    assert.equal(shell.kubaiInstances[0].painted, "sentinel");
+
+    // Switching to light palette repaints
+    shell.setThemePalette(SKIN_META[0].tabLightColors, true);
+    assert.notEqual(shell.kubaiInstances[0].painted, "sentinel");
+
+    shell.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 GaugesGrid orbital slots mount into cockpit wings, wire all click callbacks, and preserve turnRingEl rotation", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const leftWing = stubDoc.createElement("div");
+    const rightWing = stubDoc.createElement("div");
+    const telemetryFooter = stubDoc.createElement("div");
+    const events = [];
+
+    const grid = new GaugesGrid(
+      { leftWing, rightWing, telemetryFooter },
+      {
+        onContextClick: () => events.push("context"),
+        onTurnClick: (snap) => events.push(`turn:${snap.turn_tools}`),
+        onFleetClick: (snap) => events.push(`fleet:${snap.fleet.length}`),
+        onTimerClick: () => events.push("timer"),
+        onModelClick: (model) => events.push(`model:${model}`),
+      },
+    );
+
+    assert.equal(leftWing.querySelectorAll(".cockpit-dial").length, 2);
+    assert.equal(rightWing.querySelectorAll(".cockpit-dial").length, 2);
+    assert.ok(telemetryFooter.querySelector(".hero-model-badge"));
+    assert.ok(telemetryFooter.querySelector(".gauge-bar-fill"));
+
+    const ring = leftWing.querySelector(".dial-pulse-ring");
+    assert.ok(ring);
+    assert.equal(ring.parentNode.tagName.toLowerCase(), "g");
+    assert.equal(ring.parentNode.getAttribute("transform"), "rotate(-90 30 30)");
+
+    grid.update({
+      changed: true,
+      mtime: 10,
+      session_id: "s1",
+      workspace_paths: [],
+      model_name: "gemini-3-pro",
+      context_tokens: 134497,
+      context_limit: 1000000,
+      context_pct: 13.45,
+      cache_hit_pct: 98.3,
+      session_totals: { input: 9900000, cache_read: 116000000, output: 250000 },
+      turn_tools: 7,
+      turn_errors: 0,
+      last_error: null,
+      last_cmd: "npm test",
+      last_file: "main.ts",
+      skin: "brainiact-neon",
+      synaptic: { state: "code", color: "#00f0ff", pulse_hz: 1.5, label: "CODE", detail: "", tool: null, target: null, error_lock: false },
+      fleet: [{ id: "a1", status: "running" }],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    });
+
+    leftWing.querySelectorAll(".cockpit-dial")[0].dispatch("click");
+    leftWing.querySelectorAll(".cockpit-dial")[1].dispatch("click");
+    rightWing.querySelectorAll(".cockpit-dial")[0].dispatch("click");
+    rightWing.querySelectorAll(".cockpit-dial")[1].dispatch("click");
+    telemetryFooter.querySelector(".hero-model-badge").dispatch("click");
+
+    assert.deepEqual(events, [
+      "context",
+      "turn:7",
+      "fleet:1",
+      "timer",
+      "model:gemini-3-pro",
+    ]);
+
+    grid.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 MascotStage hosts orbital wings, interactive mascot trigger, and 8 state reaction SVG layers", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    let clickedSnap = null;
+    const stage = new MascotStage(container, {
+      onInvestigate() {},
+      onClearBugLock() {},
+      onMascotClick(snap) {
+        clickedSnap = snap;
+      },
+    });
+
+    assert.ok(stage.leftWingEl);
+    assert.ok(stage.rightWingEl);
+    assert.ok(stage.telemetryFooterEl);
+    assert.ok(container.querySelector(".cockpit-stage"));
+    const backSvg = container.querySelector(".orbital-layer-back");
+    const frontSvg = container.querySelector(".orbital-layer-front");
+    assert.ok(backSvg);
+    assert.ok(frontSvg);
+    assert.ok(backSvg.innerHTML.includes("orbital-think-waves"));
+    assert.ok(backSvg.innerHTML.includes("orbital-aura"));
+    assert.ok(frontSvg.innerHTML.includes("orbital-scanline"));
+    assert.ok(frontSvg.innerHTML.includes("orbital-code-sparks"));
+    assert.ok(frontSvg.innerHTML.includes("orbital-reticle"));
+    assert.ok(frontSvg.innerHTML.includes("orbital-success-stars"));
+    assert.ok(backSvg.innerHTML.includes("var(--mascot-aura-color"));
+
+    const trigger = container.querySelector(".mascot-trigger");
+    assert.ok(trigger);
+    assert.equal(trigger.tagName.toLowerCase(), "button");
+
+    const snap = {
+      changed: true,
+      mtime: 1,
+      session_id: "s1",
+      workspace_paths: [],
+      model_name: "claude-sonnet-4",
+      context_tokens: 1000,
+      context_limit: 1000000,
+      context_pct: 0.1,
+      cache_hit_pct: 0,
+      session_totals: { input: 0, cache_read: 0, output: 0 },
+      turn_tools: 1,
+      turn_errors: 0,
+      last_error: null,
+      last_cmd: "",
+      last_file: "",
+      skin: "brainiact-neon",
+      synaptic: { state: "think", color: "#f59e0b", pulse_hz: 1.5, label: "PENSANDO", detail: "", tool: null, target: null, error_lock: false },
+      fleet: [],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    };
+    stage.update(snap);
+    trigger.dispatch("click");
+    assert.equal(clickedSnap, snap);
+    assert.equal(trigger.dataset.boop, "true");
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.2 SkinsTab pins active session when applying session skin and exposes Portuguese tooltips", async () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const prefsCalls = [];
+    const pinCalls = [];
+    const tab = new SkinsTab({
+      async setPrefs(patch) {
+        prefsCalls.push(patch);
+      },
+      async pinSession(sid) {
+        pinCalls.push(sid);
+      },
+      notifyToast() {},
+    });
+    tab.mount(container);
+    tab.update({
+      changed: true,
+      mtime: 1,
+      session_id: "sess-xyz",
+      workspace_paths: [],
+      model_name: "",
+      context_tokens: 0,
+      context_limit: 1000000,
+      context_pct: 0,
+      cache_hit_pct: 0,
+      session_totals: { input: 0, cache_read: 0, output: 0 },
+      turn_tools: 0,
+      turn_errors: 0,
+      last_error: null,
+      last_cmd: "",
+      last_file: "",
+      skin: "brainiact-neon",
+      session_skin: null,
+      synaptic: { state: "idle", color: "#00f0ff", pulse_hz: 0.8, label: "IDLE", detail: "", tool: null, target: null, error_lock: false },
+      fleet: [],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    });
+
+    const cards = container.querySelectorAll(".skin-card");
+    assert.equal(cards.length, 5);
+    cards[1].dispatch("click");
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.deepEqual(prefsCalls, [{ skin: "aero-glass", session_id: "sess-xyz" }]);
+    assert.deepEqual(pinCalls, ["sess-xyz"]);
+
+    const footerBtns = container.querySelector(".skins-footer").children;
+    assert.ok(footerBtns[0].title.includes("override"));
+    assert.ok(footerBtns[1].title.includes("padrão"));
   } finally {
     globalThis.document = prevDoc;
   }

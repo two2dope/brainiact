@@ -53,6 +53,7 @@ function bootstrap(): void {
 
   const brandGroup = document.createElement("div");
   brandGroup.className = "brand-group";
+  brandGroup.title = "Brainiact — Cockpit sináptico e telemetria da sessão";
   const brandDot = document.createElement("span");
   brandDot.className = "brand-dot";
   const brandTitle = document.createElement("span");
@@ -74,9 +75,18 @@ function bootstrap(): void {
   const sessionSelect = document.createElement("select");
   sessionSelect.className = "session-select";
   sessionSelect.setAttribute("aria-label", "Selecionar sessão");
+  sessionSelect.title = "Selecionar ou fixar conversa monitorada neste painel";
   sessionSelect.hidden = true;
 
-  badgesGroup.append(profileBadge, silenceBadge, sessionSelect);
+  const sessionPinBtn = document.createElement("button");
+  sessionPinBtn.type = "button";
+  sessionPinBtn.className = "session-pin-btn";
+  sessionPinBtn.setAttribute("aria-label", "Fixar sessão no painel");
+  sessionPinBtn.setAttribute("aria-pressed", "false");
+  sessionPinBtn.textContent = "🔄";
+  sessionPinBtn.hidden = true;
+
+  badgesGroup.append(profileBadge, silenceBadge, sessionSelect, sessionPinBtn);
   header.append(brandGroup, badgesGroup);
 
   // Workspace grid (single-col <420px aux_pane, 2-col >=480px global)
@@ -114,10 +124,14 @@ function bootstrap(): void {
     onClearBugLock: () => {
       void client.clearBugLock();
     },
+    onMascotClick: (snapshot) => {
+      const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
+      const label = snapshot.synaptic?.label || "STANDBY CÓSMICO";
+      client.notifyToast(`${skinMeta.name} · ${label}`);
+    },
   });
 
   const fleetStrip = new FleetStrip(hudColumn);
-  const gaugesGrid = new GaugesGrid(hudColumn);
 
   const actionsTab = new ActionsTab(client);
   const promptsTab = new PromptsTab(client);
@@ -139,17 +153,100 @@ function bootstrap(): void {
     ajustes: settingsTab,
   });
 
+  const gaugesGrid = new GaugesGrid(
+    {
+      leftWing: mascotStage.leftWingEl,
+      rightWing: mascotStage.rightWingEl,
+      telemetryFooter: mascotStage.telemetryFooterEl,
+    },
+    {
+      onContextClick: () => {
+        tabsShell.openTab("acoes");
+        actionsTab.openBreakdown();
+      },
+      onTurnClick: (snapshot) => {
+        const isErr =
+          snapshot.synaptic?.state === "bug_lock" ||
+          Boolean(snapshot.synaptic?.error_lock) ||
+          Boolean(snapshot.last_error);
+        if (isErr) {
+          const parts = ["Investigue o erro atual do turno na sessão."];
+          if (snapshot.last_error) parts.push(`Erro: ${snapshot.last_error}`);
+          if (snapshot.last_cmd) parts.push(`Comando: ${snapshot.last_cmd}`);
+          if (snapshot.last_file) parts.push(`Arquivo: ${snapshot.last_file}`);
+          void client.deliverPromptOrContext(parts.join(" "), true);
+          return;
+        }
+        const target = snapshot.last_file || snapshot.last_cmd;
+        if (target) {
+          void client.copyText(target);
+        } else {
+          tabsShell.openTab("acoes");
+        }
+      },
+      onFleetClick: (snapshot) => {
+        fleetStrip.highlight();
+        const fleet = snapshot.fleet || [];
+        let activeCount = 0;
+        let doneCount = 0;
+        let failedCount = 0;
+        for (const item of fleet) {
+          const st = String(item.status ?? item.state ?? "").toLowerCase();
+          if (st === "running" || st === "waiting") activeCount += 1;
+          else if (st === "done") doneCount += 1;
+          else if (st === "failed") failedCount += 1;
+        }
+        client.notifyToast(
+          `Frota: ${activeCount} ativo(s), ${doneCount} concluído(s), ${failedCount} falha(s)`,
+        );
+      },
+      onTimerClick: () => {
+        tabsShell.openTab("timer");
+      },
+      onModelClick: (modelName) => {
+        void client.copyText(modelName);
+      },
+    },
+  );
+
   const initialSkinMeta = getSkinAsset(client.getSnapshot().skin || client.getSnapshot().prefs?.skin);
   const initialIsLight = document.documentElement.dataset.theme === "light";
-  tabsShell.setThemeAccent(
-    initialIsLight ? initialSkinMeta.lightAccent : initialSkinMeta.accent,
+  tabsShell.setThemePalette(
+    initialIsLight ? initialSkinMeta.tabLightColors : initialSkinMeta.tabColors,
     initialIsLight,
   );
 
   sessionSelect.addEventListener("change", () => {
     const val = sessionSelect.value;
     if (val) {
-      void client.selectSession(val);
+      void client.pinSession(val);
+    }
+  });
+
+  const syncPinButton = (snapshot: PollSnapshot): void => {
+    const hasSession = Boolean(snapshot.session_id);
+    sessionPinBtn.hidden = !hasSession;
+    if (!hasSession) {
+      return;
+    }
+    const pinned = client.isSessionPinned();
+    sessionPinBtn.textContent = pinned ? "📌" : "🔄";
+    sessionPinBtn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    sessionPinBtn.title = pinned
+      ? "Sessão fixada no painel (skin travada nesta conversa). Clique para seguir a conversa ativa automaticamente"
+      : "Seguindo a conversa ativa automaticamente. Clique para fixar esta sessão e travar a skin";
+  };
+
+  sessionPinBtn.addEventListener("click", () => {
+    const current = client.getSnapshot();
+    if (client.isSessionPinned()) {
+      void client.pinSession(null);
+      client.notifyToast("Seguindo conversa ativa automaticamente.");
+      syncPinButton(current);
+    } else if (current.session_id) {
+      void client.pinSession(current.session_id);
+      client.notifyToast("Sessão fixada no painel (skin travada nesta conversa).");
+      syncPinButton(current);
     }
   });
 
@@ -173,8 +270,8 @@ function bootstrap(): void {
     shell.dataset.skin = skinMeta.id;
     shell.dataset.synaptic = snapshot.synaptic?.state || "idle";
     const isLight = document.documentElement.dataset.theme === "light";
-    tabsShell.setThemeAccent(
-      isLight ? skinMeta.lightAccent : skinMeta.accent,
+    tabsShell.setThemePalette(
+      isLight ? skinMeta.tabLightColors : skinMeta.tabColors,
       isLight,
     );
 
@@ -182,6 +279,7 @@ function bootstrap(): void {
     if (profile !== "padrao" && PROFILE_LABELS[profile]) {
       profileBadge.hidden = false;
       profileBadge.textContent = PROFILE_LABELS[profile];
+      profileBadge.title = `Perfil cognitivo ativo: ${PROFILE_LABELS[profile]}`;
     } else {
       profileBadge.hidden = true;
     }
@@ -190,9 +288,12 @@ function bootstrap(): void {
     if (silence !== "normal" && SILENCE_LABELS[silence]) {
       silenceBadge.hidden = false;
       silenceBadge.textContent = SILENCE_LABELS[silence];
+      silenceBadge.title = `Modo de silêncio ativo: ${SILENCE_LABELS[silence]}`;
     } else {
       silenceBadge.hidden = true;
     }
+
+    syncPinButton(snapshot);
 
     const sessions = snapshot.recent_sessions || [];
     if (sessions.length > 1) {
@@ -212,6 +313,12 @@ function bootstrap(): void {
           }
           sessionSelect.append(opt);
         }
+      }
+      if (snapshot.session_id) {
+        for (const opt of Array.from(sessionSelect.options)) {
+          opt.selected = opt.value === snapshot.session_id;
+        }
+        sessionSelect.value = snapshot.session_id;
       }
     } else {
       sessionSelect.hidden = true;
@@ -236,8 +343,8 @@ function bootstrap(): void {
     const snap = client.getSnapshot();
     const skinMeta = getSkinAsset(snap.skin || snap.prefs?.skin);
     const isLight = document.documentElement.dataset.theme === "light";
-    tabsShell.setThemeAccent(
-      isLight ? skinMeta.lightAccent : skinMeta.accent,
+    tabsShell.setThemePalette(
+      isLight ? skinMeta.tabLightColors : skinMeta.tabColors,
       isLight,
     );
   });

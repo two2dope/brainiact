@@ -198,6 +198,7 @@ export class ActionsTab implements TacticalTabPanel {
     this.xrayBtn.type = "button";
     this.xrayBtn.className = "btn btn-primary";
     this.xrayBtn.textContent = "Raio-X /context";
+    this.xrayBtn.title = "Analisa o consumo de contexto por categoria e top 5 consumidores";
     this.xrayBtn.addEventListener("click", () => {
       void this.loadBreakdown();
     });
@@ -219,6 +220,7 @@ export class ActionsTab implements TacticalTabPanel {
     handoffBtn.type = "button";
     handoffBtn.className = "btn";
     handoffBtn.textContent = "Handoff (Novo chat)";
+    handoffBtn.title = "Anexa ou copia um prompt de handoff estruturado para continuar em outro chat";
     handoffBtn.addEventListener("click", () => {
       void executeHandoffAction(this.client);
     });
@@ -227,6 +229,7 @@ export class ActionsTab implements TacticalTabPanel {
     this.copyCmdBtn.type = "button";
     this.copyCmdBtn.className = "btn";
     this.copyCmdBtn.textContent = "Copiar último comando";
+    this.copyCmdBtn.title = "Nenhum comando recente";
     this.copyCmdBtn.disabled = true;
     this.copyCmdBtn.addEventListener("click", () => {
       const cmd = this.snapshot?.last_cmd;
@@ -239,6 +242,7 @@ export class ActionsTab implements TacticalTabPanel {
     this.copyFileBtn.type = "button";
     this.copyFileBtn.className = "btn";
     this.copyFileBtn.textContent = "Copiar último arquivo";
+    this.copyFileBtn.title = "Nenhum arquivo recente";
     this.copyFileBtn.disabled = true;
     this.copyFileBtn.addEventListener("click", () => {
       const file = this.snapshot?.last_file;
@@ -251,6 +255,7 @@ export class ActionsTab implements TacticalTabPanel {
     this.openFolderBtn.type = "button";
     this.openFolderBtn.className = "btn";
     this.openFolderBtn.textContent = "Abrir pasta";
+    this.openFolderBtn.title = "Nenhum workspace ativo";
     this.openFolderBtn.disabled = true;
     this.openFolderBtn.addEventListener("click", () => {
       void this.openWorkspaceFolder();
@@ -313,14 +318,24 @@ export class ActionsTab implements TacticalTabPanel {
     this.snapshot = snapshot;
 
     this.copyCmdBtn.disabled = !snapshot.last_cmd;
-    this.copyCmdBtn.title = snapshot.last_cmd || "Nenhum comando recente";
+    this.copyCmdBtn.title = snapshot.last_cmd
+      ? `Copiar último comando: ${snapshot.last_cmd}`
+      : "Nenhum comando recente";
 
     this.copyFileBtn.disabled = !snapshot.last_file;
-    this.copyFileBtn.title = snapshot.last_file || "Nenhum arquivo recente";
+    this.copyFileBtn.title = snapshot.last_file
+      ? `Copiar último arquivo: ${snapshot.last_file}`
+      : "Nenhum arquivo recente";
 
     const ws = snapshot.workspace_paths?.[0] || "";
     this.openFolderBtn.disabled = !ws;
-    this.openFolderBtn.title = ws || "Nenhum workspace ativo";
+    this.openFolderBtn.title = ws
+      ? `Abrir pasta do workspace: ${ws}`
+      : "Nenhum workspace ativo";
+  }
+
+  public openBreakdown(): void {
+    void this.loadBreakdown();
   }
 
   private async loadBreakdown(): Promise<void> {

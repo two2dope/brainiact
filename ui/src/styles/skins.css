@@ -28,6 +28,7 @@
   --dial-glow: 0 0 14px rgba(0, 240, 255, 0.1);
 
   --synaptic-color: #00f0ff;
+  --mascot-aura-color: var(--skin-accent);
   --synaptic-duration: 3.4s;
 }
 
@@ -151,40 +152,48 @@
 /* 8 Synaptic States */
 [data-synaptic="idle"] {
   --synaptic-color: var(--skin-accent);
-  --synaptic-duration: 5.5s;
+  --mascot-aura-color: var(--skin-accent);
+  --synaptic-duration: 5.2s;
 }
 
 [data-synaptic="think"] {
   --synaptic-color: #f59e0b;
-  --synaptic-duration: 2.2s;
+  --mascot-aura-color: var(--skin-accent);
+  --synaptic-duration: 2.4s;
 }
 
 [data-synaptic="read"] {
   --synaptic-color: #38bdf8;
-  --synaptic-duration: 3.2s;
+  --mascot-aura-color: var(--skin-accent);
+  --synaptic-duration: 3.0s;
 }
 
 [data-synaptic="code"] {
   --synaptic-color: #a855f7;
-  --synaptic-duration: 2.6s;
+  --mascot-aura-color: var(--skin-accent);
+  --synaptic-duration: 2.2s;
 }
 
 [data-synaptic="run"] {
   --synaptic-color: #06b6d4;
-  --synaptic-duration: 1.7s;
+  --mascot-aura-color: var(--skin-accent);
+  --synaptic-duration: 1.5s;
 }
 
 [data-synaptic="bug_lock"] {
   --synaptic-color: #ef4444;
+  --mascot-aura-color: #ef4444;
   --synaptic-duration: 1.15s;
 }
 
 [data-synaptic="alert"] {
   --synaptic-color: #eab308;
+  --mascot-aura-color: #eab308;
   --synaptic-duration: 0.9s;
 }
 
 [data-synaptic="harmonic_success"] {
   --synaptic-color: #10b981;
-  --synaptic-duration: 2.8s;
+  --mascot-aura-color: #10b981;
+  --synaptic-duration: 2.4s;
 }

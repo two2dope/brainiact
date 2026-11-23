@@ -38,6 +38,7 @@ export class FleetStrip {
   private readonly countEl: HTMLElement;
   private readonly listEl: HTMLElement;
   private readonly moreEl: HTMLElement;
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(container: HTMLElement) {
     this.root = document.createElement("section");
@@ -132,5 +133,21 @@ export class FleetStrip {
     } else {
       this.moreEl.hidden = true;
     }
+  }
+
+  public highlight(): void {
+    if (this.root.hidden) {
+      return;
+    }
+    this.root.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    this.root.classList?.remove("is-highlighted");
+    this.root.classList?.add("is-highlighted");
+    if (this.highlightTimer !== null) {
+      clearTimeout(this.highlightTimer);
+    }
+    this.highlightTimer = setTimeout(() => {
+      this.root.classList?.remove("is-highlighted");
+      this.highlightTimer = null;
+    }, 1400);
   }
 }

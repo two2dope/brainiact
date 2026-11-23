@@ -121,15 +121,15 @@ export function derivePalette(accentHex: string, isLightTheme: boolean): KubaiPa
   const base = normalizeHex(accentHex);
   if (isLightTheme) {
     return {
-      fill: soften(base, 0.05),
+      fill: soften(base, 0.04),
       edge: mute(base, 0, 0.22),
       deepMarks: true,
     };
   }
   return {
-    fill: soften(base, 0.1),
-    edge: mute(base, 0, 0.16),
-    deepMarks: true,
+    fill: base,
+    edge: mute(base, 0, 0.14),
+    deepMarks: false,
   };
 }
 

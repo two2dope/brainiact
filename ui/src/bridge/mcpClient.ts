@@ -369,6 +369,20 @@ export interface PollRequestArgs {
   since_mtime?: number;
 }
 
+export function shouldAutoPinSession(
+  viewMode: "aux_pane" | "global",
+  currentPinned: string | null,
+  incomingSessionId: string | null,
+  alreadyAutoPinned: boolean,
+): boolean {
+  return (
+    viewMode === "aux_pane" &&
+    !alreadyAutoPinned &&
+    currentPinned === null &&
+    Boolean(incomingSessionId)
+  );
+}
+
 /**
  * Coordinates mtime-based polling with generation fencing and pending forced-poll coalescing.
  * Prevents stale in-flight poll responses from overwriting newer sessions or mtimes.
@@ -403,6 +417,10 @@ export class PollCoordinator {
     this.selectedSessionId = sessionId && sessionId.trim() ? sessionId.trim() : null;
     this.lastMtime = null;
     this.pollGeneration += 1;
+  }
+
+  pinSessionQuiet(sessionId: string | null): void {
+    this.selectedSessionId = sessionId && sessionId.trim() ? sessionId.trim() : null;
   }
 
   invalidate(): void {
@@ -481,6 +499,7 @@ export class McpAppClient {
   private timers: TimerItem[] = [];
   private timersNowMs = 0;
   private connected = false;
+  private hasAutoPinned = false;
   private pollTimerId: ReturnType<typeof setInterval> | null = null;
   private timerSyncCounter = 0;
   private visibilityHandler: (() => void) | null = null;
@@ -651,6 +670,19 @@ export class McpAppClient {
     await this.pollOnce(true);
   }
 
+  isSessionPinned(): boolean {
+    return this.pollCoordinator.getSelectedSessionId() !== null;
+  }
+
+  getPinnedSessionId(): string | null {
+    return this.pollCoordinator.getSelectedSessionId();
+  }
+
+  async pinSession(sessionId: string | null): Promise<void> {
+    this.hasAutoPinned = true;
+    await this.selectSession(sessionId);
+  }
+
   applyTimers(timers: TimerItem[], nowMs: number): void {
     this.timers = Array.isArray(timers) ? timers : [];
     this.timersNowMs = typeof nowMs === "number" && nowMs > 0 ? nowMs : Date.now();
@@ -751,6 +783,17 @@ export class McpAppClient {
   }
 
   private applySnapshot(next: PollSnapshot): void {
+    if (
+      shouldAutoPinSession(
+        this.getViewMode(),
+        this.pollCoordinator.getSelectedSessionId(),
+        next.session_id,
+        this.hasAutoPinned,
+      )
+    ) {
+      this.hasAutoPinned = true;
+      this.pollCoordinator.pinSessionQuiet(next.session_id);
+    }
     this.snapshot = next;
     if (typeof next.mtime === "number" && next.mtime > 0) {
       this.pollCoordinator.setLastMtime(next.mtime);

@@ -142,7 +142,7 @@ textarea:focus-visible,
 }
 
 .session-select {
-  max-width: 150px;
+  max-width: 140px;
   padding: 2px 6px;
   border-radius: 7px;
   font-size: 11px;
@@ -150,6 +150,33 @@ textarea:focus-visible,
   border: 1px solid var(--br-border-primary);
   color: var(--br-text-primary);
   text-overflow: ellipsis;
+}
+
+.session-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.25;
+  background: var(--br-bg-tertiary);
+  border: 1px solid var(--br-border-primary);
+  color: var(--br-text-primary);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.session-pin-btn:hover {
+  border-color: var(--skin-accent);
+}
+
+.session-pin-btn:active {
+  transform: scale(0.95);
+}
+
+.session-pin-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--skin-accent) 65%, transparent);
+  background: color-mix(in srgb, var(--skin-accent) 16%, var(--br-bg-tertiary));
 }
 
 .workspace-grid {
@@ -929,14 +956,14 @@ textarea:focus-visible,
   background: color-mix(in srgb, var(--skin-accent) 18%, var(--br-bg-tertiary));
 }
 
-/* Mascot Stage */
+/* Mascot Stage & Orbital Cockpit */
 .mascot-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 12px 10px 10px;
+  padding: 10px 8px;
   border-radius: 12px;
   background: var(--br-bg-secondary);
   border: 1px solid var(--br-border-primary);
@@ -948,20 +975,72 @@ textarea:focus-visible,
   box-shadow: inset 0 0 22px rgba(239, 68, 68, 0.12);
 }
 
+.cockpit-stage {
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.cockpit-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cockpit-telemetry {
+  width: 100%;
+}
+
+.telemetry-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--dial-card-bg, var(--br-bg-tertiary));
+  border: 1px solid var(--dial-frame-border, var(--br-border-secondary));
+}
+
+.telemetry-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.telemetry-model-btn {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.telemetry-model-btn:hover {
+  border-color: var(--skin-accent);
+}
+
+.telemetry-model-btn:active {
+  transform: scale(0.97);
+}
+
 .mascot-arena {
   position: relative;
-  width: 168px;
-  height: 168px;
+  width: 140px;
+  height: 140px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .mascot-glow {
   position: absolute;
-  inset: 14px;
+  inset: 12px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--synaptic-color) 0%, transparent 70%);
-  opacity: 0.22;
+  background: radial-gradient(circle, var(--mascot-aura-color, var(--skin-accent)) 0%, transparent 70%);
+  opacity: 0.24;
   filter: blur(8px);
   transform: translateZ(0);
   animation: br-glow-pulse var(--synaptic-duration) ease-in-out infinite;
@@ -994,19 +1073,51 @@ textarea:focus-visible,
   animation: br-spin-ccw calc(var(--synaptic-duration) * 2.1) linear infinite;
 }
 
+[data-synaptic="run"] .orbital-ring-outer {
+  animation-duration: calc(var(--synaptic-duration) * 1.8);
+}
+
+[data-synaptic="run"] .orbital-ring-inner {
+  animation-duration: calc(var(--synaptic-duration) * 1.2);
+}
+
 .orbital-pulse {
   transform-origin: 120px 120px;
   animation: br-ring-breathe var(--synaptic-duration) ease-in-out infinite;
 }
 
+[data-synaptic="run"] .orbital-pulse {
+  animation-duration: 0.95s;
+}
+
+.orbital-think-waves {
+  opacity: 0;
+  transform-origin: 120px 64px;
+}
+
+[data-synaptic="think"] .orbital-think-waves {
+  opacity: 0.92;
+  animation: br-think-ripple 1.8s ease-in-out infinite;
+}
+
 .orbital-scanline {
   opacity: 0;
-  transform: translateY(-60px);
+  transform: translateY(-58px);
 }
 
 [data-synaptic="read"] .orbital-scanline {
-  opacity: 0.85;
+  opacity: 0.9;
   animation: br-scan-sweep 1.8s ease-in-out infinite;
+}
+
+.orbital-code-sparks {
+  opacity: 0;
+  transform-origin: 120px 120px;
+}
+
+[data-synaptic="code"] .orbital-code-sparks {
+  opacity: 0.94;
+  animation: br-code-spark 1.2s ease-in-out infinite;
 }
 
 .orbital-reticle {
@@ -1024,31 +1135,87 @@ textarea:focus-visible,
   transform-origin: 120px 120px;
 }
 
-[data-synaptic="harmonic_success"] .orbital-aura,
-[data-synaptic="alert"] .orbital-aura,
-[data-synaptic="think"] .orbital-aura {
-  opacity: 0.85;
-  animation: br-ring-breathe var(--synaptic-duration) ease-in-out infinite;
+[data-synaptic="alert"] .orbital-aura {
+  opacity: 0.92;
+  animation: br-ring-breathe 0.9s ease-in-out infinite;
+}
+
+[data-synaptic="harmonic_success"] .orbital-aura {
+  opacity: 0.88;
+  animation: br-ring-breathe 2s ease-in-out infinite;
+}
+
+.orbital-success-stars {
+  opacity: 0;
+  transform-origin: 120px 120px;
+}
+
+[data-synaptic="harmonic_success"] .orbital-success-stars {
+  opacity: 1;
+  animation: br-star-twinkle 1.6s ease-in-out infinite;
+}
+
+.mascot-trigger {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mascot-trigger:hover {
+  transform: scale(1.04);
+}
+
+.mascot-trigger:active {
+  transform: scale(0.95);
+}
+
+.mascot-trigger[data-boop="true"] {
+  transform: scale(1.1) translateY(-3px);
 }
 
 .mascot-sprite {
-  position: relative;
-  z-index: 2;
-  width: 126px;
-  height: 126px;
+  width: 108px;
+  height: 108px;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
-  animation: br-float var(--synaptic-duration) ease-in-out infinite;
+  animation: br-idle-breathe 5.2s ease-in-out infinite;
+}
+
+[data-synaptic="think"] .mascot-sprite {
+  animation: br-think-sway 2.4s ease-in-out infinite;
+}
+
+[data-synaptic="read"] .mascot-sprite {
+  animation: br-read-focus 3s ease-in-out infinite;
+}
+
+[data-synaptic="code"] .mascot-sprite {
+  animation: br-code-craft 1.4s ease-in-out infinite;
+}
+
+[data-synaptic="run"] .mascot-sprite {
+  animation: br-run-surge 1.5s ease-in-out infinite;
 }
 
 [data-synaptic="bug_lock"] .mascot-sprite {
-  animation: br-alert-jitter 0.55s ease-in-out infinite;
+  animation: br-bug-lock-shake 0.52s ease-in-out infinite;
 }
 
 [data-synaptic="alert"] .mascot-sprite {
-  animation: br-alert-jitter 0.45s ease-in-out infinite;
+  animation: br-alert-bounce 0.85s ease-in-out infinite;
+}
+
+[data-synaptic="harmonic_success"] .mascot-sprite {
+  animation: br-success-hop 1.9s ease-in-out infinite;
 }
 
 .mascot-status-row {
@@ -1185,6 +1352,12 @@ textarea:focus-visible,
   border-radius: 10px;
   background: var(--br-bg-secondary);
   border: 1px solid var(--br-border-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fleet-strip.is-highlighted {
+  border-color: var(--skin-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--skin-accent) 32%, transparent);
 }
 
 .fleet-header {
@@ -1276,6 +1449,33 @@ textarea:focus-visible,
   border: 1px solid var(--dial-frame-border, var(--br-border-primary));
   box-shadow: var(--dial-glow, none);
   min-width: 0;
+}
+
+.cockpit-dial {
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.cockpit-dial:hover {
+  border-color: color-mix(in srgb, var(--skin-accent) 62%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--skin-accent) 22%, transparent);
+}
+
+.cockpit-dial:active {
+  transform: scale(0.97);
+}
+
+.dial-wrap-capacitor {
+  width: 46px;
+  height: 46px;
+}
+
+.dial-svg-capacitor {
+  position: absolute;
+  inset: 0;
+  width: 46px;
+  height: 46px;
 }
 
 [data-skin="milspec-radar"] .gauge-card {
@@ -1618,10 +1818,20 @@ textarea:focus-visible,
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
-/* Container queries: < 420px aux_pane vs >= 720px global */
-@container brainiact-shell (max-width: 299px) {
+/* Container queries: < 340px stacked cockpit, < 420px aux_pane, >= 720px global */
+@container brainiact-shell (max-width: 339px) {
+  .cockpit-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mascot-arena {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
   .gauges-trio {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1670,13 +1880,13 @@ textarea:focus-visible,
   }
 
   .mascot-arena {
-    width: 152px;
-    height: 152px;
+    width: 132px;
+    height: 132px;
   }
 
   .mascot-sprite {
-    width: 114px;
-    height: 114px;
+    width: 100px;
+    height: 100px;
   }
 
   .action-grid {
@@ -1686,18 +1896,18 @@ textarea:focus-visible,
 
 @container brainiact-shell (min-width: 720px) {
   .workspace-grid {
-    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
     gap: 12px;
   }
 
   .mascot-arena {
-    width: 184px;
-    height: 184px;
+    width: 148px;
+    height: 148px;
   }
 
   .mascot-sprite {
-    width: 138px;
-    height: 138px;
+    width: 114px;
+    height: 114px;
   }
 
   .skins-grid {
@@ -1724,25 +1934,149 @@ textarea:focus-visible,
   }
 }
 
-@keyframes br-float {
+@keyframes br-idle-breathe {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) scale(1);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@keyframes br-think-sway {
+  0%,
+  100% {
+    transform: rotate(-3.5deg) translateY(-2px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-4px);
+  }
+}
+
+@keyframes br-think-ripple {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes br-read-focus {
+  0%,
+  100% {
+    transform: scale(1.01) translateY(0px);
+  }
+  50% {
+    transform: scale(1.045) translateY(-1px);
+  }
+}
+
+@keyframes br-code-craft {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  30% {
+    transform: translateY(-3px) scale(1.025);
+  }
+  65% {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+@keyframes br-code-spark {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes br-run-surge {
+  0%,
+  100% {
+    transform: translateY(-2px) scale(1.01);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+@keyframes br-bug-lock-shake {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  20% {
+    transform: translateX(-3px) rotate(-1.5deg);
+  }
+  40% {
+    transform: translateX(3px) rotate(1.5deg);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes br-alert-bounce {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  40% {
+    transform: translateY(-5px) scale(1.03);
+  }
+  70% {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+@keyframes br-success-hop {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  35% {
+    transform: translateY(-7px) scale(1.06);
+  }
+  60% {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+@keyframes br-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08) rotate(12deg);
   }
 }
 
 @keyframes br-glow-pulse {
   0%,
   100% {
-    opacity: 0.16;
+    opacity: 0.18;
     transform: scale(0.95);
   }
   50% {
-    opacity: 0.34;
-    transform: scale(1.05);
+    opacity: 0.36;
+    transform: scale(1.06);
   }
 }
 
@@ -1784,28 +2118,23 @@ textarea:focus-visible,
   }
 }
 
-@keyframes br-alert-jitter {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-1.5px, 1px);
-  }
-  75% {
-    transform: translate(1.5px, -1px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mascot-glow,
   .orbital-ring-outer,
   .orbital-ring-inner,
   .orbital-pulse,
+  .orbital-think-waves,
   .orbital-scanline,
+  .orbital-code-sparks,
   .orbital-reticle,
   .orbital-aura,
+  .orbital-success-stars,
+  .mascot-trigger,
   .mascot-sprite,
+  .cockpit-dial,
+  .telemetry-model-btn,
+  .session-pin-btn,
+  .fleet-strip,
   .dial-arc,
   .gauge-bar-fill,
   .dial-pulse-ring,
