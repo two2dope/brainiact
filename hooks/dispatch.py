@@ -1,0 +1,512 @@
+#!/usr/bin/env python3
+"""Antigravity lifecycle hook dispatcher for Brainiact.
+
+Entry point invoked via hooks.json:
+    python hooks/dispatch.py <EventName>
+
+Zero external dependencies (Python stdlib only), target latency < 50 ms,
+strict fail-open guarantee (never raises or exits non-zero; fallback stdout `{}`).
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+_PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+if str(_PLUGIN_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PLUGIN_ROOT))
+
+from core.context_meter import update_context_from_transcript
+from core.platform_compat import get_utf8_stdin, normalize_path, resolve_plugin_data_dir
+from core.state import StateStore
+
+RISKY_CMD_REGEX = re.compile(
+    r"\brm\s+(-[a-z]*r|-[a-z]*f)|git\s+push\b.*(--force|\s-f\b)|git\s+reset\s+--hard|"
+    r"git\s+clean\s+-[a-z]*f|drop\s+(table|database)|remove-item\b.*-recurse|"
+    r"\bdel\s+\/[sq]|\bformat\s+[a-z]:|mkfs|:\(\)\s*\{",
+    re.IGNORECASE,
+)
+
+_RUN_EXIT_ERR_RE = re.compile(
+    r"(?:Command exited with code|exit (?:code|status))\s*[:=]?\s*([1-9]\d*)",
+    re.IGNORECASE,
+)
+
+READ_TOOLS = frozenset(
+    {
+        "read_file",
+        "view_file",
+        "grep_search",
+        "find_by_name",
+        "list_dir",
+        "search_web",
+        "read_resource",
+        "list_resources",
+    }
+)
+
+CODE_TOOLS = frozenset(
+    {
+        "write_file",
+        "edit_file",
+        "write_to_file",
+        "replace_file_content",
+        "multi_replace_file_content",
+    }
+)
+
+RUN_TOOLS = frozenset({"run_command"})
+FILE_TOOLS = READ_TOOLS | CODE_TOOLS
+
+_PROFILE_MESSAGES: dict[str, str] = {
+    "adhd": (
+        "[Brainiact Perfil ADHD] Uma única próxima ação clara no topo. "
+        "Use listas curtas (máx. 5 itens) e destaque termos-chave em negrito."
+    ),
+    "pts": (
+        "[Brainiact Perfil PTS-STE] Português Técnico Simplificado: uma ideia por frase, "
+        "ordem direta (S-V-O), voz ativa e zero prolixidade."
+    ),
+}
+
+_PROFILE_RESET_MESSAGE = (
+    "[Brainiact] Perfil cognitivo restaurado para Padrão. "
+    "Desconsidere a diretriz anterior de perfil."
+)
+
+
+def _system_message_response(text: str) -> dict[str, Any]:
+    return {"injectSteps": [{"systemMessage": {"systemMessage": text}}]}
+
+
+def _resolve_session_id(payload: dict[str, Any]) -> str:
+    raw = payload.get("conversationId")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    return "default"
+
+
+def _normalize_workspace_paths(raw: Any) -> list[str] | None:
+    if not isinstance(raw, list):
+        return None
+    paths: list[str] = []
+    for item in raw:
+        text = str(item or "").strip()
+        if not text:
+            continue
+        try:
+            paths.append(normalize_path(text))
+        except Exception:
+            paths.append(text.replace("\\", "/"))
+    return paths
+
+
+def _apply_common_fields(session: dict[str, Any], payload: dict[str, Any]) -> None:
+    ws = _normalize_workspace_paths(payload.get("workspacePaths"))
+    if ws is not None and (ws or not session.get("workspace_paths")):
+        session["workspace_paths"] = ws
+    raw_tp = payload.get("transcriptPath")
+    if isinstance(raw_tp, str) and raw_tp.strip():
+        session["transcript_path"] = raw_tp.strip()
+
+
+def _extract_tool_parts(payload: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+    raw_tc = payload.get("toolCall")
+    tool_call = raw_tc if isinstance(raw_tc, dict) else {}
+    tool_name = str(tool_call.get("name") or "").strip()
+    tool_id = str(tool_call.get("id") or "").strip()
+    raw_args = tool_call.get("args")
+    args = raw_args if isinstance(raw_args, dict) else {}
+    return tool_name, tool_id, args
+
+
+def _extract_file_arg(args: dict[str, Any]) -> str:
+    for key in (
+        "TargetFile",
+        "AbsolutePath",
+        "Path",
+        "path",
+        "DirectoryPath",
+        "SearchPath",
+    ):
+        val = args.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
+
+
+def _extract_target(tool_name: str, args: dict[str, Any]) -> str:
+    if tool_name in RUN_TOOLS:
+        cmd = str(args.get("CommandLine") or args.get("command") or args.get("toolSummary") or "").strip()
+        return cmd[:48]
+    if tool_name in FILE_TOOLS:
+        raw = _extract_file_arg(args)
+        if raw:
+            name = Path(raw).name if ("\\" in raw or "/" in raw) else raw
+            return name[:48]
+    for key in ("Query", "query", "Url", "Role", "TypeName", "toolSummary"):
+        val = args.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()[:48]
+    return tool_name[:48]
+
+
+def _map_tool_state(tool_name: str) -> str:
+    if tool_name in READ_TOOLS:
+        return "read"
+    if tool_name in CODE_TOOLS:
+        return "code"
+    if tool_name in RUN_TOOLS:
+        return "run"
+    return "think"
+
+
+def _extract_error(payload: dict[str, Any], tool_name: str) -> str | None:
+    err = payload.get("error")
+    if isinstance(err, str) and err.strip():
+        return err.strip()
+    if err and not isinstance(err, bool):
+        return str(err).strip() or None
+
+    raw_tc = payload.get("toolCall")
+    if isinstance(raw_tc, dict):
+        tc_err = raw_tc.get("error")
+        if isinstance(tc_err, str) and tc_err.strip():
+            return tc_err.strip()
+
+    res = payload.get("result")
+    if isinstance(res, dict):
+        if res.get("error"):
+            return str(res.get("error")).strip() or "Tool error"
+        if res.get("isError"):
+            return "Tool execution error"
+        exit_code = res.get("exit_code")
+        if exit_code is not None and exit_code != 0:
+            return f"Exit code {exit_code}"
+    elif isinstance(res, str) and tool_name in RUN_TOOLS:
+        match = _RUN_EXIT_ERR_RE.search(res)
+        if match:
+            return f"Exit code {match.group(1)}"
+    return None
+
+
+def _sync_transcript(
+    session: dict[str, Any],
+    payload: dict[str, Any],
+    prefs: dict[str, Any],
+) -> None:
+    raw_tp = payload.get("transcriptPath")
+    tp = raw_tp.strip() if isinstance(raw_tp, str) and raw_tp.strip() else str(session.get("transcript_path") or "").strip()
+    if not tp:
+        return
+    session["transcript_path"] = tp
+    preset = str(prefs.get("context_preset") or "50/70/85")
+    overrides = prefs.get("model_limits") if isinstance(prefs.get("model_limits"), dict) else None
+    update_context_from_transcript(tp, session, preset=preset, overrides=overrides)
+
+
+def _handle_session_start(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    with store._lock:
+        session = store.load_session(session_id)
+        _apply_common_fields(session, payload)
+        session["turn_errors"] = 0
+        session["turn_tools"] = 0
+        session["last_error"] = None
+        store.save_session(session_id, session)
+        store.set_synaptic_state(
+            session_id,
+            "idle",
+            detail="Aguardando seu comando inicial.",
+            error_lock=False,
+        )
+        store.set_active_session(session_id, session.get("workspace_paths"))
+    return {}
+
+
+def _handle_pre_invocation(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    with store._lock:
+        session = store.load_session(session_id)
+        prefs = store.load_prefs()
+        _apply_common_fields(session, payload)
+
+        raw_input = payload.get("lastUserInput")
+        user_input = raw_input.strip() if isinstance(raw_input, str) else ""
+        prev_input = str(session.get("last_user_input") or "")
+        invocation_num = payload.get("invocationNum")
+
+        is_new_turn = (bool(user_input) and user_input != prev_input) or (invocation_num == 1)
+        if is_new_turn:
+            session["turn_errors"] = 0
+            session["turn_tools"] = 0
+            session["last_error"] = None
+            if user_input:
+                session["last_user_input"] = user_input
+
+        profile = str(prefs.get("cognitive_profile") or "padrao").strip().lower()
+        if profile not in ("padrao", "adhd", "pts"):
+            profile = "padrao"
+        injected = session.get("injected_profile")
+
+        response: dict[str, Any] = {}
+        if profile == "padrao":
+            if injected in ("adhd", "pts"):
+                session["injected_profile"] = "padrao"
+                response = _system_message_response(_PROFILE_RESET_MESSAGE)
+        elif injected != profile:
+            session["injected_profile"] = profile
+            response = _system_message_response(_PROFILE_MESSAGES[profile])
+
+        store.save_session(session_id, session)
+
+        turn_errors = int(session.get("turn_errors") or 0)
+        current_syn = session.get("synaptic") or {}
+        current_state = current_syn.get("state")
+
+        if is_new_turn:
+            store.set_synaptic_state(
+                session_id,
+                "think",
+                detail="Analisando contexto...",
+                error_lock=False,
+            )
+        elif turn_errors > 0:
+            if current_state != "bug_lock" or not current_syn.get("error_lock"):
+                store.set_synaptic_state(
+                    session_id,
+                    "bug_lock",
+                    detail=str(session.get("last_error") or "Falha detectada no turno"),
+                    error_lock=True,
+                )
+        elif current_state != "bug_lock":
+            store.set_synaptic_state(
+                session_id,
+                "think",
+                detail="Analisando contexto...",
+                error_lock=False,
+            )
+
+        return response
+
+
+def _handle_pre_tool_use(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    tool_name, tool_id, args = _extract_tool_parts(payload)
+    target = _extract_target(tool_name, args)
+
+    with store._lock:
+        session = store.load_session(session_id)
+        _apply_common_fields(session, payload)
+        store.save_session(session_id, session)
+
+        is_risky = False
+        cmd = ""
+        if tool_name in RUN_TOOLS:
+            cmd = str(args.get("CommandLine") or args.get("command") or "").strip()
+            is_risky = bool(cmd and RISKY_CMD_REGEX.search(cmd))
+
+        if is_risky:
+            store.set_synaptic_state(
+                session_id,
+                "alert",
+                tool=tool_name,
+                target=target or cmd[:48],
+                detail=f"Comando de risco detectado: {cmd[:32]}",
+            )
+            return {
+                "decision": "force_ask",
+                "reason": f"Brainiact detectou comando potencialmente destrutivo: {cmd[:80]}",
+            }
+
+        turn_errors = int(session.get("turn_errors") or 0)
+        is_locked = bool((session.get("synaptic") or {}).get("error_lock"))
+        if turn_errors == 0 and not is_locked:
+            next_state = _map_tool_state(tool_name)
+            store.set_synaptic_state(
+                session_id,
+                next_state,
+                tool=tool_name or None,
+                target=target or None,
+                error_lock=False,
+            )
+
+        if tool_name == "invoke_subagent":
+            agent_id = tool_id or f"subagent-{int(time.time() * 1000)}"
+            raw_model = args.get("Model")
+            model = str(raw_model).strip() if isinstance(raw_model, str) and raw_model.strip() else None
+            store.record_fleet_event(
+                session_id,
+                "spawn",
+                agent_id=agent_id,
+                agent_type=str(args.get("TypeName") or ""),
+                description=str(args.get("Role") or ""),
+                model=model,
+            )
+
+        return {}
+
+
+def _handle_post_tool_use(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    tool_name, tool_id, args = _extract_tool_parts(payload)
+    target = _extract_target(tool_name, args)
+    error_msg = _extract_error(payload, tool_name)
+
+    with store._lock:
+        session = store.load_session(session_id)
+        prefs = store.load_prefs()
+        _apply_common_fields(session, payload)
+
+        session["turn_tools"] = int(session.get("turn_tools") or 0) + 1
+        if tool_name in RUN_TOOLS:
+            cmd = str(args.get("CommandLine") or args.get("command") or "").strip()
+            if cmd:
+                session["last_cmd"] = cmd
+        elif tool_name in FILE_TOOLS:
+            file_arg = _extract_file_arg(args)
+            if file_arg:
+                session["last_file"] = file_arg
+
+        if error_msg:
+            session["turn_errors"] = int(session.get("turn_errors") or 0) + 1
+            session["last_error"] = error_msg
+
+        _sync_transcript(session, payload, prefs)
+        store.save_session(session_id, session)
+
+        if error_msg:
+            store.set_synaptic_state(
+                session_id,
+                "bug_lock",
+                tool=tool_name or None,
+                target=target or error_msg[:48],
+                detail=f"Falha em {tool_name or 'tool'}: {error_msg[:40]}",
+                error_lock=True,
+            )
+        else:
+            turn_errors = int(session.get("turn_errors") or 0)
+            is_locked = bool((session.get("synaptic") or {}).get("error_lock"))
+            if turn_errors == 0 and not is_locked:
+                next_state = _map_tool_state(tool_name)
+                store.set_synaptic_state(
+                    session_id,
+                    next_state,
+                    tool=tool_name or None,
+                    target=target or None,
+                    error_lock=False,
+                )
+
+        if tool_name == "invoke_subagent":
+            agent_id = tool_id or f"subagent-{int(time.time() * 1000)}"
+            store.record_fleet_event(
+                session_id,
+                "fail" if error_msg else "done",
+                agent_id=agent_id,
+                error=error_msg,
+            )
+
+    return {}
+
+
+def _handle_stop(store: StateStore, session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    with store._lock:
+        session = store.load_session(session_id)
+        prefs = store.load_prefs()
+        _apply_common_fields(session, payload)
+
+        raw_err = payload.get("error")
+        if isinstance(raw_err, str) and raw_err.strip():
+            session["turn_errors"] = int(session.get("turn_errors") or 0) + 1
+            session["last_error"] = raw_err.strip()
+
+        _sync_transcript(session, payload, prefs)
+        store.save_session(session_id, session)
+
+        turn_errors = int(session.get("turn_errors") or 0)
+        if turn_errors == 0:
+            store.set_synaptic_state(
+                session_id,
+                "harmonic_success",
+                detail="Turno concluído com sincronia",
+                error_lock=False,
+            )
+        else:
+            current_syn = session.get("synaptic") or {}
+            if current_syn.get("state") != "bug_lock" or not current_syn.get("error_lock"):
+                store.set_synaptic_state(
+                    session_id,
+                    "bug_lock",
+                    detail=str(session.get("last_error") or "Falha no turno"),
+                    error_lock=True,
+                )
+
+    return {}
+
+
+_EVENT_HANDLERS = {
+    "SessionStart": _handle_session_start,
+    "PreInvocation": _handle_pre_invocation,
+    "PreToolUse": _handle_pre_tool_use,
+    "PostToolUse": _handle_post_tool_use,
+    "Stop": _handle_stop,
+}
+
+
+def dispatch_event(
+    event_name: str,
+    payload: dict[str, Any],
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Dispatch a single Antigravity lifecycle hook event with strict fail-open semantics."""
+    try:
+        handler = _EVENT_HANDLERS.get(str(event_name or "").strip())
+        if handler is None:
+            return {}
+        safe_payload = payload if isinstance(payload, dict) else {}
+        resolved_dir = Path(data_dir) if data_dir is not None else resolve_plugin_data_dir()
+        store = StateStore(resolved_dir)
+        session_id = _resolve_session_id(safe_payload)
+        return handler(store, session_id, safe_payload)
+    except Exception:
+        return {}
+
+
+def _write_stdout_json(data: dict[str, Any]) -> None:
+    encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+        sys.stdout.buffer.flush()
+    else:
+        sys.stdout.write(encoded.decode("utf-8", errors="replace"))
+        sys.stdout.flush()
+
+
+def main() -> int:
+    """CLI entrypoint reading UTF-8 JSON from stdin and writing fail-open JSON to stdout."""
+    event_name = sys.argv[1] if len(sys.argv) > 1 else "Unknown"
+    response: dict[str, Any] = {}
+    try:
+        raw = get_utf8_stdin()
+        if raw.strip():
+            parsed = json.loads(raw)
+            payload = parsed if isinstance(parsed, dict) else {}
+        else:
+            payload = {}
+        response = dispatch_event(event_name, payload)
+    except Exception:
+        response = {}
+
+    try:
+        _write_stdout_json(response)
+    except Exception:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        code = main()
+    except BaseException:
+        code = 0
+    sys.exit(code)
