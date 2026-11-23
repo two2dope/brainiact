@@ -74,7 +74,8 @@ export class FleetStrip {
     const silenceMode = (snapshot.prefs?.silence_mode || "normal").toLowerCase();
     const isSilent = silenceMode === "pausa" || silenceMode === "silencio";
 
-    const visiblePool = isSilent ? failed : [...failed, ...active];
+    const visibleActive = isSilent ? [] : active;
+    const visiblePool = [...failed, ...visibleActive];
     if (visiblePool.length === 0) {
       this.root.hidden = true;
       this.listEl.textContent = "";
@@ -84,8 +85,10 @@ export class FleetStrip {
 
     this.root.hidden = false;
     const summaryParts: string[] = [];
-    if (active.length > 0) {
-      summaryParts.push(`${active.length} ativo${active.length === 1 ? "" : "s"}`);
+    if (visibleActive.length > 0) {
+      summaryParts.push(
+        `${visibleActive.length} ativo${visibleActive.length === 1 ? "" : "s"}`,
+      );
     }
     if (failed.length > 0) {
       summaryParts.push(`${failed.length} falha${failed.length === 1 ? "" : "s"}`);

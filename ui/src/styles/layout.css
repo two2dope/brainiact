@@ -219,6 +219,14 @@ button {
   overflow: visible;
 }
 
+.orbital-layer-back {
+  z-index: 1;
+}
+
+.orbital-layer-front {
+  z-index: 3;
+}
+
 .orbital-ring-outer {
   transform-origin: 120px 120px;
   animation: br-spin-cw calc(var(--synaptic-duration) * 3.2) linear infinite;

@@ -364,17 +364,124 @@ function extractStructuredResult<T>(raw: {
   return {} as T;
 }
 
+export interface PollRequestArgs {
+  session_id?: string;
+  since_mtime?: number;
+}
+
+/**
+ * Coordinates mtime-based polling with generation fencing and pending forced-poll coalescing.
+ * Prevents stale in-flight poll responses from overwriting newer sessions or mtimes.
+ */
+export class PollCoordinator {
+  private pollGeneration = 0;
+  private pollInFlight = false;
+  private pendingForcedPoll = false;
+  private lastMtime: number | null = null;
+  private selectedSessionId: string | null = null;
+  private activeCycle: Promise<void> | null = null;
+
+  isInFlight(): boolean {
+    return this.pollInFlight;
+  }
+
+  getLastMtime(): number | null {
+    return this.lastMtime;
+  }
+
+  setLastMtime(mtime: number): void {
+    if (typeof mtime === "number" && mtime > 0) {
+      this.lastMtime = mtime;
+    }
+  }
+
+  getSelectedSessionId(): string | null {
+    return this.selectedSessionId;
+  }
+
+  selectSession(sessionId: string | null): void {
+    this.selectedSessionId = sessionId && sessionId.trim() ? sessionId.trim() : null;
+    this.lastMtime = null;
+    this.pollGeneration += 1;
+  }
+
+  invalidate(): void {
+    this.lastMtime = null;
+    this.pollGeneration += 1;
+  }
+
+  poll(
+    force: boolean,
+    runner: (args: PollRequestArgs) => Promise<PollSnapshot | null>,
+    onSnapshot: (snapshot: PollSnapshot) => void,
+    onAfterValidPoll?: (wasForced: boolean) => Promise<void>,
+  ): Promise<void> {
+    if (force) {
+      this.pollGeneration += 1;
+    }
+
+    if (this.pollInFlight) {
+      if (force) {
+        this.pendingForcedPoll = true;
+        return this.activeCycle ?? Promise.resolve();
+      }
+      return Promise.resolve();
+    }
+
+    this.pollInFlight = true;
+    const cycle = (async () => {
+      let runForce = force;
+      try {
+        do {
+          this.pendingForcedPoll = false;
+          const gen = this.pollGeneration;
+          const args: PollRequestArgs = {};
+          if (this.selectedSessionId) {
+            args.session_id = this.selectedSessionId;
+          }
+          if (!runForce && this.lastMtime !== null) {
+            args.since_mtime = this.lastMtime;
+          }
+
+          try {
+            const res = await runner(args);
+            if (gen === this.pollGeneration && res) {
+              if (typeof res.mtime === "number") {
+                this.lastMtime = res.mtime;
+              }
+              if (res.changed !== false && "synaptic" in res) {
+                onSnapshot(res);
+              }
+              if (onAfterValidPoll) {
+                await onAfterValidPoll(runForce);
+              }
+            }
+          } catch {
+            // Fail silently on transient poll errors; next tick or pending forced poll retries
+          }
+
+          runForce = true;
+        } while (this.pendingForcedPoll);
+      } finally {
+        this.pollInFlight = false;
+        this.activeCycle = null;
+      }
+    })();
+
+    this.activeCycle = cycle;
+    return cycle;
+  }
+}
+
 export class McpAppClient {
   private readonly app: App;
   private readonly queue: RequestQueue;
+  private readonly pollCoordinator = new PollCoordinator();
   private snapshot: PollSnapshot;
   private timers: TimerItem[] = [];
   private timersNowMs = 0;
-  private lastMtime: number | null = null;
-  private selectedSessionId: string | null = null;
   private connected = false;
   private pollTimerId: ReturnType<typeof setInterval> | null = null;
-  private pollInFlight = false;
   private timerSyncCounter = 0;
   private visibilityHandler: (() => void) | null = null;
 
@@ -396,7 +503,7 @@ export class McpAppClient {
 
     this.app.ontoolresult = (result) => {
       const sc = result.structuredContent;
-      if (sc && typeof sc === "object" && ("synaptic" in sc || "session_id" in sc)) {
+      if (sc && typeof sc === "object" && "synaptic" in sc && "prefs" in sc) {
         const incoming = sc as unknown as PollSnapshot;
         this.applySnapshot(incoming);
       }
@@ -411,7 +518,7 @@ export class McpAppClient {
       this.connected = true;
       const ctx = this.app.getHostContext();
       applyHostContext(ctx);
-      await Promise.allSettled([this.pollOnce(true), this.refreshTimers()]);
+      await this.pollOnce(true);
     } catch {
       this.connected = false;
     }
@@ -476,7 +583,7 @@ export class McpAppClient {
       if (typeof document !== "undefined" && document.hidden) {
         return;
       }
-      if (this.pollInFlight) {
+      if (this.pollCoordinator.isInFlight()) {
         return;
       }
       void this.pollOnce(false);
@@ -484,7 +591,7 @@ export class McpAppClient {
 
     if (typeof document !== "undefined" && !this.visibilityHandler) {
       this.visibilityHandler = () => {
-        if (!document.hidden && !this.pollInFlight) {
+        if (!document.hidden && !this.pollCoordinator.isInFlight()) {
           void this.pollOnce(false);
         }
       };
@@ -504,40 +611,26 @@ export class McpAppClient {
   }
 
   async pollOnce(force = false): Promise<void> {
-    if (!this.connected || this.pollInFlight) {
+    if (!this.connected) {
       return;
     }
-    this.pollInFlight = true;
-    try {
-      const args: Record<string, unknown> = {};
-      if (this.selectedSessionId) {
-        args.session_id = this.selectedSessionId;
-      }
-      if (!force && this.lastMtime !== null) {
-        args.since_mtime = this.lastMtime;
-      }
-      const res = await this.callTool<PollSnapshot>("app_poll_state", args);
-      if (res && typeof res.mtime === "number") {
-        this.lastMtime = res.mtime;
-      }
-      if (res && res.changed !== false && "synaptic" in res) {
-        this.applySnapshot(res);
-      }
-
-      this.timerSyncCounter += 1;
-      if (force || this.timerSyncCounter % 5 === 0) {
-        await this.refreshTimers();
-      }
-    } catch {
-      // Fail silently on transient poll errors; next tick will retry
-    } finally {
-      this.pollInFlight = false;
-    }
+    await this.pollCoordinator.poll(
+      force,
+      (args) => this.callTool<PollSnapshot>("app_poll_state", args as Record<string, unknown>),
+      (snap) => {
+        this.applySnapshot(snap);
+      },
+      async (wasForced) => {
+        this.timerSyncCounter += 1;
+        if (wasForced || this.timerSyncCounter % 5 === 0) {
+          await this.refreshTimers();
+        }
+      },
+    );
   }
 
   async selectSession(sessionId: string | null): Promise<void> {
-    this.selectedSessionId = sessionId && sessionId.trim() ? sessionId.trim() : null;
-    this.lastMtime = null;
+    this.pollCoordinator.selectSession(sessionId);
     await this.pollOnce(true);
   }
 
@@ -582,15 +675,20 @@ export class McpAppClient {
   }
 
   async clearBugLock(sessionId?: string | null): Promise<void> {
-    const sid = sessionId ?? this.selectedSessionId ?? this.snapshot.session_id;
+    const sid =
+      sessionId ??
+      this.pollCoordinator.getSelectedSessionId() ??
+      this.snapshot.session_id;
     const args: Record<string, unknown> = sid ? { session_id: sid } : {};
     await this.callTool("app_clear_bug_lock", args);
+    this.pollCoordinator.invalidate();
     this.notifyToast("Trava bug_lock limpa.");
     await this.pollOnce(true);
   }
 
   async setPrefs(patch: Record<string, unknown>): Promise<void> {
     await this.callTool("app_set_prefs", { patch });
+    this.pollCoordinator.invalidate();
     await this.pollOnce(true);
   }
 
@@ -631,7 +729,7 @@ export class McpAppClient {
   private applySnapshot(next: PollSnapshot): void {
     this.snapshot = next;
     if (typeof next.mtime === "number" && next.mtime > 0) {
-      this.lastMtime = next.mtime;
+      this.pollCoordinator.setLastMtime(next.mtime);
     }
     for (const listener of this.snapshotListeners) {
       listener(this.snapshot);

@@ -130,11 +130,11 @@ export class MascotStage {
     glow.setAttribute("aria-hidden", "true");
 
     const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("class", "orbital-layer");
-    svg.setAttribute("viewBox", "0 0 240 240");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = `
+    const backSvg = document.createElementNS(svgNS, "svg");
+    backSvg.setAttribute("class", "orbital-layer orbital-layer-back");
+    backSvg.setAttribute("viewBox", "0 0 240 240");
+    backSvg.setAttribute("aria-hidden", "true");
+    backSvg.innerHTML = `
       <g class="orbital-ring-outer" fill="none" stroke="var(--synaptic-color)" stroke-linecap="round">
         <circle cx="120" cy="120" r="106" stroke-width="1.6" stroke-opacity="0.32" stroke-dasharray="36 18 10 18" />
         <path d="M 38 64 A 100 100 0 0 1 182 40" stroke-width="2.4" stroke-opacity="0.8" />
@@ -151,8 +151,15 @@ export class MascotStage {
       <g class="orbital-aura" fill="none" stroke="var(--synaptic-color)">
         <circle cx="120" cy="120" r="97" stroke-width="2.2" stroke-opacity="0.55" stroke-dasharray="6 10" />
       </g>
+    `;
+
+    const frontSvg = document.createElementNS(svgNS, "svg");
+    frontSvg.setAttribute("class", "orbital-layer orbital-layer-front");
+    frontSvg.setAttribute("viewBox", "0 0 240 240");
+    frontSvg.setAttribute("aria-hidden", "true");
+    frontSvg.innerHTML = `
       <g class="orbital-scanline">
-        <line x1="42" y1="120" x2="198" y2="120" stroke="var(--synaptic-color)" stroke-width="2" stroke-opacity="0.85" />
+        <line x1="42" y1="120" x2="198" y2="120" stroke="var(--synaptic-color)" stroke-width="2.2" stroke-opacity="0.9" />
       </g>
       <g class="orbital-reticle" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round">
         <path d="M 52 72 L 52 52 L 72 52" />
@@ -172,7 +179,7 @@ export class MascotStage {
     this.spriteEl.height = 126;
     this.spriteEl.alt = "Mascote Brainiact";
 
-    arena.append(glow, svg, this.spriteEl);
+    arena.append(glow, backSvg, this.spriteEl, frontSvg);
 
     const statusRow = document.createElement("div");
     statusRow.className = "mascot-status-row";

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  PollCoordinator,
   RequestQueue,
   deliverPromptOrContext,
 } from "../src/bridge/mcpClient.ts";
@@ -137,4 +138,120 @@ test("deliverPromptOrContext uses clipboard when preferContextPill is false even
   assert.deepEqual(copied, ["/compact"]);
   assert.equal(res.mode, "clipboard");
   assert.equal(res.ok, true);
+});
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+test("PollCoordinator discards stale in-flight poll on selectSession and executes pending forced poll", async () => {
+  const coord = new PollCoordinator();
+  const calls = [];
+  const applied = [];
+  const d1 = deferred();
+  const d2 = deferred();
+
+  const runner = (args) => {
+    calls.push({ ...args });
+    return calls.length === 1 ? d1.promise : d2.promise;
+  };
+
+  // Start background poll for old session (mtime 500)
+  coord.selectSession("sess-old");
+  // Seed initial mtime via quick synchronous resolution test? No, test fresh switch:
+  const pOld = coord.poll(false, runner, (snap) => applied.push(snap));
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0], { session_id: "sess-old" });
+
+  // While pOld is still in flight, user switches to sess-new (triggers forced poll)
+  coord.selectSession("sess-new");
+  const pNew = coord.poll(true, runner, (snap) => applied.push(snap));
+
+  // Old poll resolves with old session snapshot & higher mtime=999
+  d1.resolve({
+    changed: true,
+    mtime: 999,
+    session_id: "sess-old",
+    synaptic: { state: "idle" },
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+
+  // Forced poll for sess-new should now have started WITHOUT since_mtime=999
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], { session_id: "sess-new" });
+
+  // Resolve new session poll
+  d2.resolve({
+    changed: true,
+    mtime: 120,
+    session_id: "sess-new",
+    synaptic: { state: "think" },
+  });
+
+  await Promise.all([pOld, pNew]);
+
+  // Only sess-new was applied; old snapshot and old mtime=999 were discarded
+  assert.equal(applied.length, 1);
+  assert.equal(applied[0].session_id, "sess-new");
+  assert.equal(coord.getLastMtime(), 120);
+
+  // Subsequent normal poll for sess-new uses since_mtime=120 (not 999!)
+  const pNext = coord.poll(
+    false,
+    async (args) => {
+      calls.push({ ...args });
+      return { changed: false, mtime: 120 };
+    },
+    (snap) => applied.push(snap),
+  );
+  await pNext;
+  assert.deepEqual(calls[2], { session_id: "sess-new", since_mtime: 120 });
+});
+
+test("PollCoordinator queues pendingForcedPoll when poll(true) arrives during in-flight poll", async () => {
+  const coord = new PollCoordinator();
+  const calls = [];
+  const applied = [];
+  const d1 = deferred();
+  const d2 = deferred();
+
+  const runner = (args) => {
+    calls.push({ ...args });
+    return calls.length === 1 ? d1.promise : d2.promise;
+  };
+
+  const p1 = coord.poll(false, runner, (snap) => applied.push(snap));
+  const pForced = coord.poll(true, runner, (snap) => applied.push(snap));
+
+  // First poll resolves with pre-mutation state; because forced poll incremented generation, it is discarded
+  d1.resolve({
+    changed: true,
+    mtime: 10,
+    session_id: "s1",
+    synaptic: { state: "bug_lock" },
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], {});
+
+  d2.resolve({
+    changed: true,
+    mtime: 20,
+    session_id: "s1",
+    synaptic: { state: "idle" },
+  });
+  await Promise.all([p1, pForced]);
+
+  assert.equal(applied.length, 1);
+  assert.equal(applied[0].synaptic.state, "idle");
+  assert.equal(coord.getLastMtime(), 20);
 });

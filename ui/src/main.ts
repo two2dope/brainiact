@@ -140,6 +140,8 @@ function bootstrap(): void {
     }, 2600);
   });
 
+  let lastSessionOptionsKey = "";
+
   const updateShellHeader = (snapshot: PollSnapshot): void => {
     const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
     shell.dataset.skin = skinMeta.id;
@@ -164,18 +166,25 @@ function bootstrap(): void {
     const sessions = snapshot.recent_sessions || [];
     if (sessions.length > 1) {
       sessionSelect.hidden = false;
-      sessionSelect.textContent = "";
-      for (const s of sessions) {
-        const opt = document.createElement("option");
-        opt.value = s.session_id;
-        opt.textContent = formatSessionLabel(s);
-        if (s.session_id === snapshot.session_id) {
-          opt.selected = true;
+      const optionsKey =
+        sessions.map((s) => `${s.session_id}:${formatSessionLabel(s)}`).join("|") +
+        `::${snapshot.session_id || ""}`;
+      if (optionsKey !== lastSessionOptionsKey) {
+        lastSessionOptionsKey = optionsKey;
+        sessionSelect.textContent = "";
+        for (const s of sessions) {
+          const opt = document.createElement("option");
+          opt.value = s.session_id;
+          opt.textContent = formatSessionLabel(s);
+          if (s.session_id === snapshot.session_id) {
+            opt.selected = true;
+          }
+          sessionSelect.append(opt);
         }
-        sessionSelect.append(opt);
       }
     } else {
       sessionSelect.hidden = true;
+      lastSessionOptionsKey = "";
     }
   };
 
