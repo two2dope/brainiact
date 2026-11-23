@@ -1,0 +1,8 @@
+00_geral/
+__pycache__/
+*.py[cod]
+.venv/
+ui/node_modules/
+ui/dist/
+.superpowers/
+.DS_Store
