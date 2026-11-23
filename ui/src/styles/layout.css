@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -177,21 +181,20 @@ textarea:focus-visible,
 .tabs-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px;
   border-radius: 10px;
   background: var(--br-bg-secondary);
   border: 1px solid var(--br-border-primary);
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow: hidden;
 }
 
 .tab-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 5px 8px;
+  gap: 0;
+  padding: 5px 4px;
   border-radius: 7px;
   border: 1px solid transparent;
   background: transparent;
@@ -199,7 +202,8 @@ textarea:focus-visible,
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-width: 28px;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
@@ -208,15 +212,76 @@ textarea:focus-visible,
   background: var(--br-bg-tertiary);
 }
 
+.tab-label {
+  display: none;
+}
+
 .tab-btn[aria-selected="true"] {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  gap: 5px;
   color: var(--br-text-primary);
   background: color-mix(in srgb, var(--skin-accent) 16%, var(--br-bg-tertiary));
   border-color: color-mix(in srgb, var(--skin-accent) 52%, transparent);
 }
 
+.tab-btn[aria-selected="true"] .tab-label {
+  display: inline;
+}
+
 .tab-icon {
-  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.tab-icon .ol {
+  fill: none;
+  stroke-width: 2;
+}
+
+.tab-icon .ln {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.tabs-drawer-toggle {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--br-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.tabs-drawer-toggle:hover {
+  color: var(--br-text-primary);
+  background: var(--br-bg-tertiary);
+}
+
+.tabs-drawer-toggle[aria-expanded="true"] {
+  color: var(--skin-accent-text, var(--skin-accent));
+  border-color: color-mix(in srgb, var(--skin-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--skin-accent) 10%, var(--br-bg-tertiary));
 }
 
 .tabs-mode-note {
@@ -1211,10 +1276,10 @@ textarea:focus-visible,
   text-align: right;
 }
 
-/* Gauges Grid */
+/* Gauges Grid & Skin-Themed HUD Dials */
 .gauges-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -1224,9 +1289,281 @@ textarea:focus-visible,
   gap: 4px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--br-bg-secondary);
-  border: 1px solid var(--br-border-primary);
+  background: var(--dial-card-bg, var(--br-bg-secondary));
+  border: 1px solid var(--dial-frame-border, var(--br-border-primary));
+  box-shadow: var(--dial-glow, none);
   min-width: 0;
+}
+
+[data-skin="milspec-radar"] .gauge-card {
+  border-radius: 4px;
+}
+
+[data-skin="industrial"] .gauge-card {
+  border-radius: 6px;
+}
+
+[data-skin="aero-glass"] .gauge-card {
+  border-radius: 12px;
+}
+
+.gauge-card-hero {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.dial-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dial-wrap-hero {
+  width: 58px;
+  height: 58px;
+}
+
+.dial-wrap-mini {
+  width: 44px;
+  height: 44px;
+}
+
+.dial-svg {
+  display: block;
+}
+
+.dial-svg-hero {
+  position: absolute;
+  inset: 0;
+  width: 58px;
+  height: 58px;
+}
+
+.dial-svg-mini {
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.dial-center-pct {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--br-text-primary);
+}
+
+.dial-mini-value {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--br-text-primary);
+}
+
+.hero-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero-model-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--skin-accent-text, var(--skin-accent));
+  background: color-mix(in srgb, var(--skin-accent) 12%, var(--br-bg-tertiary));
+  border: 1px solid color-mix(in srgb, var(--skin-accent) 36%, transparent);
+  border-radius: 999px;
+  padding: 1px 7px;
+  max-width: 72%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-tokens {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--br-text-primary);
+}
+
+.hero-cache-pill {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--br-text-secondary);
+  background: var(--br-bg-tertiary);
+  border: 1px solid var(--br-border-secondary);
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.hero-totals {
+  font-size: 11px;
+  color: var(--br-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gauges-trio {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gauge-card-trio {
+  align-items: center;
+  text-align: center;
+  padding: 8px 6px;
+  gap: 4px;
+}
+
+.trio-primary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--br-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.trio-footer {
+  max-width: 100%;
+  font-size: 10px;
+}
+
+.dial-orbit {
+  fill: none;
+  stroke: var(--dial-track);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.dial-orbit-node {
+  fill: var(--skin-accent);
+  opacity: 0.88;
+}
+
+.dial-track {
+  fill: none;
+  stroke: var(--dial-track);
+  stroke-width: 5;
+}
+
+.dial-arc {
+  fill: none;
+  stroke: var(--skin-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease, stroke 0.25s ease;
+}
+
+.dial-arc[data-level="warn"] {
+  stroke: var(--br-warning);
+}
+
+.dial-arc[data-level="danger"] {
+  stroke: var(--br-danger);
+}
+
+.dial-pulse-ring {
+  fill: none;
+  stroke: var(--skin-accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transform-origin: 30px 30px;
+  transition: stroke-dashoffset 0.25s ease, stroke 0.2s ease;
+}
+
+.gauge-card-trio[data-error="true"] .dial-pulse-ring {
+  stroke: var(--br-danger);
+  animation: br-ring-breathe 1.2s ease-in-out infinite;
+}
+
+.gauge-card-trio[data-error="true"] .trio-primary {
+  color: var(--br-danger);
+}
+
+.radar-ring {
+  fill: none;
+  stroke: var(--dial-track);
+  stroke-width: 1;
+}
+
+.radar-cross {
+  stroke: var(--dial-track);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.radar-sweep {
+  fill: color-mix(in srgb, var(--skin-accent) 26%, transparent);
+  transform-origin: 30px 30px;
+  opacity: 0.32;
+}
+
+.gauge-card-trio[data-active="true"] .radar-sweep {
+  opacity: 0.9;
+  animation: br-spin-cw 2.6s linear infinite;
+}
+
+.radar-blip-active {
+  fill: var(--skin-accent);
+}
+
+.radar-blip-failed {
+  fill: var(--br-danger);
+}
+
+.cooldown-ring {
+  fill: none;
+  stroke: var(--dial-track);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  transform-origin: 30px 30px;
+}
+
+.gauge-card-trio[data-status="running"] .cooldown-ring {
+  stroke: var(--skin-accent);
+  animation: br-spin-cw 6s linear infinite;
+}
+
+.cooldown-arc {
+  stroke-width: 4.5;
+}
+
+.gauge-card-trio[data-status="paused"] .cooldown-arc {
+  stroke: var(--br-warning);
+}
+
+.gauge-card-trio[data-status="finished"] .cooldown-arc {
+  stroke: var(--br-success);
 }
 
 .gauge-label {
@@ -1303,13 +1640,15 @@ textarea:focus-visible,
 }
 
 /* Container queries: < 420px aux_pane vs >= 540px global */
+@container brainiact-shell (max-width: 299px) {
+  .gauges-trio {
+    grid-template-columns: 1fr;
+  }
+}
+
 @container brainiact-shell (max-width: 419px) {
   .shell {
     padding: 8px;
-  }
-
-  .gauges-grid {
-    grid-template-columns: 1fr;
   }
 
   .mascot-arena {
@@ -1320,14 +1659,6 @@ textarea:focus-visible,
   .mascot-sprite {
     width: 114px;
     height: 114px;
-  }
-
-  .tab-btn {
-    padding: 5px 6px;
-  }
-
-  .tab-btn[aria-selected="false"] .tab-label {
-    display: none;
   }
 
   .action-grid {
@@ -1349,10 +1680,6 @@ textarea:focus-visible,
   .mascot-sprite {
     width: 138px;
     height: 138px;
-  }
-
-  .tab-label {
-    display: inline;
   }
 
   .skins-grid {
@@ -1460,7 +1787,15 @@ textarea:focus-visible,
   .orbital-scanline,
   .orbital-reticle,
   .orbital-aura,
-  .mascot-sprite {
+  .mascot-sprite,
+  .dial-arc,
+  .gauge-bar-fill,
+  .dial-pulse-ring,
+  .radar-sweep,
+  .cooldown-ring,
+  .tab-btn,
+  .tabs-drawer-toggle {
     animation: none !important;
+    transition: none !important;
   }
 }

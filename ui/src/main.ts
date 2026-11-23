@@ -139,6 +139,12 @@ function bootstrap(): void {
     ajustes: settingsTab,
   });
 
+  const initialSkinMeta = getSkinAsset(client.getSnapshot().skin || client.getSnapshot().prefs?.skin);
+  tabsShell.setThemeAccent(
+    initialSkinMeta.accent,
+    document.documentElement.dataset.theme === "light",
+  );
+
   sessionSelect.addEventListener("change", () => {
     const val = sessionSelect.value;
     if (val) {
@@ -165,6 +171,10 @@ function bootstrap(): void {
     const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
     shell.dataset.skin = skinMeta.id;
     shell.dataset.synaptic = snapshot.synaptic?.state || "idle";
+    tabsShell.setThemeAccent(
+      skinMeta.accent,
+      document.documentElement.dataset.theme === "light",
+    );
 
     const profile = (snapshot.prefs?.cognitive_profile || "padrao").toLowerCase();
     if (profile !== "padrao" && PROFILE_LABELS[profile]) {
@@ -220,6 +230,15 @@ function bootstrap(): void {
     timerTab.updateTimers(timers, nowMs);
   });
 
+  client.subscribeTheme(() => {
+    const snap = client.getSnapshot();
+    const skinMeta = getSkinAsset(snap.skin || snap.prefs?.skin);
+    tabsShell.setThemeAccent(
+      skinMeta.accent,
+      document.documentElement.dataset.theme === "light",
+    );
+  });
+
   void client.connect().then(() => {
     tabsShell.setViewMode(Boolean(client.getCapabilities()?.updateModelContext));
     client.startPolling(1000);
@@ -229,6 +248,7 @@ function bootstrap(): void {
     client.stopPolling();
     gaugesGrid.destroy();
     timerTab.destroy();
+    tabsShell.destroy();
   });
 }
 

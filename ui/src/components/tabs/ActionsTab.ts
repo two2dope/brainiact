@@ -165,10 +165,6 @@ export class ActionsTab implements TacticalTabPanel {
   private readonly client: ActionsTabClient;
   private snapshot: PollSnapshot | null = null;
   private activeSessionId: string | null = null;
-  private modelEl!: HTMLElement;
-  private tokensEl!: HTMLElement;
-  private cacheEl!: HTMLElement;
-  private totalsEl!: HTMLElement;
   private copyCmdBtn!: HTMLButtonElement;
   private copyFileBtn!: HTMLButtonElement;
   private openFolderBtn!: HTMLButtonElement;
@@ -186,28 +182,6 @@ export class ActionsTab implements TacticalTabPanel {
   mount(container: HTMLElement): void {
     const stack = document.createElement("div");
     stack.className = "tab-stack";
-
-    // Telemetry summary card
-    const summaryCard = document.createElement("div");
-    summaryCard.className = "panel-card";
-
-    const summaryGrid = document.createElement("div");
-    summaryGrid.className = "kv-grid";
-
-    const modelItem = this.createKvItem("Modelo ativo");
-    this.modelEl = modelItem.val;
-
-    const tokensItem = this.createKvItem("Tokens / Limite");
-    this.tokensEl = tokensItem.val;
-
-    const cacheItem = this.createKvItem("Cache Hit");
-    this.cacheEl = cacheItem.val;
-
-    const totalsItem = this.createKvItem("Totais da sessão");
-    this.totalsEl = totalsItem.val;
-
-    summaryGrid.append(modelItem.box, tokensItem.box, cacheItem.box, totalsItem.box);
-    summaryCard.append(summaryGrid);
 
     // Primary & Extra action buttons
     const actionsCard = document.createElement("div");
@@ -323,7 +297,7 @@ export class ActionsTab implements TacticalTabPanel {
       this.quotaNoteEl,
     );
 
-    stack.append(summaryCard, actionsCard, this.breakdownBox);
+    stack.append(actionsCard, this.breakdownBox);
     container.append(stack);
   }
 
@@ -337,18 +311,6 @@ export class ActionsTab implements TacticalTabPanel {
     }
 
     this.snapshot = snapshot;
-    const model = snapshot.model_name || "desconhecido";
-    const tokens = Number(snapshot.context_tokens || 0);
-    const limit = Number(snapshot.context_limit || 1_000_000);
-    const pct = Number(snapshot.context_pct || 0);
-    const cachePct = Number(snapshot.cache_hit_pct || 0);
-    const totals = snapshot.session_totals ?? { input: 0, cache_read: 0, output: 0 };
-
-    this.modelEl.textContent = model;
-    this.modelEl.title = model;
-    this.tokensEl.textContent = `${formatInt(tokens)} / ${formatInt(limit)} (${pct.toFixed(1)}%)`;
-    this.cacheEl.textContent = `${cachePct.toFixed(1)}%`;
-    this.totalsEl.textContent = `in ${formatInt(totals.input)} · cache ${formatInt(totals.cache_read)} · out ${formatInt(totals.output)}`;
 
     this.copyCmdBtn.disabled = !snapshot.last_cmd;
     this.copyCmdBtn.title = snapshot.last_cmd || "Nenhum comando recente";
@@ -359,19 +321,6 @@ export class ActionsTab implements TacticalTabPanel {
     const ws = snapshot.workspace_paths?.[0] || "";
     this.openFolderBtn.disabled = !ws;
     this.openFolderBtn.title = ws || "Nenhum workspace ativo";
-  }
-
-  private createKvItem(label: string): { box: HTMLElement; val: HTMLElement } {
-    const box = document.createElement("div");
-    box.className = "kv-item";
-    const lbl = document.createElement("div");
-    lbl.className = "kv-label";
-    lbl.textContent = label;
-    const val = document.createElement("div");
-    val.className = "kv-value tabular";
-    val.textContent = "—";
-    box.append(lbl, val);
-    return { box, val };
   }
 
   private async loadBreakdown(): Promise<void> {

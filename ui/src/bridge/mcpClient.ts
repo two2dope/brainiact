@@ -488,6 +488,7 @@ export class McpAppClient {
   private readonly snapshotListeners = new Set<(snapshot: PollSnapshot) => void>();
   private readonly timerListeners = new Set<(timers: TimerItem[], nowMs: number) => void>();
   private readonly toastListeners = new Set<(message: string) => void>();
+  private readonly themeListeners = new Set<() => void>();
 
   constructor() {
     this.app = new App({ name: "Brainiact", version: "1.0.0" }, {});
@@ -511,6 +512,9 @@ export class McpAppClient {
 
     this.app.onhostcontextchanged = (ctx) => {
       applyHostContext(ctx as McpUiHostContext);
+      if ((ctx as McpUiHostContext | undefined)?.theme) {
+        this.notifyTheme();
+      }
     };
 
     try {
@@ -518,6 +522,9 @@ export class McpAppClient {
       this.connected = true;
       const ctx = this.app.getHostContext();
       applyHostContext(ctx);
+      if (ctx?.theme) {
+        this.notifyTheme();
+      }
       await this.pollOnce(true);
     } catch {
       this.connected = false;
@@ -566,6 +573,19 @@ export class McpAppClient {
     return () => {
       this.toastListeners.delete(listener);
     };
+  }
+
+  subscribeTheme(listener: () => void): () => void {
+    this.themeListeners.add(listener);
+    return () => {
+      this.themeListeners.delete(listener);
+    };
+  }
+
+  private notifyTheme(): void {
+    for (const listener of this.themeListeners) {
+      listener();
+    }
   }
 
   notifyToast(message: string): void {

@@ -3,9 +3,18 @@ import assert from "node:assert/strict";
 
 import {
   TACTICAL_TABS,
+  computeTabClickTransition,
   getViewDeliveryMeta,
+  resolveInitialDrawerOpen,
   resolveTabFromView,
 } from "../src/components/TabsShell.ts";
+import {
+  computeArcOffset,
+  computeTimerProgress,
+  extractActivityBasename,
+  formatSessionTotalsCompact,
+} from "../src/components/GaugesGrid.ts";
+import { TAB_KUBAI_ICONS } from "../src/icons/tabIcons.ts";
 import {
   COMPACT_COMMAND,
   CONTEXT_CATEGORIES_ORDER,
@@ -383,5 +392,135 @@ test("MascotStage: resolveBubbleDisplay handles normal, foco, pausa, and silenci
     );
     assert.equal(shownCrit.visible, true);
     assert.equal(shownCrit.text, "Contexto crítico em 90% — considere /compact");
+  }
+});
+
+test("V1.1 TabsShell: resolveInitialDrawerOpen keeps HUD collapsed by default and opens explicit tab views", () => {
+  assert.equal(resolveInitialDrawerOpen(undefined), false);
+  assert.equal(resolveInitialDrawerOpen(null), false);
+  assert.equal(resolveInitialDrawerOpen(""), false);
+  assert.equal(resolveInitialDrawerOpen("   "), false);
+  assert.equal(resolveInitialDrawerOpen("hud"), false);
+  assert.equal(resolveInitialDrawerOpen("HUD"), false);
+
+  for (const view of [
+    "acoes",
+    "context",
+    "cola",
+    "memory",
+    "memoria",
+    "timer",
+    "agenda",
+    "skins",
+    "prompts",
+    "settings",
+    "ajustes",
+  ]) {
+    assert.equal(resolveInitialDrawerOpen(view), true, `Expected view "${view}" to open drawer`);
+  }
+});
+
+test("V1.1 TabsShell: computeTabClickTransition opens on click, switches tabs, and collapses on active tab re-click", () => {
+  assert.deepEqual(computeTabClickTransition("acoes", false, "acoes"), {
+    activeTab: "acoes",
+    isOpen: true,
+  });
+  assert.deepEqual(computeTabClickTransition("acoes", false, "timer"), {
+    activeTab: "timer",
+    isOpen: true,
+  });
+  assert.deepEqual(computeTabClickTransition("acoes", true, "cola"), {
+    activeTab: "cola",
+    isOpen: true,
+  });
+  assert.deepEqual(computeTabClickTransition("cola", true, "cola"), {
+    activeTab: "cola",
+    isOpen: false,
+  });
+});
+
+test("V1.1 GaugesGrid: extractActivityBasename strips Windows/POSIX paths and preserves short commands", () => {
+  assert.equal(
+    extractActivityBasename("C:\\Users\\Thomáz\\Projetos\\01_dev-systems\\brainiact\\ui\\src\\main.ts"),
+    "main.ts",
+  );
+  assert.equal(
+    extractActivityBasename("/Users/dev/project/server.py"),
+    "server.py",
+  );
+  assert.equal(
+    extractActivityBasename("C:\\Users\\Thomáz\\Projetos\\brainiact\\"),
+    "brainiact",
+  );
+  assert.equal(extractActivityBasename("pytest -q"), "pytest -q");
+  assert.equal(extractActivityBasename("Sem atividade no turno"), "Sem atividade no turno");
+  assert.equal(extractActivityBasename(""), "");
+});
+
+test("V1.1 GaugesGrid: computeArcOffset and computeTimerProgress calculate clamped SVG dial geometry", () => {
+  const zero = computeArcOffset(0, 32);
+  const full = computeArcOffset(100, 32);
+  const half = computeArcOffset(50, 32);
+  const over = computeArcOffset(140, 32);
+  const under = computeArcOffset(-20, 32);
+
+  assert.ok(Math.abs(zero.circumference - 2 * Math.PI * 32) < 1e-6);
+  assert.ok(Math.abs(zero.offset - zero.circumference) < 1e-6);
+  assert.ok(Math.abs(full.offset) < 1e-6);
+  assert.ok(Math.abs(half.offset - half.circumference * 0.5) < 1e-6);
+  assert.equal(over.offset, full.offset);
+  assert.equal(under.offset, zero.offset);
+
+  assert.equal(computeTimerProgress(1500_000, 1500_000), 100);
+  assert.equal(computeTimerProgress(750_000, 1500_000), 50);
+  assert.equal(computeTimerProgress(0, 1500_000), 0);
+  assert.equal(computeTimerProgress(-500, 1500_000), 0);
+  assert.equal(computeTimerProgress(2000_000, 1500_000), 100);
+  assert.equal(computeTimerProgress(500, 0), 0);
+});
+
+test("V1.1 GaugesGrid: formatSessionTotalsCompact formats compact summary and full integer tooltip", () => {
+  const formatted = formatSessionTotalsCompact({
+    input: 9_910_000,
+    cache_read: 116_020_000,
+    output: 250_000,
+  });
+  assert.equal(formatted.compact, "in 9.9M · cache 116.0M · out 250k");
+  assert.match(formatted.full, /9[.,]910[.,]000/);
+  assert.match(formatted.full, /116[.,]020[.,]000/);
+  assert.match(formatted.full, /250[.,]000/);
+
+  const empty = formatSessionTotalsCompact(undefined);
+  assert.equal(empty.compact, "in 0 · cache 0 · out 0");
+});
+
+test("V1.1 Kubai Icons: TAB_KUBAI_ICONS covers all 8 TACTICAL_TABS and evaluates cleanly in Node", () => {
+  const mockU = {
+    loS: "url(#loS-test)",
+    upS: "url(#upS-test)",
+    sh: "url(#sh-test)",
+    hi: "url(#hi-test)",
+    pure: (hex) => `url(#pure-test-${hex.slice(1)})`,
+    id: (n) => `${n}-test`,
+    lo: () => "url(#lo-test)",
+    up: () => "url(#up-test)",
+  };
+
+  for (const tab of TACTICAL_TABS) {
+    const def = TAB_KUBAI_ICONS[tab.id];
+    assert.ok(def, `Missing Kubai icon for tab "${tab.id}"`);
+    const svgMarkup = def.svg(mockU);
+    assert.equal(typeof svgMarkup, "string");
+    assert.ok(svgMarkup.length > 20, `Empty SVG for tab "${tab.id}"`);
+
+    const rest = def.target(false, {});
+    const hover = def.target(true, {});
+    assert.equal(typeof rest, "object");
+    assert.equal(typeof hover, "object");
+
+    assert.doesNotThrow(() => {
+      def.draw(rest, {}, {});
+      def.draw(hover, {}, {});
+    });
   }
 });

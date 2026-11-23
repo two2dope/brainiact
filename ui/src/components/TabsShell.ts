@@ -1,4 +1,12 @@
 import type { PollSnapshot } from "../bridge/mcpClient.ts";
+import {
+  destroyKubaiIcon,
+  mountKubaiIcon,
+  setKubaiAccent,
+  setKubaiHover,
+  type KubaiInstance,
+} from "../icons/kubaiEngine.ts";
+import { TAB_KUBAI_ICONS } from "../icons/tabIcons.ts";
 
 export type TabId =
   | "acoes"
@@ -50,6 +58,28 @@ export function resolveTabFromView(view?: string | null): TabId {
   return VIEW_TO_TAB[key] ?? "acoes";
 }
 
+export function resolveInitialDrawerOpen(view?: string | null): boolean {
+  if (!view) {
+    return false;
+  }
+  const key = view.trim().toLowerCase();
+  if (!key || key === "hud") {
+    return false;
+  }
+  return true;
+}
+
+export function computeTabClickTransition(
+  currentTab: TabId,
+  isOpen: boolean,
+  clickedTab: TabId,
+): { activeTab: TabId; isOpen: boolean } {
+  if (!isOpen || clickedTab !== currentTab) {
+    return { activeTab: clickedTab, isOpen: true };
+  }
+  return { activeTab: clickedTab, isOpen: false };
+}
+
 export interface ViewDeliveryMeta {
   viewMode: "aux_pane" | "global";
   canAttachContext: boolean;
@@ -89,7 +119,14 @@ export class TabsShell {
   private readonly tabPanelsEl = new Map<TabId, HTMLElement>();
   private readonly panels: Record<TabId, TacticalTabPanel>;
   private readonly modeNoteEl: HTMLElement;
+  private readonly panelsHost: HTMLElement;
+  private readonly drawerToggleBtn: HTMLButtonElement;
+  private readonly kubaiInstances: KubaiInstance[] = [];
+
   private activeTab: TabId = "acoes";
+  private drawerOpen = false;
+  private viewMode: "aux_pane" | "global" = "aux_pane";
+  private modeHintText = "";
   private initialViewApplied = false;
 
   constructor(container: HTMLElement, panels: Record<TabId, TacticalTabPanel>) {
@@ -98,13 +135,17 @@ export class TabsShell {
 
     this.root = document.createElement("div");
     this.root.className = "tabs-shell";
+    this.root.dataset.drawer = "closed";
 
     const tabBar = document.createElement("div");
     tabBar.className = "tabs-bar";
     tabBar.setAttribute("role", "tablist");
     tabBar.setAttribute("aria-label", "Caixa Tática");
 
-    for (const tab of TACTICAL_TABS) {
+    const isLight =
+      typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
+
+    TACTICAL_TABS.forEach((tab, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "tab-btn";
@@ -118,15 +159,32 @@ export class TabsShell {
       const iconEl = document.createElement("span");
       iconEl.className = "tab-icon";
       iconEl.setAttribute("aria-hidden", "true");
-      iconEl.textContent = tab.icon;
+      const kubaiInst = mountKubaiIcon(
+        TAB_KUBAI_ICONS[tab.id],
+        index,
+        iconEl,
+        "#00f0ff",
+        isLight,
+      );
+      this.kubaiInstances.push(kubaiInst);
 
       const labelEl = document.createElement("span");
       labelEl.className = "tab-label";
       labelEl.textContent = tab.label;
 
       btn.append(iconEl, labelEl);
+      btn.addEventListener("pointerenter", () => setKubaiHover(kubaiInst, true));
+      btn.addEventListener("pointerleave", () => setKubaiHover(kubaiInst, false));
+      btn.addEventListener("focus", () => setKubaiHover(kubaiInst, true));
+      btn.addEventListener("blur", () => setKubaiHover(kubaiInst, false));
       btn.addEventListener("click", () => {
-        this.activate(tab.id);
+        const next = computeTabClickTransition(this.activeTab, this.drawerOpen, tab.id);
+        this.activeTab = next.activeTab;
+        this.drawerOpen = next.isOpen;
+        this.applyDrawerState();
+        if (this.drawerOpen) {
+          this.panels[this.activeTab].onActivate?.();
+        }
       });
       btn.addEventListener("keydown", (ev) => {
         this.handleTabKeydown(ev, tab.id);
@@ -134,14 +192,27 @@ export class TabsShell {
 
       this.tabButtons.set(tab.id, btn);
       tabBar.append(btn);
-    }
+    });
+
+    this.drawerToggleBtn = document.createElement("button");
+    this.drawerToggleBtn.type = "button";
+    this.drawerToggleBtn.className = "tabs-drawer-toggle";
+    this.drawerToggleBtn.addEventListener("click", () => {
+      this.drawerOpen = !this.drawerOpen;
+      this.applyDrawerState();
+      if (this.drawerOpen) {
+        this.panels[this.activeTab].onActivate?.();
+      }
+    });
+    tabBar.append(this.drawerToggleBtn);
 
     this.modeNoteEl = document.createElement("div");
     this.modeNoteEl.className = "tabs-mode-note";
     this.modeNoteEl.hidden = true;
 
-    const panelsHost = document.createElement("div");
-    panelsHost.className = "tabs-panels";
+    this.panelsHost = document.createElement("div");
+    this.panelsHost.className = "tabs-panels";
+    this.panelsHost.hidden = true;
 
     for (const tab of TACTICAL_TABS) {
       const panelEl = document.createElement("section");
@@ -153,57 +224,97 @@ export class TabsShell {
 
       this.panels[tab.id].mount(panelEl);
       this.tabPanelsEl.set(tab.id, panelEl);
-      panelsHost.append(panelEl);
+      this.panelsHost.append(panelEl);
     }
 
-    this.root.append(tabBar, this.modeNoteEl, panelsHost);
+    this.root.append(tabBar, this.modeNoteEl, this.panelsHost);
     container.append(this.root);
 
-    this.activate("acoes");
+    this.applyDrawerState();
   }
 
   getActiveTab(): TabId {
     return this.activeTab;
   }
 
+  isDrawerOpen(): boolean {
+    return this.drawerOpen;
+  }
+
   activate(tabId: TabId): void {
     this.activeTab = tabId;
-    for (const tab of TACTICAL_TABS) {
-      const isActive = tab.id === tabId;
-      const btn = this.tabButtons.get(tab.id);
-      const panelEl = this.tabPanelsEl.get(tab.id);
-      if (btn) {
-        btn.setAttribute("aria-selected", isActive ? "true" : "false");
-        btn.tabIndex = isActive ? 0 : -1;
-      }
-      if (panelEl) {
-        panelEl.hidden = !isActive;
-      }
-    }
+    this.drawerOpen = true;
+    this.applyDrawerState();
     this.panels[tabId].onActivate?.();
   }
 
   setViewMode(hasUpdateModelContext: boolean): void {
     const meta = getViewDeliveryMeta(hasUpdateModelContext);
+    this.viewMode = meta.viewMode;
+    this.modeHintText = meta.hintText;
     this.root.dataset.viewMode = meta.viewMode;
-    if (meta.viewMode === "global") {
-      this.modeNoteEl.hidden = false;
-      this.modeNoteEl.textContent = meta.hintText;
-    } else {
-      this.modeNoteEl.hidden = true;
+    this.applyDrawerState();
+  }
+
+  setThemeAccent(accentHex: string, isLight: boolean): void {
+    for (const inst of this.kubaiInstances) {
+      setKubaiAccent(inst, accentHex, isLight);
+    }
+  }
+
+  destroy(): void {
+    for (const inst of this.kubaiInstances) {
+      destroyKubaiIcon(inst);
     }
   }
 
   update(snapshot: PollSnapshot): void {
     if (!this.initialViewApplied && snapshot.view) {
       this.initialViewApplied = true;
-      const resolved = resolveTabFromView(snapshot.view);
-      if (resolved !== this.activeTab) {
-        this.activate(resolved);
+      if (resolveInitialDrawerOpen(snapshot.view)) {
+        this.activeTab = resolveTabFromView(snapshot.view);
+        this.drawerOpen = true;
+        this.applyDrawerState();
+        this.panels[this.activeTab].onActivate?.();
+      } else {
+        this.drawerOpen = false;
+        this.applyDrawerState();
       }
     }
     for (const tab of TACTICAL_TABS) {
       this.panels[tab.id].update?.(snapshot);
+    }
+  }
+
+  private applyDrawerState(): void {
+    this.root.dataset.drawer = this.drawerOpen ? "open" : "closed";
+    this.panelsHost.hidden = !this.drawerOpen;
+    this.modeNoteEl.hidden = !this.drawerOpen || this.viewMode !== "global";
+    if (this.viewMode === "global" && this.modeHintText) {
+      this.modeNoteEl.textContent = this.modeHintText;
+    }
+
+    this.drawerToggleBtn.textContent = this.drawerOpen ? "▴" : "▾";
+    const toggleLabel = this.drawerOpen
+      ? "Recolher caixa tática"
+      : "Expandir caixa tática";
+    this.drawerToggleBtn.setAttribute("aria-expanded", this.drawerOpen ? "true" : "false");
+    this.drawerToggleBtn.setAttribute("aria-label", toggleLabel);
+    this.drawerToggleBtn.title = toggleLabel;
+
+    for (const tab of TACTICAL_TABS) {
+      const isSelected = this.drawerOpen && tab.id === this.activeTab;
+      const isFocusedTab = tab.id === this.activeTab;
+      const btn = this.tabButtons.get(tab.id);
+      const panelEl = this.tabPanelsEl.get(tab.id);
+      if (btn) {
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        btn.setAttribute("aria-expanded", isSelected ? "true" : "false");
+        btn.tabIndex = isFocusedTab ? 0 : -1;
+      }
+      if (panelEl) {
+        panelEl.hidden = !isSelected;
+      }
     }
   }
 
