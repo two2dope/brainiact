@@ -1,0 +1,156 @@
+import { SKIN_META, type SkinMeta } from "../../assets/skins.ts";
+import type { PollSnapshot } from "../../bridge/mcpClient.ts";
+import type { TacticalTabPanel } from "../TabsShell.ts";
+
+export interface SkinsTabClient {
+  setPrefs(patch: Record<string, unknown>): Promise<void>;
+  notifyToast(message: string): void;
+}
+
+export class SkinsTab implements TacticalTabPanel {
+  private readonly client: SkinsTabClient;
+  private readonly cardButtons = new Map<string, HTMLButtonElement>();
+  private globalBtn!: HTMLButtonElement;
+  private activeSkinId = "brainiact-neon";
+  private activeSessionId: string | null = null;
+  private scopeHintEl!: HTMLElement;
+
+  constructor(client: SkinsTabClient) {
+    this.client = client;
+  }
+
+  mount(container: HTMLElement): void {
+    const stack = document.createElement("div");
+    stack.className = "tab-stack";
+
+    const card = document.createElement("div");
+    card.className = "panel-card";
+
+    const header = document.createElement("div");
+    header.className = "section-header";
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = "Skins do Cérebro";
+    this.scopeHintEl = document.createElement("span");
+    this.scopeHintEl.className = "muted-text";
+    this.scopeHintEl.textContent = "Sessão atual";
+    header.append(title, this.scopeHintEl);
+
+    const gallery = document.createElement("div");
+    gallery.className = "skins-grid";
+
+    for (const skin of SKIN_META) {
+      const btn = this.createSkinCard(skin);
+      this.cardButtons.set(skin.id, btn);
+      gallery.append(btn);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "skins-footer";
+
+    this.globalBtn = document.createElement("button");
+    this.globalBtn.type = "button";
+    this.globalBtn.className = "btn";
+    this.globalBtn.textContent = "Aplicar como padrão global";
+    this.globalBtn.addEventListener("click", () => {
+      void this.applyGlobalSkin();
+    });
+
+    footer.append(this.globalBtn);
+    card.append(header, gallery, footer);
+    stack.append(card);
+    container.append(stack);
+  }
+
+  update(snapshot: PollSnapshot): void {
+    this.activeSessionId = snapshot.session_id || null;
+    this.activeSkinId = snapshot.skin || snapshot.prefs?.skin || "brainiact-neon";
+    this.scopeHintEl.textContent = this.activeSessionId
+      ? `Sessão ${this.activeSessionId.slice(0, 8)}`
+      : "Padrão global";
+
+    for (const [id, btn] of this.cardButtons) {
+      btn.setAttribute("aria-pressed", id === this.activeSkinId ? "true" : "false");
+    }
+  }
+
+  private createSkinCard(skin: SkinMeta): HTMLButtonElement {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "skin-card";
+    btn.setAttribute("aria-pressed", skin.id === this.activeSkinId ? "true" : "false");
+    btn.addEventListener("click", () => {
+      void this.applySessionSkin(skin);
+    });
+
+    const thumb = document.createElement("img");
+    thumb.className = "skin-thumb";
+    thumb.src = skin.src;
+    thumb.alt = skin.name;
+    thumb.width = 56;
+    thumb.height = 56;
+
+    const info = document.createElement("div");
+    info.className = "skin-info";
+
+    const nameRow = document.createElement("div");
+    nameRow.className = "skin-name-row";
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "skin-name";
+    nameEl.textContent = skin.name;
+
+    const swatches = document.createElement("span");
+    swatches.className = "skin-swatches";
+    swatches.setAttribute("aria-hidden", "true");
+    const dot1 = document.createElement("span");
+    dot1.className = "skin-swatch";
+    dot1.style.background = skin.accent;
+    const dot2 = document.createElement("span");
+    dot2.className = "skin-swatch";
+    dot2.style.background = skin.secondary;
+    swatches.append(dot1, dot2);
+
+    nameRow.append(nameEl, swatches);
+
+    const tagline = document.createElement("div");
+    tagline.className = "skin-tagline";
+    tagline.textContent = skin.tagline;
+
+    info.append(nameRow, tagline);
+    btn.append(thumb, info);
+    return btn;
+  }
+
+  private async applySessionSkin(skin: SkinMeta): Promise<void> {
+    this.activeSkinId = skin.id;
+    for (const [id, btn] of this.cardButtons) {
+      btn.setAttribute("aria-pressed", id === skin.id ? "true" : "false");
+    }
+    try {
+      const patch: Record<string, unknown> = { skin: skin.id };
+      if (this.activeSessionId) {
+        patch.session_id = this.activeSessionId;
+      }
+      await this.client.setPrefs(patch);
+      this.client.notifyToast(
+        this.activeSessionId
+          ? `Skin da sessão: ${skin.name}`
+          : `Skin padrão: ${skin.name}`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao aplicar skin.";
+      this.client.notifyToast(msg);
+    }
+  }
+
+  private async applyGlobalSkin(): Promise<void> {
+    try {
+      await this.client.setPrefs({ skin: this.activeSkinId });
+      this.client.notifyToast(`Padrão global definido: ${this.activeSkinId}`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao salvar skin global.";
+      this.client.notifyToast(msg);
+    }
+  }
+}

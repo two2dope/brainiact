@@ -6,6 +6,15 @@ import { McpAppClient, type PollSnapshot, type RecentSession } from "./bridge/mc
 import { FleetStrip } from "./components/FleetStrip.ts";
 import { GaugesGrid } from "./components/GaugesGrid.ts";
 import { MascotStage } from "./components/MascotStage.ts";
+import { TabsShell } from "./components/TabsShell.ts";
+import { ActionsTab } from "./components/tabs/ActionsTab.ts";
+import { AgendaTab } from "./components/tabs/AgendaTab.ts";
+import { ColaTab } from "./components/tabs/ColaTab.ts";
+import { MemoryTab } from "./components/tabs/MemoryTab.ts";
+import { PromptsTab } from "./components/tabs/PromptsTab.ts";
+import { SettingsTab } from "./components/tabs/SettingsTab.ts";
+import { SkinsTab } from "./components/tabs/SkinsTab.ts";
+import { TimerTab } from "./components/tabs/TimerTab.ts";
 
 const PROFILE_LABELS: Record<string, string> = {
   adhd: "ADHD",
@@ -83,16 +92,6 @@ function bootstrap(): void {
   tabsSlot.className = "tabs-slot";
   tabsSlot.setAttribute("aria-label", "Caixa Tática");
 
-  const placeholder = document.createElement("div");
-  placeholder.className = "tabs-placeholder";
-  const phTitle = document.createElement("div");
-  phTitle.className = "tabs-placeholder-title";
-  phTitle.textContent = "Caixa Tática";
-  const phBody = document.createElement("div");
-  phBody.textContent = "Espaço reservado para as 8 abas táticas (Ações, Prompts, Cola, Timer, Agenda, Skins, Memória e Ajustes).";
-  placeholder.append(phTitle, phBody);
-  tabsSlot.append(placeholder);
-
   workspaceGrid.append(hudColumn, tabsSlot);
 
   // Toast
@@ -119,6 +118,26 @@ function bootstrap(): void {
 
   const fleetStrip = new FleetStrip(hudColumn);
   const gaugesGrid = new GaugesGrid(hudColumn);
+
+  const actionsTab = new ActionsTab(client);
+  const promptsTab = new PromptsTab(client);
+  const colaTab = new ColaTab(client);
+  const timerTab = new TimerTab(client);
+  const agendaTab = new AgendaTab(client);
+  const skinsTab = new SkinsTab(client);
+  const memoryTab = new MemoryTab(client);
+  const settingsTab = new SettingsTab(client);
+
+  const tabsShell = new TabsShell(tabsSlot, {
+    acoes: actionsTab,
+    prompts: promptsTab,
+    cola: colaTab,
+    timer: timerTab,
+    agenda: agendaTab,
+    skins: skinsTab,
+    memoria: memoryTab,
+    ajustes: settingsTab,
+  });
 
   sessionSelect.addEventListener("change", () => {
     const val = sessionSelect.value;
@@ -193,13 +212,16 @@ function bootstrap(): void {
     mascotStage.update(snapshot);
     fleetStrip.update(snapshot);
     gaugesGrid.update(snapshot);
+    tabsShell.update(snapshot);
   });
 
   client.subscribeTimers((timers, nowMs) => {
     gaugesGrid.updateTimers(timers, nowMs);
+    timerTab.updateTimers(timers, nowMs);
   });
 
   void client.connect().then(() => {
+    tabsShell.setViewMode(Boolean(client.getCapabilities()?.updateModelContext));
     client.startPolling(1000);
   });
 }
