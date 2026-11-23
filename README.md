@@ -50,7 +50,7 @@ python scripts/sync_plugin.py --target /caminho/destino
 | --- | --- |
 | `plugin.json` | Manifesto Antigravity (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`). |
 | `assets/logo.svg` | Ícone vetorial quadrado (`128x128`, fundo transparente, alto contraste claro/escuro). |
-| `hooks.json` | Liga `SessionStart`, `PreInvocation`, `PreToolUse`, `PostToolUse` e `Stop` a `hooks/dispatch.py`. |
+| `hooks.json` | Liga `SessionStart`, `PreInvocation`, `PostToolUse` e `Stop` a `hooks/dispatch.py` (modo observacional, sem `PreToolUse`). |
 | `mcp_config.json` | Registra o servidor stdio `brainiact` (`server/mcp_server.py --data-dir ${PLUGIN_DATA}`). |
 | `core/` | Motor de estado (`state.py`), medidor de contexto (`context_meter.py`), memória Cofre/Dream (`memory.py`), cola (`cola.py`), agenda/timers (`agenda.py`) e compatibilidade Windows/POSIX (`platform_compat.py`). |
 | `hooks/dispatch.py` | Dispatcher síncrono *fail-open* dos hooks de ciclo de vida. |
@@ -92,7 +92,7 @@ cd ui && npm test && npm run build
 
 ## Explicação — Invariantes de Segurança e Escopo
 
-- **Fail-open nos hooks:** `hooks/dispatch.py` sempre retorna JSON válido com saída `0`; `PreToolUse` nunca emite `allow` (apenas silêncio ou `ask` para comandos destrutivos) e `Stop` nunca emite `continue: true`.
+- **Fail-open nos hooks e permissões nativas preservadas:** `hooks/dispatch.py` sempre retorna JSON válido com saída `0`; `hooks.json` não registra `PreToolUse` (no Antigravity, `PreToolUse` exige `"decision"` explícito sem passthrough `{}`), preservando integralmente as permissões nativas do usuário, e `Stop` nunca emite `continue: true`.
 - **Sem `rules/AGENTS.md`:** o plugin não injeta regras globais implícitas no prompt de sistema.
 - **Cofre e Dream em leitura segura:** `Raw/` e `Wiki/` nunca são alterados; capturas criam apenas novos arquivos append-only em `<Cofre>/Raw/Notas/`.
 - **Separação Runtime vs. Dev:** `scripts/sync_plugin.py` exclui `tests/`, `ar-board/`, `00_geral/`, `docs/`, `ui/node_modules/`, `ui/src/` e `__pycache__/`.

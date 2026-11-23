@@ -42,17 +42,17 @@ class HooksDispatchTests(unittest.TestCase):
             self.assertEqual(handlers[0]["command"], f"python hooks/dispatch.py {flat_event}")
             self.assertEqual(handlers[0]["timeout"], expected_timeout)
 
-        for grouped_event in ("PreToolUse", "PostToolUse"):
-            self.assertIn(grouped_event, hook_cfg)
-            groups = hook_cfg[grouped_event]
-            self.assertIsInstance(groups, list)
-            self.assertEqual(len(groups), 1)
-            self.assertEqual(groups[0]["matcher"], ".*")
-            handlers = groups[0]["hooks"]
-            self.assertEqual(len(handlers), 1)
-            self.assertEqual(handlers[0]["type"], "command")
-            self.assertEqual(handlers[0]["command"], f"python hooks/dispatch.py {grouped_event}")
-            self.assertEqual(handlers[0]["timeout"], 10)
+        self.assertNotIn("PreToolUse", hook_cfg, "Option A removes PreToolUse so Antigravity permissions stay untouched")
+
+        groups = hook_cfg["PostToolUse"]
+        self.assertIsInstance(groups, list)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["matcher"], ".*")
+        handlers = groups[0]["hooks"]
+        self.assertEqual(len(handlers), 1)
+        self.assertEqual(handlers[0]["type"], "command")
+        self.assertEqual(handlers[0]["command"], "python hooks/dispatch.py PostToolUse")
+        self.assertEqual(handlers[0]["timeout"], 10)
 
     def test_session_start_initializes_session_and_active_pointer_silently(self) -> None:
         res = dispatch_event(
@@ -491,6 +491,61 @@ class HooksDispatchTests(unittest.TestCase):
         self.assertIn("Stop crashed", stopped["last_error"])
         self.assertEqual(stopped["synaptic"]["state"], "bug_lock")
         self.assertTrue(stopped["synaptic"]["error_lock"])
+
+    def test_post_tool_use_only_records_subagent_metadata_without_pre_tool_use(self) -> None:
+        store = StateStore(self.tmp)
+        conv = "conv-post-only-subagent"
+
+        res_ok = dispatch_event(
+            "PostToolUse",
+            {
+                "conversationId": conv,
+                "toolCall": {
+                    "id": "sub-post-1",
+                    "name": "invoke_subagent",
+                    "args": {
+                        "TypeName": "research",
+                        "Role": "Explorar arquitetura",
+                        "Model": "gemini-2.5-flash",
+                    },
+                },
+            },
+            data_dir=self.tmp,
+        )
+        self.assertEqual(res_ok, {})
+
+        res_fail = dispatch_event(
+            "PostToolUse",
+            {
+                "conversationId": conv,
+                "toolCall": {
+                    "id": "sub-post-2",
+                    "name": "invoke_subagent",
+                    "args": {
+                        "TypeName": "reviewer",
+                        "Role": "Revisao final",
+                        "Model": "pro",
+                    },
+                },
+                "error": "Timeout ao revisar",
+            },
+            data_dir=self.tmp,
+        )
+        self.assertEqual(res_fail, {})
+
+        fleet = store.load_session(conv)["fleet"]
+        self.assertEqual(len(fleet), 2)
+        self.assertEqual(fleet[0]["agent_id"], "sub-post-1")
+        self.assertEqual(fleet[0]["agent_type"], "research")
+        self.assertEqual(fleet[0]["description"], "Explorar arquitetura")
+        self.assertEqual(fleet[0]["model"], "gemini-2.5-flash")
+        self.assertEqual(fleet[0]["status"], "done")
+        self.assertEqual(fleet[1]["agent_id"], "sub-post-2")
+        self.assertEqual(fleet[1]["agent_type"], "reviewer")
+        self.assertEqual(fleet[1]["description"], "Revisao final")
+        self.assertEqual(fleet[1]["model"], "pro")
+        self.assertEqual(fleet[1]["status"], "failed")
+        self.assertEqual(fleet[1]["error"], "Timeout ao revisar")
 
 
 if __name__ == "__main__":

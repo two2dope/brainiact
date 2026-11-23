@@ -433,10 +433,15 @@ def _handle_post_tool_use(store: StateStore, session_id: str, payload: dict[str,
 
         if tool_name == "invoke_subagent":
             agent_id = _resolve_subagent_post_id(session, tool_id, args)
+            raw_model = args.get("Model")
+            model = str(raw_model).strip() if isinstance(raw_model, str) and raw_model.strip() else None
             apply_fleet_event(
                 session,
                 "fail" if error_msg else "done",
                 agent_id=agent_id,
+                agent_type=str(args.get("TypeName") or ""),
+                description=str(args.get("Role") or ""),
+                model=model,
                 error=error_msg,
             )
 

@@ -138,6 +138,7 @@ Todos os hooks rodam via `python hooks/dispatch.py <EventName>`, leem `stdin` em
 | `Stop` | — | *(Decisão do arquiteto)* Atualiza leitura final de tokens em `transcriptPath`. Se `turn_errors == 0`: limpa `error_lock=False` e fecha o turno como `harmonic_success`. Se `turn_errors > 0`: mantém `bug_lock` (`error_lock=True`) visível até o próximo turno ou limpeza manual. | Sempre `{}` (nunca `decision: "continue"` na V1 — zero conflito com `/goal`). |
 
 > **Armadilha de contrato a validar na implementação:** confirmar no runtime real do Antigravity que retornar `{}` em `PreToolUse` faz passthrough limpo para a política padrão de permissões; se o motor exigir ausência de retorno de decisão ou matcher restrito, isolar a guarda de risco com `"matcher": "run_command"` apenas para comandos destrutivos e manter telemetria observacional em `PostToolUse`.
+> **Decisão validada no runtime real (2026-11-22, Opção A):** confirmado ao vivo com `docs/hooks.md` que `PreToolUse` no Antigravity exige `"decision"` (`allow | deny | ask | force_ask`) e bloqueia qualquer chamada caso receba `{}`. Para não burlar permissões nativas com `allow` nem adicionar prompts extras, a V1 remove `PreToolUse` de `hooks.json` e opera 100% em modo observacional (`SessionStart`, `PreInvocation`, `PostToolUse` e `Stop`), preenchendo metadados da frota também em `PostToolUse`.
 
 ### 5.3 Contrato do Servidor MCP App e Comunicação Zero-Token
 
