@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Caranguejo-Cérebro Estilo 1 Cel-Shaded - Aero Glass">
+  <defs>
+    <radialGradient id="aero-halo" cx="50%" cy="44%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#0ea5e9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#081423" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aero-glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.62"/>
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="75%" stop-color="#0284c7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="aero-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="aero-claw-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="aero-claw-r" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <filter id="aero-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fundo Aero Glass -->
+  <path d="M 0 0 H 400 V 300 H 0 Z" fill="#081423"/>
+  <circle cx="200" cy="142" r="148" fill="url(#aero-halo)"/>
+  <ellipse cx="200" cy="264" rx="96" ry="11" fill="#020812" opacity="0.6"/>
+
+  <!-- Arcos Orbitais de Sinal -->
+  <g id="orbit-arcs" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#aero-glow)">
+    <path d="M 138 56 A 84 66 0 0 1 262 56" stroke="#38bdf8" stroke-width="2.6" opacity="0.78"/>
+    <path d="M 162 38 A 66 48 0 0 1 238 38" stroke="#e0f2fe" stroke-width="2.2" opacity="0.88"/>
+    <path d="M 100 128 A 106 92 0 0 1 122 72" stroke="#e0f2fe" stroke-width="2.2" opacity="0.68"/>
+    <path d="M 86 136 A 120 104 0 0 1 112 66" stroke="#38bdf8" stroke-width="1.8" opacity="0.55"/>
+    <path d="M 278 72 A 106 92 0 0 1 300 128" stroke="#e0f2fe" stroke-width="2.2" opacity="0.68"/>
+    <path d="M 288 66 A 120 104 0 0 1 314 136" stroke="#38bdf8" stroke-width="1.8" opacity="0.55"/>
+    <circle cx="138" cy="56" r="2.5" fill="#e0f2fe"/>
+    <circle cx="262" cy="56" r="2.5" fill="#e0f2fe"/>
+    <circle cx="162" cy="38" r="2" fill="#38bdf8"/>
+    <circle cx="238" cy="38" r="2" fill="#38bdf8"/>
+  </g>
+
+  <!-- 3 Pares de Pernas Laterais -->
+  <g id="legs" stroke="#0c2d48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Par Traseiro -->
+    <path d="M 128 172 C 102 166, 80 180, 74 224 C 82 214, 90 198, 102 190 C 112 184, 122 184, 130 186 Z" fill="#0c4a6e" fill-opacity="0.85"/>
+    <path d="M 126 174 C 104 170, 86 182, 79 212" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.65"/>
+    <path d="M 272 172 C 298 166, 320 180, 326 224 C 318 214, 310 198, 298 190 C 288 184, 278 184, 270 186 Z" fill="#0c4a6e" fill-opacity="0.85"/>
+    <path d="M 274 174 C 296 170, 314 182, 321 212" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.65"/>
+
+    <!-- Par Médio -->
+    <path d="M 124 182 C 98 184, 84 202, 86 242 C 94 232, 100 214, 110 204 C 118 196, 126 196, 132 196 Z" fill="#0369a1" fill-opacity="0.85"/>
+    <path d="M 122 185 C 102 188, 91 202, 90 228" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.8"/>
+    <path d="M 276 182 C 302 184, 316 202, 314 242 C 306 232, 300 214, 290 204 C 282 196, 274 196, 268 196 Z" fill="#0369a1" fill-opacity="0.85"/>
+    <path d="M 278 185 C 298 188, 309 202, 310 228" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.8"/>
+
+    <!-- Par Frontal -->
+    <path d="M 130 192 C 110 200, 102 222, 108 256 C 116 244, 118 226, 126 214 C 132 206, 136 204, 140 204 Z" fill="#0284c7" fill-opacity="0.85"/>
+    <path d="M 129 196 C 114 204, 108 220, 110 242" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.85"/>
+    <path d="M 270 192 C 290 200, 298 222, 292 256 C 284 244, 282 226, 274 214 C 268 206, 264 204, 260 204 Z" fill="#0284c7" fill-opacity="0.85"/>
+    <path d="M 271 196 C 286 204, 292 220, 290 242" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.85"/>
+  </g>
+
+  <!-- Domo Cerebral Bipartido (Lóbulos #7dd3fc sob cúpula Aero Glass) -->
+  <g id="brain-lobes" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Hemisfério Esquerdo -->
+    <path d="M 198 56 C 154 54, 116 80, 116 124 C 116 142, 122 154, 132 162 L 198 164 Z" fill="#38bdf8" fill-opacity="0.55" stroke="#e0f2fe" stroke-width="2.6"/>
+    <path d="M 194 63 C 159 62, 128 84, 126 120 C 125 135, 130 146, 138 152 C 156 146, 176 146, 194 150 Z" fill="#7dd3fc" fill-opacity="0.78"/>
+    <!-- Hemisfério Direito -->
+    <path d="M 202 56 C 246 54, 284 80, 284 124 C 284 142, 278 154, 268 162 L 202 164 Z" fill="#38bdf8" fill-opacity="0.55" stroke="#e0f2fe" stroke-width="2.6"/>
+    <path d="M 206 63 C 241 62, 272 84, 274 120 C 275 135, 270 146, 262 152 C 244 146, 224 146, 206 150 Z" fill="#7dd3fc" fill-opacity="0.78"/>
+
+    <!-- Sulcos Orgânicos -->
+    <g fill="none" stroke="#0369a1" stroke-width="4" opacity="0.72">
+      <path d="M 190 70 C 176 66, 166 76, 174 86 C 180 94, 162 98, 154 88 C 146 78, 134 86, 138 98"/>
+      <path d="M 126 112 C 138 104, 150 116, 142 126 C 134 134, 148 144, 162 136 C 174 128, 166 112, 180 108 C 190 105, 192 118, 186 126"/>
+      <path d="M 192 138 C 182 138, 176 146, 182 152"/>
+      <path d="M 158 64 C 152 72, 162 80, 154 88"/>
+      <path d="M 210 70 C 224 66, 234 76, 226 86 C 220 94, 238 98, 246 88 C 254 78, 266 86, 262 98"/>
+      <path d="M 274 112 C 262 104, 250 116, 258 126 C 266 134, 252 144, 238 136 C 226 128, 234 112, 220 108 C 210 105, 208 118, 214 126"/>
+      <path d="M 208 138 C 218 138, 224 146, 218 152"/>
+      <path d="M 242 64 C 248 72, 238 80, 246 88"/>
+    </g>
+    <g fill="none" stroke="#e0f2fe" stroke-width="1.6" opacity="0.88">
+      <path d="M 190 70 C 176 66, 166 76, 174 86 C 180 94, 162 98, 154 88"/>
+      <path d="M 210 70 C 224 66, 234 76, 226 86 C 220 94, 238 98, 246 88"/>
+      <path d="M 128 112 C 138 104, 150 116, 142 126 C 134 134, 148 144, 162 136"/>
+      <path d="M 272 112 C 262 104, 250 116, 258 126 C 266 134, 252 144, 238 136"/>
+    </g>
+
+    <!-- Fissura Longitudinal -->
+    <path d="M 200 56 V 162" stroke="#082f49" stroke-width="3.6" opacity="0.78"/>
+    <path d="M 200 58 V 158" stroke="#e0f2fe" stroke-width="1.2" opacity="0.65"/>
+
+    <!-- Cúpula Translúcida Aero Glass e Brilho Especular -->
+    <path d="M 113 136 C 110 80, 150 48, 200 48 C 250 48, 290 80, 287 136 C 264 148, 232 154, 200 156 C 168 154, 136 148, 113 136 Z" fill="url(#aero-glass-dome)" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.8"/>
+    <path d="M 134 76 C 148 60, 170 54, 192 56 C 174 62, 156 72, 144 86 Z" fill="#e0f2fe" opacity="0.72"/>
+    <ellipse cx="132" cy="96" rx="5" ry="9" transform="rotate(24 132 96)" fill="#e0f2fe" opacity="0.55"/>
+    <path d="M 218 58 C 236 60, 252 68, 264 82" fill="none" stroke="#e0f2fe" stroke-width="2.4" opacity="0.5"/>
+  </g>
+
+  <!-- Carapaça de Vidro/Alumínio Translúcido -->
+  <g id="carapace" stroke="#0c2d48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 118 152 C 122 184, 152 204, 200 206 C 248 204, 278 184, 282 152 C 260 162, 228 164, 200 164 C 172 164, 140 162, 118 152 Z" fill="url(#aero-shell)"/>
+    <path d="M 126 164 C 138 186, 166 198, 200 199 C 234 198, 262 186, 274 164" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.65"/>
+    <!-- Colar Superior -->
+    <path d="M 112 140 C 136 154, 168 158, 200 162 C 232 158, 264 154, 288 140 C 289 150, 286 156, 280 160 C 254 170, 224 170, 200 174 C 176 170, 146 170, 120 160 C 114 156, 111 150, 112 140 Z" fill="#0c4a6e" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="1.8"/>
+    <path d="M 116 144 C 142 157, 172 161, 200 165 C 228 161, 258 157, 284 144" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+    <!-- Mandíbulas -->
+    <path d="M 183 196 L 198 197 L 197 210 C 190 211, 185 208, 183 203 Z" fill="#7dd3fc" fill-opacity="0.85"/>
+    <path d="M 217 196 L 202 197 L 203 210 C 210 211, 215 208, 217 203 Z" fill="#7dd3fc" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Visor + 4 Olhos (#38bdf8) -->
+  <g id="visor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 134 162 C 154 155, 178 158, 200 167 C 222 158, 246 155, 266 162 C 271 174, 256 189, 232 189 C 215 189, 206 180, 200 180 C 194 180, 185 189, 168 189 C 144 189, 129 174, 134 162 Z" fill="#07192d" fill-opacity="0.9" stroke="#e0f2fe" stroke-width="1.8"/>
+    <g filter="url(#aero-glow)">
+      <path d="M 142 169 Q 152 163 161 173 Q 152 182 142 169 Z" fill="#38bdf8" stroke="#082f49" stroke-width="1.2"/>
+      <path d="M 165 171 Q 178 163 190 175 Q 177 186 165 171 Z" fill="#38bdf8" stroke="#082f49" stroke-width="1.2"/>
+      <path d="M 235 171 Q 222 163 210 175 Q 223 186 235 171 Z" fill="#38bdf8" stroke="#082f49" stroke-width="1.2"/>
+      <path d="M 258 169 Q 248 163 239 173 Q 248 182 258 169 Z" fill="#38bdf8" stroke="#082f49" stroke-width="1.2"/>
+    </g>
+    <ellipse cx="151" cy="170" rx="3" ry="1.8" fill="#e0f2fe" opacity="0.95"/>
+    <ellipse cx="177" cy="173" rx="4.2" ry="2.4" fill="#e0f2fe" opacity="0.95"/>
+    <ellipse cx="223" cy="173" rx="4.2" ry="2.4" fill="#e0f2fe" opacity="0.95"/>
+    <ellipse cx="249" cy="170" rx="3" ry="1.8" fill="#e0f2fe" opacity="0.95"/>
+  </g>
+
+  <!-- 2 Garras Frontais Translúcidas -->
+  <g id="claws" stroke="#0c2d48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Garra Esquerda -->
+    <path d="M 146 196 C 132 196, 124 206, 128 218 L 146 218 Z" fill="#0369a1" fill-opacity="0.88"/>
+    <path d="M 142 204 C 118 208, 112 234, 126 254 C 142 272, 174 268, 188 252 C 170 254, 158 246, 154 234 C 150 220, 154 208, 142 204 Z" fill="url(#aero-claw-l)" fill-opacity="0.9"/>
+    <path d="M 146 212 C 164 206, 182 214, 190 232 C 176 234, 162 232, 152 224 Z" fill="#e0f2fe" fill-opacity="0.88"/>
+    <path d="M 124 226 C 124 216, 132 210, 140 210" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.85"/>
+    <path d="M 134 250 C 144 260, 160 262, 174 256" fill="none" stroke="#7dd3fc" stroke-width="1.8" opacity="0.85"/>
+
+    <!-- Garra Direita -->
+    <path d="M 254 196 C 268 196, 276 206, 272 218 L 254 218 Z" fill="#0369a1" fill-opacity="0.88"/>
+    <path d="M 258 204 C 282 208, 288 234, 274 254 C 258 272, 226 268, 212 252 C 230 254, 242 246, 246 234 C 250 220, 246 208, 258 204 Z" fill="url(#aero-claw-r)" fill-opacity="0.9"/>
+    <path d="M 254 212 C 236 206, 218 214, 210 232 C 224 234, 238 232, 248 224 Z" fill="#e0f2fe" fill-opacity="0.88"/>
+    <path d="M 276 226 C 276 216, 268 210, 260 210" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.85"/>
+    <path d="M 266 250 C 256 260, 240 262, 226 256" fill="none" stroke="#7dd3fc" stroke-width="1.8" opacity="0.85"/>
+  </g>
+</svg>

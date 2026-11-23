@@ -1,0 +1,82 @@
+[
+  {
+    "id": "REF-01",
+    "title": "Âncora 1 — Caranguejo-Cérebro Orgânico (ref-01.jpg)",
+    "sev": "nice",
+    "img": "../assets/ref-01.jpg",
+    "alt": "Referência original ref-01: caranguejo-cérebro com domo cerebral bipartido, 4 olhos âmbar em arco, 2 garras e 3 pares de pernas",
+    "contexto": "Folha de modelo original usada como âncora anatômica do Brainiact (frente, 3/4, perfil e costas). Define o silhuetado de 4 olhos âmbar, domo cerebral bipartido, 2 garras frontais e 3 pares de pernas.",
+    "proposta": "Manter apenas como referência de silhueta e proporção (aprovar para travar a anatomia base; os estilos abaixo substituem o pixel/pintura estática por rigs ou renders).",
+    "lines": "Referência estática · 4 olhos + domo bipartido + 6 pernas"
+  },
+  {
+    "id": "REF-02",
+    "title": "Âncora 2 — Arcos Orbitais e Paleta Neon (ref-02.jpg)",
+    "sev": "nice",
+    "img": "../assets/ref-02.jpg",
+    "alt": "Referência original ref-02: caranguejo-cérebro com arcos orbitais de sinal magenta/ciano acima do domo cerebral",
+    "contexto": "Segunda referência de direção visual: introduz os arcos orbitais concêntricos de sinal neural ao redor do domo cerebral e o contraste escuro de carapaça contra núcleo luminoso.",
+    "proposta": "Usar os arcos orbitais de sinal como assinatura dinâmica de estado (idle, thinking, falando, alerta) nos candidatos selecionados.",
+    "lines": "Referência estática · arcos de telemetria + alto contraste"
+  },
+  {
+    "id": "E1-NEON",
+    "title": "Estilo 1 — Cel-Shaded Vetorial · Skin Brainiact Neon",
+    "sev": "dec",
+    "img": "previews/estilo-1-cel-neon.svg",
+    "alt": "Protótipo SVG Estilo 1 Cel-Shaded na paleta Brainiact Neon (#0f172a, #00f0ff, #ff007f, visor #f59e0b)",
+    "contexto": "Rig SVG vetorial limpo com 6 grupos nomeados (carapace, brain-lobes, visor, claws, legs, orbit-arcs) e sombreamento cel-shaded na paleta assinatura (#0f172a, #00f0ff, #ff007f, visor #f59e0b).",
+    "proposta": "Adotar Estilo 1 como mascote principal animável em tempo real via CSS/JS (piscar dos 4 olhos, pulso dos lóbulos, respiração de garras e troca instantânea de skins via CSS variables).",
+    "lines": "SVG puro 60fps CSS · skins via tokens · contorno nítido em qualquer DPI"
+  },
+  {
+    "id": "E1-AERO",
+    "title": "Estilo 1 — Cel-Shaded Vetorial · Skin Aero Glass",
+    "sev": "dec",
+    "img": "previews/estilo-1-cel-aero.svg",
+    "alt": "Protótipo SVG Estilo 1 Cel-Shaded na paleta Aero Glass (#081423, vidro #e0f2fe/#38bdf8, lóbulos #7dd3fc)",
+    "contexto": "Mesmo rig vetorial cel-shaded com cúpula vítrea translúcida, reflexos especulares (#e0f2fe/#38bdf8), lóbulos #7dd3fc e visor #38bdf8 sobre fundo #081423.",
+    "proposta": "Validar se a linguagem Aero Glass entrega leveza e legibilidade de widget desktop translúcido sem perder contraste no modo claro/escuro.",
+    "lines": "SVG puro 60fps CSS · cúpula vítrea translúcida · zero custo de sprite"
+  },
+  {
+    "id": "E2-MILSPEC",
+    "title": "Estilo 2 — Bio-Blueprint Técnico · Skin Mil-Spec Radar",
+    "sev": "dec",
+    "img": "previews/estilo-2-bp-milspec.svg",
+    "alt": "Protótipo SVG Estilo 2 Line-Art Bio-Blueprint na paleta Mil-Spec Radar (#06140c, fósforo #4ade80/#86efac, visor âmbar)",
+    "contexto": "Line-art técnico de engenharia com grid blueprint sutil, linhas de cota, terminais sinápticos PCB nos lóbulos, preenchimento translúcido e visor âmbar tático sobre #06140c.",
+    "proposta": "Avaliar Estilo 2 como identidade 'HUD / terminal de pesquisa' — comunica precisão técnica e telemetria ativa com traço fino e leveza vetorial.",
+    "lines": "SVG wireframe 60fps CSS · estética CAD/radar · exige fundo escuro"
+  },
+  {
+    "id": "E2-OBSIDIAN",
+    "title": "Estilo 2 — Bio-Blueprint Técnico · Skin Obsidian Gold",
+    "sev": "dec",
+    "img": "previews/estilo-2-bp-obsidian.svg",
+    "alt": "Protótipo SVG Estilo 2 Line-Art Bio-Blueprint na paleta Obsidian Gold (#09090b, titânio #facc15/#d97706, ametista #a855f7)",
+    "contexto": "Variação Obsidian Gold (#09090b) combinando chassi wireframe dourado titânio (#facc15/#d97706), circuitos sinápticos ametista (#a855f7) e visor #fde047.",
+    "proposta": "Testar o contraste luxuoso/instrumento de precisão da skin Obsidian Gold para uso como tema premium ou modo foco noturno.",
+    "lines": "SVG wireframe 60fps CSS · alto contraste ouro+ametista · escalável"
+  },
+  {
+    "id": "E3-NEON",
+    "title": "Estilo 3 — Toy-Art / Sticker 2.5D · Skin Brainiact Neon",
+    "sev": "dec",
+    "img": "previews/estilo-3-toy-neon.png",
+    "alt": "Protótipo PNG Estilo 3 Toy-Art 2.5D Translúcido na paleta Brainiact Neon",
+    "contexto": "Render 2.5D estilo sticker/toy-art com cúpula de vidro brilhante, volume 3D suave nos lóbulos ciano/magenta e acabamento metálico fosco nas garras.",
+    "proposta": "Avaliar se o apelo tátil 2.5D justifica animação por sprite-sheet/CSS transforms (bobbing, glow overlay) e geração de variantes por skin em vez de recolorização vetorial dinâmica.",
+    "lines": "PNG 2.5D alto apelo tátil · animação via transforms/sprites · recolorização limitada"
+  },
+  {
+    "id": "E3-INDUSTRIAL",
+    "title": "Estilo 3 — Toy-Art / Sticker 2.5D · Skin Industrial",
+    "sev": "dec",
+    "img": "previews/estilo-3-toy-industrial.png",
+    "alt": "Protótipo PNG Estilo 3 Toy-Art 2.5D Translúcido na paleta Industrial",
+    "contexto": "Versão Industrial do toy-art 2.5D: cúpula com cérebro âmbar/laranja circuitado e carapaça de aço escovado com rebites e visor âmbar.",
+    "proposta": "Comparar a skin Industrial 2.5D com as skins SVG — forte presença de mascote/produto, porém exige novos renders para cada nova skin ou estado complexo.",
+    "lines": "PNG 2.5D acabamento aço+âmbar · peso maior de asset · 1 render por skin"
+  }
+]

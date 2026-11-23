@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Caranguejo-Cérebro Estilo 2 Bio-Blueprint - Obsidian Gold">
+  <defs>
+    <pattern id="bp-grid-obsidian" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#d97706" stroke-width="0.45" stroke-opacity="0.16"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#facc15" stroke-width="0.7" stroke-opacity="0.22"/>
+    </pattern>
+    <radialGradient id="obsidian-aura" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#d97706" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="gold-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fundo Obsidian Gold + Grid Blueprint -->
+  <path d="M 0 0 H 400 V 300 H 0 Z" fill="#09090b"/>
+  <path d="M 0 0 H 400 V 300 H 0 Z" fill="url(#bp-grid-obsidian)"/>
+  <circle cx="200" cy="144" r="150" fill="url(#obsidian-aura)"/>
+
+  <!-- Eixos de Cota e Mira de Blueprint -->
+  <g fill="none" stroke="#d97706" stroke-linecap="round" stroke-linejoin="round" opacity="0.38">
+    <path d="M 200 18 V 282" stroke-width="0.8" stroke-dasharray="3 4"/>
+    <path d="M 40 144 H 360" stroke-width="0.8" stroke-dasharray="3 4"/>
+    <circle cx="200" cy="144" r="118" stroke-width="0.7" stroke-dasharray="2 5" stroke="#a855f7"/>
+    <path d="M 22 34 V 20 H 36 M 364 20 H 378 V 34 M 22 266 V 280 H 36 M 364 280 H 378 V 266" stroke-width="1.1"/>
+    <path d="M 116 32 H 284 M 116 28 V 36 M 284 28 V 36" stroke-width="0.8"/>
+    <text x="200" y="27" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#facc15" stroke="none" letter-spacing="1.2">SPEC-BC01 // OBSIDIAN-GOLD</text>
+  </g>
+
+  <!-- Arcos Orbitais de Sinal -->
+  <g id="orbit-arcs" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#gold-glow)">
+    <path d="M 138 56 A 84 66 0 0 1 262 56" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="8 4"/>
+    <path d="M 162 39 A 66 48 0 0 1 238 39" stroke="#facc15" stroke-width="1.35"/>
+    <path d="M 100 128 A 106 92 0 0 1 122 72" stroke="#facc15" stroke-width="1.4" stroke-dasharray="6 3"/>
+    <path d="M 86 136 A 120 104 0 0 1 112 66" stroke="#a855f7" stroke-width="1.05" opacity="0.78"/>
+    <path d="M 278 72 A 106 92 0 0 1 300 128" stroke="#facc15" stroke-width="1.4" stroke-dasharray="6 3"/>
+    <path d="M 288 66 A 120 104 0 0 1 314 136" stroke="#a855f7" stroke-width="1.05" opacity="0.78"/>
+    <circle cx="138" cy="56" r="2.2" fill="#09090b" stroke="#a855f7" stroke-width="1.2"/>
+    <circle cx="262" cy="56" r="2.2" fill="#09090b" stroke="#a855f7" stroke-width="1.2"/>
+    <circle cx="162" cy="39" r="1.8" fill="#facc15"/>
+    <circle cx="238" cy="39" r="1.8" fill="#facc15"/>
+  </g>
+
+  <!-- 3 Pares de Pernas Laterais -->
+  <g id="legs" stroke="#d97706" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Par Traseiro -->
+    <path d="M 128 172 C 102 166, 80 180, 74 224 C 82 214, 90 198, 102 190 C 112 184, 122 184, 130 186 Z" fill="#d97706" fill-opacity="0.09"/>
+    <path d="M 126 177 C 105 174, 89 185, 80 212" fill="none" stroke="#facc15" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="98" cy="180" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+    <path d="M 272 172 C 298 166, 320 180, 326 224 C 318 214, 310 198, 298 190 C 288 184, 278 184, 270 186 Z" fill="#d97706" fill-opacity="0.09"/>
+    <path d="M 274 177 C 295 174, 311 185, 320 212" fill="none" stroke="#facc15" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="302" cy="180" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+
+    <!-- Par Médio -->
+    <path d="M 124 182 C 98 184, 84 202, 86 242 C 94 232, 100 214, 110 204 C 118 196, 126 196, 132 196 Z" fill="#facc15" fill-opacity="0.11"/>
+    <path d="M 122 187 C 103 190, 93 204, 90 228" fill="none" stroke="#a855f7" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="101" cy="197" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+    <path d="M 276 182 C 302 184, 316 202, 314 242 C 306 232, 300 214, 290 204 C 282 196, 274 196, 268 196 Z" fill="#facc15" fill-opacity="0.11"/>
+    <path d="M 278 187 C 297 190, 307 204, 310 228" fill="none" stroke="#a855f7" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="299" cy="197" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+
+    <!-- Par Frontal -->
+    <path d="M 130 192 C 110 200, 102 222, 108 256 C 116 244, 118 226, 126 214 C 132 206, 136 204, 140 204 Z" fill="#facc15" fill-opacity="0.14"/>
+    <path d="M 129 197 C 115 206, 109 221, 110 242" fill="none" stroke="#facc15" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="115" cy="212" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+    <path d="M 270 192 C 290 200, 298 222, 292 256 C 284 244, 282 226, 274 214 C 268 206, 264 204, 260 204 Z" fill="#facc15" fill-opacity="0.14"/>
+    <path d="M 271 197 C 285 206, 291 221, 290 242" fill="none" stroke="#facc15" stroke-width="0.9" stroke-dasharray="3 2"/>
+    <circle cx="285" cy="212" r="2" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+  </g>
+
+  <!-- Domo Cerebral Técnico (Circuitos Ametista #a855f7 + Titânio Dourado) -->
+  <g id="brain-lobes" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Hemisférios translúcidos -->
+    <path d="M 198 56 C 154 54, 116 80, 116 124 C 116 142, 122 154, 132 162 L 198 164 Z" fill="#facc15" fill-opacity="0.08" stroke="#facc15" stroke-width="1.8"/>
+    <path d="M 202 56 C 246 54, 284 80, 284 124 C 284 142, 278 154, 268 162 L 202 164 Z" fill="#facc15" fill-opacity="0.08" stroke="#facc15" stroke-width="1.8"/>
+
+    <!-- Circuitos Ametista (#a855f7) nos lóbulos -->
+    <g fill="none" stroke="#a855f7" stroke-width="1.6" filter="url(#gold-glow)">
+      <path d="M 190 70 C 176 66, 166 76, 174 86 C 180 94, 162 98, 154 88 C 146 78, 134 86, 138 98"/>
+      <path d="M 126 112 C 138 104, 150 116, 142 126 C 134 134, 148 144, 162 136 C 174 128, 166 112, 180 108 C 190 105, 192 118, 186 126"/>
+      <path d="M 192 138 C 182 138, 176 146, 182 152"/>
+      <path d="M 158 64 L 158 76 L 154 88"/>
+
+      <path d="M 210 70 C 224 66, 234 76, 226 86 C 220 94, 238 98, 246 88 C 254 78, 266 86, 262 98"/>
+      <path d="M 274 112 C 262 104, 250 116, 258 126 C 266 134, 252 144, 238 136 C 226 128, 234 112, 220 108 C 210 105, 208 118, 214 126"/>
+      <path d="M 208 138 C 218 138, 224 146, 218 152"/>
+      <path d="M 242 64 L 242 76 L 246 88"/>
+    </g>
+
+    <!-- Terminais Dourados + Ametista -->
+    <g fill="#09090b" stroke="#facc15" stroke-width="1.2">
+      <circle cx="190" cy="70" r="2.2"/>
+      <circle cx="138" cy="98" r="2.2"/>
+      <circle cx="126" cy="112" r="2.2"/>
+      <circle cx="186" cy="126" r="2.2"/>
+      <circle cx="182" cy="152" r="2"/>
+      <circle cx="210" cy="70" r="2.2"/>
+      <circle cx="262" cy="98" r="2.2"/>
+      <circle cx="274" cy="112" r="2.2"/>
+      <circle cx="214" cy="126" r="2.2"/>
+      <circle cx="218" cy="152" r="2"/>
+    </g>
+
+    <!-- Fissura Longitudinal & Cúpula Externa -->
+    <path d="M 200 55 V 162" stroke="#d97706" stroke-width="1.7"/>
+    <path d="M 112 128 C 110 78, 150 48, 200 48 C 250 48, 290 78, 288 128" fill="none" stroke="#facc15" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.65"/>
+  </g>
+
+  <!-- Carapaça Titânio Dourado -->
+  <g id="carapace" stroke="#facc15" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 118 152 C 122 184, 152 204, 200 206 C 248 204, 278 184, 282 152 C 260 162, 228 164, 200 164 C 172 164, 140 162, 118 152 Z" fill="#d97706" fill-opacity="0.12"/>
+    <path d="M 112 140 C 136 154, 168 158, 200 162 C 232 158, 264 154, 288 140 C 289 150, 286 156, 280 160 C 254 170, 224 170, 200 174 C 176 170, 146 170, 120 160 C 114 156, 111 150, 112 140 Z" fill="#09090b" fill-opacity="0.82" stroke="#facc15" stroke-width="1.5"/>
+    <path d="M 136 186 C 156 196, 178 199, 200 199 C 222 199, 244 196, 264 186" fill="none" stroke="#a855f7" stroke-width="0.95" stroke-dasharray="2 3"/>
+    <circle cx="122" cy="152" r="1.6" fill="#facc15"/>
+    <circle cx="278" cy="152" r="1.6" fill="#facc15"/>
+    <!-- Mandíbulas -->
+    <path d="M 183 196 L 198 197 L 197 210 C 190 211, 185 208, 183 203 Z" fill="#d97706" fill-opacity="0.18"/>
+    <path d="M 217 196 L 202 197 L 203 210 C 210 211, 215 208, 217 203 Z" fill="#d97706" fill-opacity="0.18"/>
+  </g>
+
+  <!-- Visor + 4 Olhos (#fde047) -->
+  <g id="visor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 134 162 C 154 155, 178 158, 200 167 C 222 158, 246 155, 266 162 C 271 174, 256 189, 232 189 C 215 189, 206 180, 200 180 C 194 180, 185 189, 168 189 C 144 189, 129 174, 134 162 Z" fill="#050507" fill-opacity="0.94" stroke="#facc15" stroke-width="1.5"/>
+    <g filter="url(#gold-glow)">
+      <path d="M 142 169 Q 152 163 161 173 Q 152 182 142 169 Z" fill="#fde047" fill-opacity="0.9" stroke="#d97706" stroke-width="1.1"/>
+      <path d="M 165 171 Q 178 163 190 175 Q 177 186 165 171 Z" fill="#fde047" fill-opacity="0.95" stroke="#d97706" stroke-width="1.2"/>
+      <path d="M 235 171 Q 222 163 210 175 Q 223 186 235 171 Z" fill="#fde047" fill-opacity="0.95" stroke="#d97706" stroke-width="1.2"/>
+      <path d="M 258 169 Q 248 163 239 173 Q 248 182 258 169 Z" fill="#fde047" fill-opacity="0.9" stroke="#d97706" stroke-width="1.1"/>
+    </g>
+    <circle cx="177" cy="174" r="1.6" fill="#fefce8"/>
+    <circle cx="223" cy="174" r="1.6" fill="#fefce8"/>
+    <circle cx="151" cy="172" r="1.2" fill="#fefce8"/>
+    <circle cx="249" cy="172" r="1.2" fill="#fefce8"/>
+  </g>
+
+  <!-- 2 Garras Frontais em Line-Art Técnico -->
+  <g id="claws" stroke="#facc15" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Garra Esquerda -->
+    <path d="M 146 196 C 132 196, 124 206, 128 218 L 146 218 Z" fill="#d97706" fill-opacity="0.16"/>
+    <path d="M 142 204 C 118 208, 112 234, 126 254 C 142 272, 174 268, 188 252 C 170 254, 158 246, 154 234 C 150 220, 154 208, 142 204 Z" fill="#facc15" fill-opacity="0.11"/>
+    <path d="M 146 212 C 164 206, 182 214, 190 232 C 176 234, 162 232, 152 224 Z" fill="#d97706" fill-opacity="0.22"/>
+    <path d="M 126 232 C 130 248, 144 260, 166 258" fill="none" stroke="#a855f7" stroke-width="0.95" stroke-dasharray="3 2"/>
+    <circle cx="141" cy="222" r="2.2" fill="#09090b" stroke="#facc15" stroke-width="1.1"/>
+
+    <!-- Garra Direita -->
+    <path d="M 254 196 C 268 196, 276 206, 272 218 L 254 218 Z" fill="#d97706" fill-opacity="0.16"/>
+    <path d="M 258 204 C 282 208, 288 234, 274 254 C 258 272, 226 268, 212 252 C 230 254, 242 246, 246 234 C 250 220, 246 208, 258 204 Z" fill="#facc15" fill-opacity="0.11"/>
+    <path d="M 254 212 C 236 206, 218 214, 210 232 C 224 234, 238 232, 248 224 Z" fill="#d97706" fill-opacity="0.22"/>
+    <path d="M 274 232 C 270 248, 256 260, 234 258" fill="none" stroke="#a855f7" stroke-width="0.95" stroke-dasharray="3 2"/>
+    <circle cx="259" cy="222" r="2.2" fill="#09090b" stroke="#facc15" stroke-width="1.1"/>
+  </g>
+</svg>
