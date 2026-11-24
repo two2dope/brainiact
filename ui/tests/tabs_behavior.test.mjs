@@ -1580,3 +1580,186 @@ test("V1.2 kubaiEngine dark-mode whites luminance fallback uses deep marks on br
     globalThis.document = prevDoc;
   }
 });
+
+test("V1.3 MascotStage renders Hexagonal Matrix topbar, reticle corners, and tactical console log", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const stage = new MascotStage(container, {
+      onInvestigate() {},
+      onClearBugLock() {},
+    });
+
+    const topbar = container.querySelector(".matrix-topbar");
+    const kicker = container.querySelector(".matrix-kicker");
+    const badge = container.querySelector(".matrix-status-badge");
+    const hexBg = container.querySelector(".arena-hex-bg");
+    const corners = container.querySelectorAll(".arena-corner");
+    const lockTag = container.querySelector(".arena-lock-tag");
+    const consoleBox = container.querySelector(".tactical-console");
+    const consolePrefix = container.querySelector(".console-prefix");
+    const consoleText = container.querySelector(".console-text");
+    const consoleCursor = container.querySelector(".console-cursor");
+
+    assert.ok(topbar);
+    assert.equal(kicker.textContent, "HEX RETICLE LOCK");
+    assert.equal(badge.textContent, "ONLINE");
+    assert.ok(hexBg);
+    assert.equal(corners.length, 4);
+    assert.equal(lockTag.textContent, "LOCK_ON");
+    assert.ok(consoleBox);
+    assert.equal(consolePrefix.textContent, "> LOG >");
+    assert.ok(consoleText);
+    assert.ok(consoleCursor);
+
+    const baseSnap = {
+      changed: true,
+      mtime: 2,
+      session_id: "s-v13",
+      workspace_paths: [],
+      model_name: "gemini-3-pro",
+      context_tokens: 2000,
+      context_limit: 1000000,
+      context_pct: 0.2,
+      cache_hit_pct: 50,
+      session_totals: { input: 10, cache_read: 20, output: 5 },
+      turn_tools: 1,
+      turn_errors: 0,
+      last_error: null,
+      last_cmd: "",
+      last_file: "src/main.ts",
+      skin: "brainiact-neon",
+      synaptic: { state: "think", color: "#f59e0b", pulse_hz: 1.5, label: "PENSANDO", detail: "Analisando grafo...", tool: "read_file", target: "main.ts", error_lock: false },
+      fleet: [],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    };
+
+    stage.update(baseSnap);
+    assert.equal(badge.textContent, "THINK");
+    assert.ok(consoleText.textContent.length > 0);
+
+    stage.update({
+      ...baseSnap,
+      synaptic: { ...baseSnap.synaptic, state: "bug_lock", label: "TRAVADO", error_lock: true },
+      last_error: "build error",
+    });
+    assert.equal(badge.textContent, "BUG LOCK");
+
+    stage.update({
+      ...baseSnap,
+      synaptic: { ...baseSnap.synaptic, state: "harmonic_success", label: "SINCRONIA" },
+    });
+    assert.equal(badge.textContent, "SYNC OK");
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test("V1.3 GaugesGrid renders MOD_01..04, 6 step segments, terminal pill, 8 sync bars, and Hardware Deck legend", () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const leftWing = stubDoc.createElement("div");
+    const rightWing = stubDoc.createElement("div");
+    const telemetryFooter = stubDoc.createElement("div");
+    const grid = new GaugesGrid({ leftWing, rightWing, telemetryFooter });
+
+    const modCodes = [
+      ...leftWing.querySelectorAll(".mod-code"),
+      ...rightWing.querySelectorAll(".mod-code"),
+    ].map((el) => el.textContent);
+    assert.deepEqual(modCodes, ["MOD_01", "MOD_02", "MOD_03", "MOD_04"]);
+
+    const stepSegs = leftWing.querySelectorAll(".step-seg");
+    const terminalPill = leftWing.querySelector(".terminal-pill");
+    const syncBars = rightWing.querySelectorAll(".sync-bar");
+    const deck = telemetryFooter.querySelector(".hardware-deck");
+    const llmTag = telemetryFooter.querySelector(".llm-tag");
+    const pctPill = telemetryFooter.querySelector(".hero-pct-pill");
+    const legendVals = telemetryFooter.querySelectorAll(".legend-val");
+
+    assert.equal(stepSegs.length, 6);
+    assert.ok(terminalPill);
+    assert.equal(syncBars.length, 8);
+    assert.ok(deck);
+    assert.equal(llmTag.textContent, "LLM");
+    assert.ok(pctPill);
+    assert.equal(legendVals.length, 3);
+
+    grid.update({
+      changed: true,
+      mtime: 10,
+      session_id: "s-v13",
+      workspace_paths: [],
+      model_name: "gemini-4-argon-high",
+      context_tokens: 134497,
+      context_limit: 1000000,
+      context_pct: 13.45,
+      cache_hit_pct: 98.3,
+      session_totals: { input: 9900000, cache_read: 116000000, output: 250000 },
+      turn_tools: 3,
+      turn_errors: 0,
+      last_error: null,
+      last_cmd: "",
+      last_file: "c:\\repo\\ui\\src\\main.ts",
+      skin: "brainiact-neon",
+      synaptic: { state: "code", color: "#00f0ff", pulse_hz: 1.5, label: "CODE", detail: "", tool: null, target: null, error_lock: false },
+      fleet: [],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    });
+
+    assert.deepEqual(
+      stepSegs.map((s) => s.dataset.lit),
+      ["true", "true", "true", "false", "false", "false"],
+    );
+    assert.equal(terminalPill.textContent, ">_ main.ts");
+    assert.equal(pctPill.textContent, "13.4%");
+    assert.deepEqual(
+      legendVals.map((el) => el.textContent),
+      ["9.9M", "116M", "250k"],
+    );
+
+    grid.update({
+      changed: true,
+      mtime: 11,
+      session_id: "s-v13",
+      workspace_paths: [],
+      model_name: "gemini-4-argon-high",
+      context_tokens: 860000,
+      context_limit: 1000000,
+      context_pct: 86.0,
+      cache_hit_pct: 90.0,
+      session_totals: { input: 10000000, cache_read: 117000000, output: 260000 },
+      turn_tools: 2,
+      turn_errors: 1,
+      last_error: "failed",
+      last_cmd: "npm test",
+      last_file: null,
+      skin: "brainiact-neon",
+      synaptic: { state: "bug_lock", color: "#ef4444", pulse_hz: 1.5, label: "ERR", detail: "", tool: null, target: null, error_lock: true },
+      fleet: [],
+      prefs: { cognitive_profile: "padrao", silence_mode: "normal", skin: "brainiact-neon", context_preset: "50/70/85", sound_enabled: true },
+      shortcuts: [],
+      recent_sessions: [],
+    });
+
+    assert.deepEqual(
+      stepSegs.map((s) => s.dataset.error),
+      ["true", "true", "false", "false", "false", "false"],
+    );
+    assert.equal(pctPill.dataset.level, "danger");
+
+    grid.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});

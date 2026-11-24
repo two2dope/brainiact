@@ -157,6 +157,47 @@ export interface GaugesMountTarget {
   telemetryFooter: HTMLElement;
 }
 
+function createModLabel(title: string, code: string): HTMLElement {
+  const label = document.createElement("div");
+  label.className = "gauge-label";
+
+  const group = document.createElement("span");
+  group.className = "mod-title-group";
+  const bar = document.createElement("span");
+  bar.className = "mod-bar";
+  bar.setAttribute("aria-hidden", "true");
+  const titleEl = document.createElement("span");
+  titleEl.className = "mod-title";
+  titleEl.textContent = title;
+  group.append(bar, titleEl);
+
+  const codeEl = document.createElement("span");
+  codeEl.className = "mod-code";
+  codeEl.textContent = code;
+
+  label.append(group, codeEl);
+  return label;
+}
+
+function createLegendItem(
+  dotClass: string,
+  prefix: string,
+): { item: HTMLElement; valueEl: HTMLElement } {
+  const item = document.createElement("span");
+  item.className = "legend-item";
+  const dot = document.createElement("span");
+  dot.className = `legend-dot ${dotClass}`;
+  dot.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.className = "legend-prefix";
+  label.textContent = `${prefix} `;
+  const valueEl = document.createElement("strong");
+  valueEl.className = "legend-val";
+  valueEl.textContent = "0";
+  item.append(dot, label, valueEl);
+  return { item, valueEl };
+}
+
 export interface GaugesCallbacks {
   onContextClick?: () => void;
   onTurnClick?: (snapshot: PollSnapshot) => void;
@@ -178,11 +219,15 @@ export class GaugesGrid {
   private readonly ctxDialPctEl: HTMLElement;
   private readonly ctxCompactSubEl: HTMLElement;
 
-  // Unified Telemetry Footer
+  // Unified Telemetry Footer (Hardware Deck)
   private readonly ctxModelBtn: HTMLButtonElement;
   private readonly ctxTokensEl: HTMLElement;
+  private readonly ctxPctPillEl: HTMLElement;
   private readonly ctxCacheEl: HTMLElement;
   private readonly ctxTotalsEl: HTMLElement;
+  private readonly legendInValEl: HTMLElement;
+  private readonly legendCacheValEl: HTMLElement;
+  private readonly legendOutValEl: HTMLElement;
   private readonly ctxBarEl: HTMLElement;
 
   // Dial 2: Turno (Signal Pulse Dial)
@@ -190,6 +235,7 @@ export class GaugesGrid {
   private readonly turnRingEl: SVGCircleElement;
   private readonly turnCountEl: HTMLElement;
   private readonly turnSubEl: HTMLElement;
+  private readonly turnStepSegs: HTMLSpanElement[];
   private readonly turnFooterEl: HTMLElement;
 
   // Dial 3: Frota (Azimuth Radar Scope)
@@ -245,14 +291,13 @@ export class GaugesGrid {
     this.ctxDialBtn = document.createElement("button");
     this.ctxDialBtn.type = "button";
     this.ctxDialBtn.className = "cockpit-dial gauge-card gauge-card-trio";
+    this.ctxDialBtn.dataset.mod = "context";
     this.ctxDialBtn.title = "Contexto — Clique para abrir Raio-X /context";
     this.ctxDialBtn.addEventListener("click", () => {
       callbacks.onContextClick?.();
     });
 
-    const ctxLabel = document.createElement("div");
-    ctxLabel.className = "gauge-label";
-    ctxLabel.textContent = "Contexto";
+    const ctxLabel = createModLabel("Contexto", "MOD_01");
 
     const heroDialWrap = document.createElement("div");
     heroDialWrap.className = "dial-wrap dial-wrap-capacitor";
@@ -313,6 +358,7 @@ export class GaugesGrid {
     this.turnCard = document.createElement("button");
     this.turnCard.type = "button";
     this.turnCard.className = "cockpit-dial gauge-card gauge-card-trio";
+    this.turnCard.dataset.mod = "turn";
     this.turnCard.dataset.error = "false";
     this.turnCard.title = "Turno — Clique para copiar última atividade ou investigar erro";
     this.turnCard.addEventListener("click", () => {
@@ -321,9 +367,7 @@ export class GaugesGrid {
       }
     });
 
-    const turnLabel = document.createElement("div");
-    turnLabel.className = "gauge-label";
-    turnLabel.textContent = "Turno";
+    const turnLabel = createModLabel("Turno", "MOD_02");
 
     const turnDialWrap = document.createElement("div");
     turnDialWrap.className = "dial-wrap dial-wrap-mini";
@@ -360,16 +404,29 @@ export class GaugesGrid {
     this.turnSubEl.className = "trio-primary tabular";
     this.turnSubEl.textContent = "0 erros";
 
-    this.turnFooterEl = document.createElement("div");
-    this.turnFooterEl.className = "gauge-sub trio-footer";
-    this.turnFooterEl.textContent = "Sem atividade";
+    const stepSegments = document.createElement("div");
+    stepSegments.className = "step-segments";
+    stepSegments.setAttribute("aria-hidden", "true");
+    this.turnStepSegs = Array.from({ length: 6 }, () => {
+      const seg = document.createElement("span");
+      seg.className = "step-seg";
+      seg.dataset.lit = "false";
+      seg.dataset.error = "false";
+      stepSegments.append(seg);
+      return seg;
+    });
 
-    this.turnCard.append(turnLabel, turnDialWrap, this.turnSubEl, this.turnFooterEl);
+    this.turnFooterEl = document.createElement("div");
+    this.turnFooterEl.className = "gauge-sub trio-footer terminal-pill";
+    this.turnFooterEl.textContent = ">_ Sem atividade";
+
+    this.turnCard.append(turnLabel, turnDialWrap, this.turnSubEl, stepSegments, this.turnFooterEl);
 
     // 3. Dial Frota — Azimuth Radar Scope
     this.fleetCard = document.createElement("button");
     this.fleetCard.type = "button";
     this.fleetCard.className = "cockpit-dial gauge-card gauge-card-trio";
+    this.fleetCard.dataset.mod = "fleet";
     this.fleetCard.dataset.active = "false";
     this.fleetCard.title = "Frota — Clique para destacar e resumir subagentes";
     this.fleetCard.addEventListener("click", () => {
@@ -378,9 +435,7 @@ export class GaugesGrid {
       }
     });
 
-    const fleetLabel = document.createElement("div");
-    fleetLabel.className = "gauge-label";
-    fleetLabel.textContent = "Frota";
+    const fleetLabel = createModLabel("Frota", "MOD_03");
 
     const fleetDialWrap = document.createElement("div");
     fleetDialWrap.className = "dial-wrap dial-wrap-mini";
@@ -424,15 +479,14 @@ export class GaugesGrid {
     this.timerCard = document.createElement("button");
     this.timerCard.type = "button";
     this.timerCard.className = "cockpit-dial gauge-card gauge-card-trio";
+    this.timerCard.dataset.mod = "timer";
     this.timerCard.dataset.status = "idle";
     this.timerCard.title = "Timer — Clique para abrir a aba Timer";
     this.timerCard.addEventListener("click", () => {
       callbacks.onTimerClick?.();
     });
 
-    const timerLabel = document.createElement("div");
-    timerLabel.className = "gauge-label";
-    timerLabel.textContent = "Timer";
+    const timerLabel = createModLabel("Timer", "MOD_04");
 
     const timerDialWrap = document.createElement("div");
     timerDialWrap.className = "dial-wrap dial-wrap-mini";
@@ -474,17 +528,33 @@ export class GaugesGrid {
     this.timerSubEl.className = "gauge-sub trio-footer";
     this.timerSubEl.textContent = "Pronto";
 
-    this.timerCard.append(timerLabel, timerDialWrap, this.timerValueEl, this.timerSubEl);
+    const syncBars = document.createElement("div");
+    syncBars.className = "sync-bars";
+    syncBars.setAttribute("aria-hidden", "true");
+    const syncHeights = ["36%", "64%", "92%", "56%", "100%", "72%", "44%", "82%"];
+    syncHeights.forEach((h, idx) => {
+      const bar = document.createElement("span");
+      bar.className = "sync-bar";
+      bar.style.height = h;
+      bar.style.animationDelay = `${idx * 90}ms`;
+      syncBars.append(bar);
+    });
+
+    this.timerCard.append(timerLabel, timerDialWrap, this.timerValueEl, this.timerSubEl, syncBars);
 
     leftWing.append(this.ctxDialBtn, this.turnCard);
     rightWing.append(this.fleetCard, this.timerCard);
 
-    // Unified Telemetry Bar inside telemetryFooter
+    // Unified Telemetry Bar inside telemetryFooter (Hardware Deck)
     const telemetryBar = document.createElement("div");
-    telemetryBar.className = "telemetry-bar";
+    telemetryBar.className = "telemetry-bar hardware-deck";
 
     const topRow = document.createElement("div");
     topRow.className = "telemetry-top-row";
+
+    const llmTag = document.createElement("span");
+    llmTag.className = "llm-tag";
+    llmTag.textContent = "LLM";
 
     this.ctxModelBtn = document.createElement("button");
     this.ctxModelBtn.type = "button";
@@ -502,11 +572,16 @@ export class GaugesGrid {
     this.ctxTokensEl.className = "hero-tokens tabular";
     this.ctxTokensEl.textContent = "0 / 1.000.000";
 
+    this.ctxPctPillEl = document.createElement("span");
+    this.ctxPctPillEl.className = "hero-pct-pill tabular";
+    this.ctxPctPillEl.dataset.level = "normal";
+    this.ctxPctPillEl.textContent = "0.0%";
+
     this.ctxCacheEl = document.createElement("span");
     this.ctxCacheEl.className = "hero-cache-pill tabular";
     this.ctxCacheEl.textContent = "Cache 0.0%";
 
-    topRow.append(this.ctxModelBtn, this.ctxTokensEl, this.ctxCacheEl);
+    topRow.append(llmTag, this.ctxModelBtn, this.ctxTokensEl, this.ctxPctPillEl, this.ctxCacheEl);
 
     const ctxTrack = document.createElement("div");
     ctxTrack.className = "gauge-bar-track";
@@ -516,8 +591,14 @@ export class GaugesGrid {
     ctxTrack.append(this.ctxBarEl);
 
     this.ctxTotalsEl = document.createElement("div");
-    this.ctxTotalsEl.className = "hero-totals tabular";
-    this.ctxTotalsEl.textContent = "in 0 · cache 0 · out 0";
+    this.ctxTotalsEl.className = "hero-totals totals-legend tabular";
+    const inLegend = createLegendItem("legend-dot-in", "IN");
+    const cacheLegend = createLegendItem("legend-dot-cache", "CACHE");
+    const outLegend = createLegendItem("legend-dot-out", "OUT");
+    this.legendInValEl = inLegend.valueEl;
+    this.legendCacheValEl = cacheLegend.valueEl;
+    this.legendOutValEl = outLegend.valueEl;
+    this.ctxTotalsEl.append(inLegend.item, cacheLegend.item, outLegend.item);
 
     telemetryBar.append(topRow, ctxTrack, this.ctxTotalsEl);
     telemetryFooter.append(telemetryBar);
@@ -547,11 +628,15 @@ export class GaugesGrid {
       ? `Modelo ativo: ${this.currentModelName} (clique para copiar)`
       : "Modelo ativo ainda não reportado";
     this.ctxTokensEl.textContent = `${formatInt(tokens)} / ${formatInt(limit)}`;
+    this.ctxPctPillEl.textContent = `${pct.toFixed(1)}%`;
+    this.ctxPctPillEl.dataset.level = level;
     this.ctxCacheEl.textContent = `Cache ${cachePct.toFixed(1)}%`;
     this.ctxCacheEl.title = `Taxa de cache hit da sessão: ${cachePct.toFixed(1)}%`;
 
     const totals = formatSessionTotalsCompact(snapshot.session_totals);
-    this.ctxTotalsEl.textContent = totals.compact;
+    this.legendInValEl.textContent = formatCompactTokens(Number(snapshot.session_totals?.input || 0));
+    this.legendCacheValEl.textContent = formatCompactTokens(Number(snapshot.session_totals?.cache_read || 0));
+    this.legendOutValEl.textContent = formatCompactTokens(Number(snapshot.session_totals?.output || 0));
     this.ctxTotalsEl.title = `Totais acumulados da sessão — ${totals.full}`;
 
     this.ctxBarEl.style.width = `${pct.toFixed(1)}%`;
@@ -571,10 +656,17 @@ export class GaugesGrid {
     this.turnCountEl.textContent = String(tools);
     this.turnSubEl.textContent = `${errors} erro${errors === 1 ? "" : "s"}`;
 
+    const litCount = tools > 0 ? Math.min(6, Math.max(1, tools)) : 0;
+    this.turnStepSegs.forEach((seg, idx) => {
+      const lit = idx < litCount;
+      seg.dataset.lit = lit ? "true" : "false";
+      seg.dataset.error = hasError && lit ? "true" : "false";
+    });
+
     const rawActivity =
       snapshot.last_file || snapshot.last_cmd || snapshot.synaptic?.tool || "Sem atividade";
     const shortActivity = extractActivityBasename(rawActivity) || "Sem atividade";
-    this.turnFooterEl.textContent = shortActivity;
+    this.turnFooterEl.textContent = `>_ ${shortActivity}`;
     this.turnFooterEl.title = rawActivity;
     this.turnCard.title = hasError
       ? `Turno: ${tools} tool(s), ${errors} erro(s). Clique para investigar a falha`

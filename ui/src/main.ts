@@ -59,7 +59,10 @@ function bootstrap(): void {
   const brandTitle = document.createElement("span");
   brandTitle.className = "brand-title";
   brandTitle.textContent = "Brainiact";
-  brandGroup.append(brandDot, brandTitle);
+  const brandSubPill = document.createElement("span");
+  brandSubPill.className = "brand-sub-pill";
+  brandSubPill.textContent = "MATRIX HUD";
+  brandGroup.append(brandDot, brandTitle, brandSubPill);
 
   const badgesGroup = document.createElement("div");
   badgesGroup.className = "header-badges";

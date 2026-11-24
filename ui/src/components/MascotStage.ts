@@ -27,16 +27,29 @@ function buildInvestigatePrompt(snapshot: PollSnapshot): string {
   return pieces.join(" ");
 }
 
+const MATRIX_STATE_BADGES: Record<string, string> = {
+  idle: "ONLINE",
+  think: "THINK",
+  read: "READ",
+  code: "CODE",
+  run: "RUN",
+  alert: "ALERT",
+  bug_lock: "BUG LOCK",
+  harmonic_success: "SYNC OK",
+};
+
 export class MascotStage {
   public readonly leftWingEl: HTMLElement;
   public readonly rightWingEl: HTMLElement;
   public readonly telemetryFooterEl: HTMLElement;
 
   private readonly root: HTMLElement;
+  private readonly matrixBadgeEl: HTMLElement;
   private readonly triggerEl: HTMLButtonElement;
   private readonly spriteEl: HTMLImageElement;
   private readonly pillLabelEl: HTMLElement;
   private readonly bubbleEl: HTMLElement;
+  private readonly consoleTextEl: HTMLElement;
   private readonly bugBarEl: HTMLElement;
   private readonly bugMsgEl: HTMLElement;
   private latestSnapshot: PollSnapshot | null = null;
@@ -47,6 +60,24 @@ export class MascotStage {
     this.root = document.createElement("section");
     this.root.className = "mascot-card";
     this.root.setAttribute("aria-label", "Cockpit Orbital do Mascote Sináptico");
+
+    const topBar = document.createElement("div");
+    topBar.className = "matrix-topbar";
+
+    const topLeft = document.createElement("div");
+    topLeft.className = "matrix-topbar-left";
+    const pulseDot = document.createElement("span");
+    pulseDot.className = "matrix-pulse-dot";
+    pulseDot.setAttribute("aria-hidden", "true");
+    const kicker = document.createElement("span");
+    kicker.className = "matrix-kicker";
+    kicker.textContent = "HEX RETICLE LOCK";
+    topLeft.append(pulseDot, kicker);
+
+    this.matrixBadgeEl = document.createElement("span");
+    this.matrixBadgeEl.className = "matrix-status-badge";
+    this.matrixBadgeEl.textContent = "ONLINE";
+    topBar.append(topLeft, this.matrixBadgeEl);
 
     const cockpitStage = document.createElement("div");
     cockpitStage.className = "cockpit-stage";
@@ -59,6 +90,23 @@ export class MascotStage {
 
     const arena = document.createElement("div");
     arena.className = "mascot-arena";
+
+    const hexBg = document.createElement("div");
+    hexBg.className = "arena-hex-bg";
+    hexBg.setAttribute("aria-hidden", "true");
+
+    const corners = document.createElement("div");
+    corners.className = "arena-corners";
+    corners.setAttribute("aria-hidden", "true");
+    for (const pos of ["corner-tl", "corner-tr", "corner-bl", "corner-br"]) {
+      const c = document.createElement("span");
+      c.className = `arena-corner ${pos}`;
+      corners.append(c);
+    }
+    const lockTag = document.createElement("span");
+    lockTag.className = "arena-lock-tag";
+    lockTag.textContent = "LOCK_ON";
+    corners.append(lockTag);
 
     const glow = document.createElement("div");
     glow.className = "mascot-glow";
@@ -150,7 +198,7 @@ export class MascotStage {
     this.spriteEl.alt = "Mascote Brainiact";
 
     this.triggerEl.append(this.spriteEl);
-    arena.append(glow, backSvg, this.triggerEl, frontSvg);
+    arena.append(hexBg, corners, glow, backSvg, this.triggerEl, frontSvg);
     cockpitStage.append(this.leftWingEl, arena, this.rightWingEl);
 
     this.telemetryFooterEl = document.createElement("div");
@@ -167,7 +215,16 @@ export class MascotStage {
     statusRow.append(pill);
 
     this.bubbleEl = document.createElement("div");
-    this.bubbleEl.className = "speech-bubble";
+    this.bubbleEl.className = "speech-bubble tactical-console";
+    const consolePrefix = document.createElement("span");
+    consolePrefix.className = "console-prefix";
+    consolePrefix.textContent = "> LOG >";
+    this.consoleTextEl = document.createElement("span");
+    this.consoleTextEl.className = "console-text";
+    const consoleCursor = document.createElement("span");
+    consoleCursor.className = "console-cursor";
+    consoleCursor.setAttribute("aria-hidden", "true");
+    this.bubbleEl.append(consolePrefix, this.consoleTextEl, consoleCursor);
 
     this.bugBarEl = document.createElement("div");
     this.bugBarEl.className = "bug-lock-bar";
@@ -201,6 +258,7 @@ export class MascotStage {
     this.bugBarEl.append(this.bugMsgEl, bugActions);
 
     this.root.append(
+      topBar,
       cockpitStage,
       this.telemetryFooterEl,
       statusRow,
@@ -225,6 +283,7 @@ export class MascotStage {
 
     this.root.dataset.synaptic = state;
     this.root.dataset.errorLock = isErrorLock ? "true" : "false";
+    this.matrixBadgeEl.textContent = MATRIX_STATE_BADGES[state] || "ONLINE";
 
     const synLabel = syn?.label || "STANDBY CÓSMICO";
     this.pillLabelEl.textContent = synLabel;
@@ -234,7 +293,7 @@ export class MascotStage {
     const bubble = resolveBubbleDisplay(snapshot);
     this.bubbleEl.hidden = !bubble.visible;
     if (bubble.visible) {
-      this.bubbleEl.textContent = bubble.text;
+      this.consoleTextEl.textContent = bubble.text;
       this.bubbleEl.title = bubble.text;
     }
 

@@ -21,6 +21,8 @@
   --skin-secondary: #ff007f;
   --skin-glow: rgba(0, 240, 255, 0.24);
   --skin-surface-tint: rgba(0, 240, 255, 0.06);
+  --hex-grid-color: rgba(0, 240, 255, 0.08);
+  --hud-highlight: #0bda50;
 
   --dial-track: rgba(148, 163, 184, 0.22);
   --dial-frame-border: var(--br-border-primary);
@@ -42,6 +44,8 @@
   --br-border-primary: var(--color-border-primary, rgba(15, 23, 42, 0.14));
   --br-border-secondary: var(--color-border-secondary, rgba(15, 23, 42, 0.08));
   --skin-accent-text: #0e6b84;
+  --hex-grid-color: rgba(14, 107, 132, 0.09);
+  --hud-highlight: #047857;
 
   --dial-track: rgba(15, 23, 42, 0.14);
   --dial-frame-border: rgba(15, 23, 42, 0.15);
@@ -55,6 +59,7 @@
   --skin-secondary: #ff007f;
   --skin-glow: rgba(0, 240, 255, 0.26);
   --skin-surface-tint: rgba(0, 240, 255, 0.06);
+  --hex-grid-color: rgba(0, 240, 255, 0.08);
   --dial-track: rgba(0, 240, 255, 0.2);
   --dial-frame-border: color-mix(in srgb, #00f0ff 36%, rgba(255, 0, 127, 0.28));
   --dial-card-bg: linear-gradient(155deg, rgba(0, 240, 255, 0.06), rgba(255, 0, 127, 0.04)), var(--br-bg-secondary);
@@ -63,6 +68,7 @@
 
 :root[data-theme="light"] [data-skin="brainiact-neon"] {
   --skin-accent-text: #0e6b84;
+  --hex-grid-color: rgba(14, 107, 132, 0.09);
   --dial-track: rgba(14, 107, 132, 0.16);
   --dial-frame-border: rgba(14, 107, 132, 0.28);
   --dial-card-bg: linear-gradient(155deg, rgba(0, 240, 255, 0.08), rgba(255, 0, 127, 0.03)), #ffffff;
@@ -75,6 +81,7 @@
   --skin-secondary: #e0f2fe;
   --skin-glow: rgba(56, 189, 248, 0.24);
   --skin-surface-tint: rgba(56, 189, 248, 0.07);
+  --hex-grid-color: rgba(56, 189, 248, 0.09);
   --dial-track: rgba(224, 242, 254, 0.2);
   --dial-frame-border: rgba(186, 230, 253, 0.34);
   --dial-card-bg: linear-gradient(165deg, rgba(224, 242, 254, 0.1), rgba(56, 189, 248, 0.04)), var(--br-bg-secondary);
@@ -83,6 +90,8 @@
 
 :root[data-theme="light"] [data-skin="aero-glass"] {
   --skin-accent-text: #0369a1;
+  --skin-secondary: #0284c7;
+  --hex-grid-color: rgba(3, 105, 161, 0.08);
   --dial-track: rgba(3, 105, 161, 0.15);
   --dial-frame-border: rgba(3, 105, 161, 0.24);
   --dial-card-bg: linear-gradient(165deg, rgba(224, 242, 254, 0.65), rgba(255, 255, 255, 0.95)), #ffffff;
@@ -95,6 +104,7 @@
   --skin-secondary: #f59e0b;
   --skin-glow: rgba(74, 222, 128, 0.22);
   --skin-surface-tint: rgba(74, 222, 128, 0.06);
+  --hex-grid-color: rgba(74, 222, 128, 0.09);
   --dial-track: rgba(74, 222, 128, 0.2);
   --dial-frame-border: rgba(74, 222, 128, 0.36);
   --dial-card-bg: linear-gradient(180deg, rgba(74, 222, 128, 0.06), rgba(16, 23, 38, 0.95)), var(--br-bg-secondary);
@@ -103,6 +113,8 @@
 
 :root[data-theme="light"] [data-skin="milspec-radar"] {
   --skin-accent-text: #157338;
+  --skin-secondary: #b45309;
+  --hex-grid-color: rgba(21, 115, 56, 0.08);
   --dial-track: rgba(21, 115, 56, 0.16);
   --dial-frame-border: rgba(21, 115, 56, 0.3);
   --dial-card-bg: linear-gradient(180deg, rgba(74, 222, 128, 0.1), #ffffff), #ffffff;
@@ -115,6 +127,7 @@
   --skin-secondary: #a855f7;
   --skin-glow: rgba(250, 204, 21, 0.22);
   --skin-surface-tint: rgba(168, 85, 247, 0.07);
+  --hex-grid-color: rgba(250, 204, 21, 0.08);
   --dial-track: rgba(168, 85, 247, 0.24);
   --dial-frame-border: color-mix(in srgb, #facc15 44%, #a855f7);
   --dial-card-bg: linear-gradient(155deg, rgba(168, 85, 247, 0.1), rgba(250, 204, 21, 0.04)), var(--br-bg-secondary);
@@ -123,6 +136,7 @@
 
 :root[data-theme="light"] [data-skin="obsidian-gold"] {
   --skin-accent-text: #8a4f0a;
+  --hex-grid-color: rgba(138, 79, 10, 0.08);
   --dial-track: rgba(138, 79, 10, 0.15);
   --dial-frame-border: rgba(138, 79, 10, 0.28);
   --dial-card-bg: linear-gradient(155deg, rgba(168, 85, 247, 0.07), rgba(250, 204, 21, 0.08)), #ffffff;
@@ -135,6 +149,7 @@
   --skin-secondary: #f97316;
   --skin-glow: rgba(249, 115, 22, 0.24);
   --skin-surface-tint: rgba(250, 204, 21, 0.06);
+  --hex-grid-color: rgba(249, 115, 22, 0.09);
   --dial-track: rgba(249, 115, 22, 0.24);
   --dial-frame-border: rgba(249, 115, 22, 0.42);
   --dial-card-bg: linear-gradient(160deg, rgba(250, 204, 21, 0.07), rgba(249, 115, 22, 0.06)), var(--br-bg-secondary);
@@ -143,10 +158,37 @@
 
 :root[data-theme="light"] [data-skin="industrial"] {
   --skin-accent-text: #9a3412;
+  --skin-secondary: #c2410c;
+  --hex-grid-color: rgba(154, 52, 18, 0.08);
   --dial-track: rgba(154, 52, 18, 0.16);
   --dial-frame-border: rgba(154, 52, 18, 0.3);
   --dial-card-bg: linear-gradient(160deg, rgba(250, 204, 21, 0.1), rgba(249, 115, 22, 0.06)), #ffffff;
   --dial-glow: 0 2px 8px rgba(154, 52, 18, 0.08);
+}
+
+[data-skin="cyber-crab"] {
+  --skin-accent: #00f0ff;
+  --skin-accent-text: #00f0ff;
+  --skin-secondary: #fe9d00;
+  --skin-glow: rgba(0, 240, 255, 0.28);
+  --skin-surface-tint: rgba(0, 240, 255, 0.07);
+  --hex-grid-color: rgba(0, 240, 255, 0.1);
+  --hud-highlight: #0bda50;
+  --dial-track: rgba(0, 240, 255, 0.22);
+  --dial-frame-border: color-mix(in srgb, #00f0ff 42%, rgba(254, 157, 0, 0.36));
+  --dial-card-bg: linear-gradient(155deg, rgba(0, 240, 255, 0.08), rgba(254, 157, 0, 0.05)), #0e131e;
+  --dial-glow: 0 0 18px rgba(0, 240, 255, 0.16), inset 0 0 0 1px rgba(254, 157, 0, 0.14);
+}
+
+:root[data-theme="light"] [data-skin="cyber-crab"] {
+  --skin-accent-text: #0e6b84;
+  --skin-secondary: #c2410c;
+  --hex-grid-color: rgba(14, 107, 132, 0.09);
+  --hud-highlight: #047857;
+  --dial-track: rgba(14, 107, 132, 0.16);
+  --dial-frame-border: rgba(14, 107, 132, 0.32);
+  --dial-card-bg: linear-gradient(155deg, rgba(0, 240, 255, 0.08), rgba(254, 157, 0, 0.05)), #ffffff;
+  --dial-glow: 0 2px 10px rgba(14, 107, 132, 0.09);
 }
 
 /* 8 Synaptic States */

@@ -92,6 +92,12 @@ Crisp sharp silhouettes, zero anti-aliasing halo, consistent front studio lighti
 | **`milspec-radar`** | Matte dark olive-drab `#2A3528` tactical armor, smoked amber-tint dome, warm `#FF9D00` tactical radar ring & emerald telemetry core (keep chassis dark desaturated olive, distinct from `#00B140` green screen). | Conferir se `--hue-min 44 --hue-max 80` preserva o verde-oliva escuro. |
 | **`obsidian-gold`** | Satin obsidian black armor with brushed 24k champagne-gold trim, warm violet-gold glowing brain, `#F59E0B` gold particle accents. | Excelente contraste no chroma `#00B140`. |
 | **`industrial`** | Brushed raw steel & weathered safety-amber yellow chassis panels, copper rivets, thick industrial dome, `#FB923C` warm orange spark accents. | Atenção para amarelo não vazar no canal verde se `--hue-min < 34`. |
+| **`cyber-crab`** | Matte amber-gold (`#FE9D00`) & dark titanium-gunmetal hexagonal armored carapace, glowing `#00F0FF` cyan biomechanical seams and visor optics, **NO glass dome** (fully opaque shell). | Silhueta 100% opaca — candidata ideal para recorte limpo em chroma `#00B140`. |
+
+### Prompt dedicado de pose única — `cyber-crab` Blindado (gerador externo `#FFFFFF` / `#00B140`)
+```text
+Square 1:1 stylized toy-art 3D render of a compact tactical armored cybernetic crab mascot centered with 15% empty margin on a completely flat solid pure #FFFFFF white studio background (swap to #00B140 for Google Flow video). NO glass dome: fully opaque brushed amber-gold (#FE9D00) and dark titanium-gunmetal hexagonal armor carapace, glowing #00F0FF cyan biomechanical seams and quad tactical visor optics, two heavy articulated front pincer claws and 4 armored legs grounded symmetrically. Zero cast shadows, zero floor, zero text, zero UI overlays.
+```
 
 ---
 
