@@ -1,0 +1,118 @@
+{
+  "source_video": "Recriar_vídeo_com_croma_key_6b063d75_1080p.mp4",
+  "frame_size": 160,
+  "fps": 8.0,
+  "quality": 78,
+  "shared_bbox": [
+    -108,
+    -454,
+    1913,
+    1567
+  ],
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "note": "Respiração suave e micro-movimento",
+      "start_sec": 1.8,
+      "duration_sec": 1.6,
+      "frame_count": 13,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "anim_file": "idle-anim.webp",
+      "atlas_bytes": 33718,
+      "anim_bytes": 48688,
+      "width": 2080,
+      "height": 160,
+      "bbox": [
+        -108,
+        -454,
+        1913,
+        1567
+      ]
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "note": "Projeção de código holográfico",
+      "start_sec": 5.0,
+      "duration_sec": 2.4,
+      "frame_count": 19,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "anim_file": "work_holo-anim.webp",
+      "atlas_bytes": 94820,
+      "anim_bytes": 141348,
+      "width": 3040,
+      "height": 160,
+      "bbox": [
+        -108,
+        -454,
+        1913,
+        1567
+      ]
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "note": "Orbe dourado flutuando",
+      "start_sec": 8.6,
+      "duration_sec": 1.6,
+      "frame_count": 13,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "anim_file": "think_orb-anim.webp",
+      "atlas_bytes": 51998,
+      "anim_bytes": 71002,
+      "width": 2080,
+      "height": 160,
+      "bbox": [
+        -108,
+        -454,
+        1913,
+        1567
+      ]
+    },
+    "success": {
+      "label": "Success / Yay",
+      "note": "Braços erguidos com estrelas",
+      "start_sec": 10.9,
+      "duration_sec": 1.7,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "anim_file": "success-anim.webp",
+      "atlas_bytes": 62756,
+      "anim_bytes": 98988,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        -108,
+        -454,
+        1913,
+        1567
+      ]
+    },
+    "boop": {
+      "label": "Boop / Reação",
+      "note": "Reação ao clique no mascote",
+      "start_sec": 13.0,
+      "duration_sec": 1.7,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "boop.webp",
+      "anim_file": "boop-anim.webp",
+      "atlas_bytes": 42750,
+      "anim_bytes": 67066,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        -108,
+        -454,
+        1913,
+        1567
+      ]
+    }
+  },
+  "totals": {
+    "atlas_bytes": 286042,
+    "anim_bytes": 427092
+  }
+}
