@@ -6,3 +6,5 @@ ui/node_modules/
 ui/dist/
 .superpowers/
 .DS_Store
+assets/*.mp4
+assets/hud-stitch/
