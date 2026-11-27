@@ -8,13 +8,13 @@
 
 **Tech Stack:** Python 3.14 (stdlib + `unittest`), Node.js 24 + TypeScript + Vite + `vite-plugin-singlefile` + `@modelcontextprotocol/ext-apps`, HTML/CSS/SVG (`@container`, Web Audio API), `ar-board/scripts/montar_painel.py`.
 
-**Spec:** [2026-11-22-brainiact-design.md](file:///c:/Users/Thomáz/Projetos/01_dev-systems/01_skills-dev/brainiact/docs/superpowers/specs/2026-11-22-brainiact-design.md)
+**Spec:** [2026-11-22-brainiact-design.md](file:///c:/Users/thomaz/Projetos/01_dev-systems/01_skills-dev/brainiact/docs/superpowers/specs/2026-11-22-brainiact-design.md)
 
 ---
 
 ## Global Constraints
 
-- Identidade e paths: plugin `brainiact` (`displayName`: `Brainiact`), fonte em `c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact`, instalado em `~/.gemini/config/plugins/brainiact/`, dados persistentes exclusivamente em `${PLUGIN_DATA}`.
+- Identidade e paths: plugin `brainiact` (`displayName`: `Brainiact`), fonte em `c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact`, instalado em `~/.gemini/config/plugins/brainiact/`, dados persistentes exclusivamente em `${PLUGIN_DATA}`.
 - Zero `rules/AGENTS.md` always-on no plugin; `plugin.json` apenas com campos suportados (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`).
 - Hooks Python (`hooks.json` na raiz do plugin): stdlib pura, latência `< 50 ms`, fail-open estrito (exceções devolvem `{}` e exit code `0`).
 - `PreInvocation`: zero injeção (`{}`) em `padrao`; injeta `systemMessage` curto (`<= 80` tokens) **uma única vez** na transição para `adhd`/`pts`; emite **um único** reset ao retornar para `padrao` no meio da conversa.
@@ -71,7 +71,7 @@
 - Create: `ar-board/ar-board-visual-v1.html`
 
 **Interfaces:**
-- Consumes: `assets/ref-01.jpg`, `assets/ref-01b.jpg`, `assets/ref-02.jpg`, `synapp-acif/assets/Synapp.jpg`, `C:\Users\Thomáz\.gemini\config\skills\ar-board\scripts\montar_painel.py`.
+- Consumes: `assets/ref-01.jpg`, `assets/ref-01b.jpg`, `assets/ref-02.jpg`, `synapp-acif/assets/Synapp.jpg`, `C:\Users\thomaz\.gemini\config\skills\ar-board\scripts\montar_painel.py`.
 - Produces: veredito humano (`ar-board.verdict.v1`) definindo o estilo vencedor (1, 2 ou 3) e ajustes das 5 skins que serão consolidados na **Task 7**. *(Tasks 2 a 6 de backend não dependem desta escolha e podem avançar enquanto o usuário avalia o painel.)*
 
 - [ ] **Step 1: Gerar os protótipos visuais dos 3 estilos não-pixel e variações de skin**
@@ -89,7 +89,7 @@ Incluir os cards de referência (`ref-01`, `ref-02`) como âncora e os 6 cards d
 
 Run:
 ```powershell
-python "C:\Users\Thomáz\.gemini\config\skills\ar-board\scripts\montar_painel.py" "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ar-board\itens.json" "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ar-board\ar-board-visual-v1.html" "Brainiact V1 — Curadoria de Mascote e Skins" "brainiact-v1-estilo" "Estilos 1 (Cel-Shaded), 2 (Bio-Blueprint) e 3 (Toy-Art 2.5D)"
+python "C:\Users\thomaz\.gemini\config\skills\ar-board\scripts\montar_painel.py" "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ar-board\itens.json" "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ar-board\ar-board-visual-v1.html" "Brainiact V1 — Curadoria de Mascote e Skins" "brainiact-v1-estilo" "Estilos 1 (Cel-Shaded), 2 (Bio-Blueprint) e 3 (Toy-Art 2.5D)"
 ```
 Expected: `painel: ...ar-board-visual-v1.html (8 itens, lote brainiact-v1-estilo)` e existência verificada de todas as imagens referenciadas no disco.
 
@@ -125,8 +125,8 @@ Apresentar o link clicável de `ar-board/ar-board-visual-v1.html` ao usuário pa
 Em `tests/test_platform_compat.py`:
 ```python
 def test_bom_and_unescaped_windows_path(self):
-    raw = '\ufeff{ "path": "C:\\Users\\Thomáz\\00_cofre" }'
-    self.assertEqual(strip_bom_and_parse_config_path(raw), "C:/Users/Thomáz/00_cofre")
+    raw = '\ufeff{ "path": "C:\\Users\\thomaz\\00_cofre" }'
+    self.assertEqual(strip_bom_and_parse_config_path(raw), "C:/Users/thomaz/00_cofre")
 
 def test_atomic_save_retries_on_winerror_32_and_preserves_utf8(self):
     # mock os.replace raising PermissionError(13, "locked", None, 32) twice then succeeding
@@ -209,7 +209,7 @@ def test_capture_note_writes_only_new_file_in_raw_notas(self):
     # assert Wiki/_hot.md and Raw/_pending.md unchanged
 
 def test_read_dream_memory_falls_back_to_general_projetos(self):
-    res = read_dream_memory(workspace_path=r"C:\Users\Thomáz\Projetos\inexistente", projects_root=self.claude_projects)
+    res = read_dream_memory(workspace_path=r"C:\Users\thomaz\Projetos\inexistente", projects_root=self.claude_projects)
     self.assertEqual(res["source"], "geral")
 ```
 Em `tests/test_cola.py`:
@@ -235,8 +235,8 @@ Expected: FAIL (`ModuleNotFoundError`).
 
 - [ ] **Step 3: Implementar `core/memory.py`, `core/cola.py` e `core/agenda.py`**
 
-- `core/memory.py`: portar a lógica verificada de `claudin-mod/hooks/cofre.ts` (`_hot.md`, `_pending.md` com `PENDING_MAX=40`, `HOT_STALE_DAYS=1` ignorando sábado/domingo/segunda-manhã para sexta, slug seguro sem acento em `Raw/Notas/AAAA-MM-DD - <slug> (brainiact).md` usando `O_CREAT|O_EXCL` ou sufixo `-2` se já existir no mesmo dia); em `read_dream_memory`, converter `workspace_path` para o slug usado pelo Claude (`C:\Users\Thomáz\...` -> `C--Users-Thom-z-...` ou busca por match normalizado nas subpastas existentes de `~/.claude/projects`) com fallback para `C--Users-Thom-z-Projetos/memory/MEMORY.md`. Default auto-descoberto para Cofre: `C:\Users\Thomáz\Projetos\00_cofre` se `cofre.json` não existir, mas só ativa se existir no disco.
-- `core/cola.py`: default `C:\Users\Thomáz\Projetos\01_dev-systems\oficina-skills\catalogo.json` se `cola.json` não existir; filtra skills com `platform in s.get("plataformas", [])`, agrupa por categoria de plugin mantendo colapsável, mantém `scripts` e adiciona grupo `brainiact` (`/triz`, abrir painel).
+- `core/memory.py`: portar a lógica verificada de `claudin-mod/hooks/cofre.ts` (`_hot.md`, `_pending.md` com `PENDING_MAX=40`, `HOT_STALE_DAYS=1` ignorando sábado/domingo/segunda-manhã para sexta, slug seguro sem acento em `Raw/Notas/AAAA-MM-DD - <slug> (brainiact).md` usando `O_CREAT|O_EXCL` ou sufixo `-2` se já existir no mesmo dia); em `read_dream_memory`, converter `workspace_path` para o slug usado pelo Claude (`C:\Users\thomaz\...` -> `C--Users-thomaz-...` ou busca por match normalizado nas subpastas existentes de `~/.claude/projects`) com fallback para `C--Users-thomaz-Projetos/memory/MEMORY.md`. Default auto-descoberto para Cofre: `C:\Users\thomaz\Projetos\00_cofre` se `cofre.json` não existir, mas só ativa se existir no disco.
+- `core/cola.py`: default `C:\Users\thomaz\Projetos\01_dev-systems\oficina-skills\catalogo.json` se `cola.json` não existir; filtra skills com `platform in s.get("plataformas", [])`, agrupa por categoria de plugin mantendo colapsável, mantém `scripts` e adiciona grupo `brainiact` (`/triz`, abrir painel).
 - `core/agenda.py`: `timers.json` (timestamps `ends_at_ms`, `paused_remaining_ms`) e `agenda.json` (prazos locais + lembretes recorrentes), deduplicando prazos do `_hot.md` por `(date, title.lower().strip())`.
 
 - [ ] **Step 4: Rodar os testes e confirmar aprovação**
@@ -447,7 +447,7 @@ Em `ui/tests/client_queue.test.mjs`:
 
 Run:
 ```powershell
-Set-Location "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
+Set-Location "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
 # criar package.json mínimo primeiro com @modelcontextprotocol/ext-apps, vite, vite-plugin-singlefile, typescript
 npm install
 node --test tests/client_queue.test.mjs
@@ -466,7 +466,7 @@ Expected: FAIL (`Cannot find module '../src/bridge/mcpClient.ts'` ou similar).
 
 Run:
 ```powershell
-Set-Location "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
+Set-Location "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
 node --test tests/client_queue.test.mjs
 npx tsc --noEmit
 npm run build
@@ -508,7 +508,7 @@ Em `ui/tests/tabs_behavior.test.mjs`:
 
 Run:
 ```powershell
-Set-Location "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
+Set-Location "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
 node --test tests/tabs_behavior.test.mjs
 ```
 Expected: FAIL.
@@ -523,7 +523,7 @@ Expected: FAIL.
 
 Run:
 ```powershell
-Set-Location "c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
+Set-Location "c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\ui"
 node --test tests/client_queue.test.mjs tests/tabs_behavior.test.mjs
 npx tsc --noEmit
 npm run build

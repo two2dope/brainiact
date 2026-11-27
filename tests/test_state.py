@@ -153,7 +153,7 @@ class StateStoreTests(unittest.TestCase):
         s1["updated_at_ms"] = 100
         atomic_json_save(self.tmp / "sessions" / "conv-a.json", s1)
         store.save_session("conv-b", store.load_session("conv-b"))
-        store.set_active_session("conv-b", workspace_paths=["C:\\Users\\Thomáz\\repo"])
+        store.set_active_session("conv-b", workspace_paths=["C:\\Users\\thomaz\\repo"])
         self.assertEqual(store.get_active_session_id(), "conv-b")
 
         # Corrupt session file in sessions/ is skipped cleanly by list_recent_sessions

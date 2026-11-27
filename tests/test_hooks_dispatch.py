@@ -59,8 +59,8 @@ class HooksDispatchTests(unittest.TestCase):
             "SessionStart",
             {
                 "conversationId": "conv-start-1",
-                "workspacePaths": [r"C:\Users\Thomáz\Projetos\brainiact"],
-                "transcriptPath": r"C:\Users\Thomáz\.gemini\antigravity\transcript.jsonl",
+                "workspacePaths": [r"C:\Users\thomaz\Projetos\brainiact"],
+                "transcriptPath": r"C:\Users\thomaz\.gemini\antigravity\transcript.jsonl",
             },
             data_dir=self.tmp,
         )

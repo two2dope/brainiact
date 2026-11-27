@@ -48,7 +48,7 @@ class MemoryTests(unittest.TestCase):
 
         self.claude_projects = self.tmp / "claude_projects"
         self.claude_projects.mkdir(parents=True, exist_ok=True)
-        general_mem = self.claude_projects / "C--Users-Thom-z-Projetos" / "memory"
+        general_mem = self.claude_projects / "C--Users-thomaz-Projetos" / "memory"
         general_mem.mkdir(parents=True, exist_ok=True)
         (general_mem / "MEMORY.md").write_text("# Memória Geral\n- Decisão global\n", encoding="utf-8")
 
@@ -112,13 +112,13 @@ class MemoryTests(unittest.TestCase):
 
     def test_read_dream_memory_falls_back_to_general_projetos(self) -> None:
         self.assertEqual(
-            workspace_to_claude_slug(r"C:\Users\Thomáz\Projetos"),
-            "C--Users-Thom-z-Projetos",
+            workspace_to_claude_slug(r"C:\Users\thomaz\Projetos"),
+            "C--Users-thomaz-Projetos",
         )
 
         # Missing workspace falls back to general MEMORY.md
         res_fallback = read_dream_memory(
-            workspace_path=r"C:\Users\Thomáz\Projetos\inexistente",
+            workspace_path=r"C:\Users\thomaz\Projetos\inexistente",
             projects_root=self.claude_projects,
         )
         self.assertTrue(res_fallback["available"])
@@ -126,13 +126,13 @@ class MemoryTests(unittest.TestCase):
         self.assertIn("Decisão global", res_fallback["content"])
 
         # Existing project directory (even with normalized punctuation variance) resolves to projeto
-        proj_slug = workspace_to_claude_slug(r"C:\Users\Thomáz\Projetos\01_dev-systems\brainiact")
+        proj_slug = workspace_to_claude_slug(r"C:\Users\thomaz\Projetos\01_dev-systems\brainiact")
         proj_mem = self.claude_projects / proj_slug / "memory"
         proj_mem.mkdir(parents=True, exist_ok=True)
         (proj_mem / "MEMORY.md").write_text("# Brainiact\n- Usar stdlib puro\n", encoding="utf-8")
 
         res_proj = read_dream_memory(
-            workspace_path=r"C:\Users\Thomáz\Projetos\01_dev-systems\brainiact",
+            workspace_path=r"C:\Users\thomaz\Projetos\01_dev-systems\brainiact",
             projects_root=self.claude_projects,
         )
         self.assertTrue(res_proj["available"])

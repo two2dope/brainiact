@@ -1,7 +1,7 @@
 # Brainiact → Claudin: Relatório de Evolução e Portabilidade (v1.0)
 
 - **Data:** 2026-11-23
-- **Origem:** `brainiact` V1 (`c:/Users/Thomáz/Projetos/01_dev-systems/01_skills-dev/brainiact`, branch `main`, commit `d58da8b`)
+- **Origem:** `brainiact` V1 (`c:/Users/thomaz/Projetos/01_dev-systems/01_skills-dev/brainiact`, branch `main`, commit `d58da8b`)
 - **Destino:** `claudin-mod` v0.8.2 (`two2dope/claud-in`)
 - **Objetivo:** Documentar o que o `brainiact` criou, evoluiu e blindou na arquitetura para portar de volta ao **Claudin** sem perder o DNA nativo do Claude Code Desktop.
 
@@ -40,7 +40,7 @@ Hoje `hooks/cofre.ts` (234 linhas) no Claudin lê apenas o Cofre, sem integraç�
 
 - **`core/memory.py` no Brainiact** lê em bloco único somente leitura:
   1. Cofre: `Wiki/_hot.md`, contagem `[ ]` em `Raw/_pending.md` e checagem de idade útil com tolerância de fim de semana (sexta → segunda manhã).
-  2. Dream: resolve `~/.claude/projects/<slug>/memory/MEMORY.md` a partir do workspace ativo, com fallback automático para `C--Users-Thom-z-Projetos/memory/MEMORY.md`.
+  2. Dream: resolve `~/.claude/projects/<slug>/memory/MEMORY.md` a partir do workspace ativo, com fallback automático para `C--Users-thomaz-Projetos/memory/MEMORY.md`.
 
 ### 2.3 Captura rápida segura em `Raw/Notas/`
 No Claudin o Cofre é estritamente leitura. O Brainiact adiciona captura rápida **append-only** diretamente do painel:

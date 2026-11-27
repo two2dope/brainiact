@@ -17,7 +17,7 @@ DEADLINES_MAX = 30
 LIST_MAX = 8
 NOTE_TITLE_MAX = 60
 NOTE_NAME_TRIES = 100
-GENERAL_DREAM_SLUG = "C--Users-Thom-z-Projetos"
+GENERAL_DREAM_SLUG = "C--Users-thomaz-Projetos"
 
 _HOT_DATE_RE = re.compile(r"^#\s*Hoje\s*[—–-]\s*(\d{4}-\d{2}-\d{2})", re.MULTILINE)
 _NEXT_STEP_RE = re.compile(r"\*\*Próximo passo:\*\*\s*(.+)")

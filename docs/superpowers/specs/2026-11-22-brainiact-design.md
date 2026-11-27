@@ -2,7 +2,7 @@
 
 - **Data:** 2026-11-22
 - **Status:** Aprovado (2026-11-22)
-- **Repositório fonte:** `c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact`
+- **Repositório fonte:** `c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact`
 - **Plugin instalado (Alvo Antigravity):** `~/.gemini/config/plugins/brainiact/`
 - **Linhagem:** Evolução do `synapp-acif` (v2.6), absorvendo recursos maduros do projeto mãe `claudin-mod` (v0.8.2 / `two2dope/claud-in`) e a suíte cognitiva modular do `navigator-agy` (v1.0.0).
 
@@ -97,7 +97,7 @@ Foram avaliadas três arquiteturas para equilibrar poder cognitivo e zero ruído
 ### 5.1 Estrutura de Arquivos (Fonte vs. Instalação vs. Dados do Usuário)
 
 ```text
-Repositório fonte (c:\Users\Thomáz\Projetos\01_dev-systems\01_skills-dev\brainiact\):
+Repositório fonte (c:\Users\thomaz\Projetos\01_dev-systems\01_skills-dev\brainiact\):
 ├── plugin.json                  # Metadados oficiais do plugin Antigravity
 ├── hooks.json                   # Registro dos 5 lifecycle hooks (command)
 ├── mcp_config.json              # Servidor MCP local do brainiact (${PLUGIN_ROOT})
@@ -191,7 +191,7 @@ Todos os hooks rodam via `python hooks/dispatch.py <EventName>`, leem `stdin` em
 
 ## 6. Gate Visual Obrigatório (AR Board de Mascote + Skins)
 
-Antes de produzir as poses finais do mascote, a primeira entrega da fase de execução é um **AR Board interativo autocontido** (seguindo estritamente a skill `ar-board`: cards comparáveis, atalhos `A`/`R`/`S`, `aria-pressed`, contraste WCAG AA, campo de justificativa obrigatório e exportação com fallback duplo de clipboard) cruzando as referências em [assets/ref-01.jpg](file:///c:/Users/Thomáz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-01.jpg), [assets/ref-01b.jpg](file:///c:/Users/Thomáz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-01b.jpg) e [assets/ref-02.jpg](file:///c:/Users/Thomáz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-02.jpg) com os **3 estilos não-pixel escolhidos**:
+Antes de produzir as poses finais do mascote, a primeira entrega da fase de execução é um **AR Board interativo autocontido** (seguindo estritamente a skill `ar-board`: cards comparáveis, atalhos `A`/`R`/`S`, `aria-pressed`, contraste WCAG AA, campo de justificativa obrigatório e exportação com fallback duplo de clipboard) cruzando as referências em [assets/ref-01.jpg](file:///c:/Users/thomaz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-01.jpg), [assets/ref-01b.jpg](file:///c:/Users/thomaz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-01b.jpg) e [assets/ref-02.jpg](file:///c:/Users/thomaz/Projetos/01_dev-systems/01_skills-dev/brainiact/assets/ref-02.jpg) com os **3 estilos não-pixel escolhidos**:
 
 1. **Estilo 1 — Vetor Cel-Shaded / Contorno Limpo:** rig SVG em camadas nomeadas (carapaça, lóbulos/sulcos cerebrais, visor/olhos, garras, arcos orbitais). Anima todos os 8 estados a 60 fps e herda 100% das 5 skins por variáveis CSS.
 2. **Estilo 2 — Line-Art Técnico / Bio-Blueprint:** traço vetorial fino de alta densidade técnica com preenchimento translúcido e circuitos sinápticos. Integra-se diretamente à estética dos mostradores aviônicos/radar e também reage 100% a tokens CSS.
