@@ -218,6 +218,7 @@ export class GaugesGrid {
   private readonly ctxDialArcEl: SVGCircleElement;
   private readonly ctxDialPctEl: HTMLElement;
   private readonly ctxCompactSubEl: HTMLElement;
+  private readonly ctxBufferSlots: HTMLSpanElement[];
 
   // Unified Telemetry Footer (Hardware Deck)
   private readonly ctxModelBtn: HTMLButtonElement;
@@ -352,7 +353,19 @@ export class GaugesGrid {
     this.ctxCompactSubEl.className = "gauge-sub trio-footer tabular";
     this.ctxCompactSubEl.textContent = "Raio-X";
 
-    this.ctxDialBtn.append(ctxLabel, heroDialWrap, this.ctxCompactSubEl);
+    const ctxSlotsRow = document.createElement("div");
+    ctxSlotsRow.className = "ctx-buffer-slots";
+    ctxSlotsRow.setAttribute("aria-hidden", "true");
+    this.ctxBufferSlots = Array.from({ length: 6 }, () => {
+      const slot = document.createElement("span");
+      slot.className = "ctx-slot";
+      slot.dataset.lit = "false";
+      slot.dataset.level = "normal";
+      ctxSlotsRow.append(slot);
+      return slot;
+    });
+
+    this.ctxDialBtn.append(ctxLabel, heroDialWrap, this.ctxCompactSubEl, ctxSlotsRow);
 
     // 2. Dial Turno — Signal Pulse Dial
     this.turnCard = document.createElement("button");
@@ -620,6 +633,12 @@ export class GaugesGrid {
     this.ctxDialArcEl.dataset.level = level;
     this.ctxDialPctEl.textContent = `${pct.toFixed(0)}%`;
     this.ctxCompactSubEl.textContent = `${formatCompactTokens(tokens)}/${formatCompactTokens(limit)}`;
+    const litCtxSlots = pct > 0 ? Math.min(6, Math.max(1, Math.round((pct / 100) * 6))) : 0;
+    this.ctxBufferSlots.forEach((slot, idx) => {
+      const lit = idx < litCtxSlots;
+      slot.dataset.lit = lit ? "true" : "false";
+      slot.dataset.level = lit ? level : "normal";
+    });
     this.ctxDialBtn.title = `Contexto: ${formatInt(tokens)} / ${formatInt(limit)} (${pct.toFixed(1)}%). Clique para abrir Raio-X /context`;
 
     this.ctxModelBtn.textContent = modelLabel;

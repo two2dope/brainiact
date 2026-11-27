@@ -268,6 +268,8 @@ function bootstrap(): void {
   const updateShellHeader = (snapshot: PollSnapshot): void => {
     const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
     shell.dataset.skin = skinMeta.id;
+    shell.dataset.hudMode = skinMeta.id === "cyber-crab" ? "hex-matrix" : "command-deck";
+    brandSubPill.textContent = skinMeta.id === "cyber-crab" ? "MATRIX HUD" : "COMMAND DECK";
     shell.dataset.synaptic = snapshot.synaptic?.state || "idle";
     const isLight = document.documentElement.dataset.theme === "light";
     tabsShell.setThemePalette(

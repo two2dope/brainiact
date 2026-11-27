@@ -462,7 +462,7 @@ test("V1.1 TabsShell: computeTabClickTransition opens on click, switches tabs, a
 
 test("V1.1 GaugesGrid: extractActivityBasename strips Windows/POSIX paths and preserves short commands", () => {
   assert.equal(
-    extractActivityBasename("C:\\Users\\Thomáz\\Projetos\\01_dev-systems\\brainiact\\ui\\src\\main.ts"),
+    extractActivityBasename("C:\\Users\\thomaz\\Projetos\\01_dev-systems\\brainiact\\ui\\src\\main.ts"),
     "main.ts",
   );
   assert.equal(
@@ -470,7 +470,7 @@ test("V1.1 GaugesGrid: extractActivityBasename strips Windows/POSIX paths and pr
     "server.py",
   );
   assert.equal(
-    extractActivityBasename("C:\\Users\\Thomáz\\Projetos\\brainiact\\"),
+    extractActivityBasename("C:\\Users\\thomaz\\Projetos\\brainiact\\"),
     "brainiact",
   );
   assert.equal(
@@ -985,7 +985,7 @@ test("V1.2 PollCoordinator.pinSessionQuiet sets selectedSessionId without cleari
 });
 
 test("V1.2 SKIN_META exposes 8 distinct valid hex colors in tabColors and AA-safe tabLightColors across all 5 skins", () => {
-  assert.equal(SKIN_META.length, 5);
+  assert.equal(SKIN_META.length, 6);
   const tabIds = TACTICAL_TABS.map((t) => t.id);
 
   for (const skin of SKIN_META) {
@@ -1262,7 +1262,7 @@ test("V1.2 SkinsTab pins active session when applying session skin and exposes P
     });
 
     const cards = container.querySelectorAll(".skin-card");
-    assert.equal(cards.length, 5);
+    assert.equal(cards.length, 6);
     cards[1].dispatch("click");
     await new Promise((r) => setTimeout(r, 10));
 
@@ -1641,7 +1641,17 @@ test("V1.3 MascotStage renders Hexagonal Matrix topbar, reticle corners, and tac
 
     stage.update(baseSnap);
     assert.equal(badge.textContent, "THINK");
+    assert.equal(kicker.textContent, "ORBITAL COMMAND DECK");
+    assert.equal(lockTag.textContent, "UNIT::PRIME");
+    assert.equal(container.querySelectorAll(".arena-cardinal").length, 4);
     assert.ok(consoleText.textContent.length > 0);
+
+    stage.update({
+      ...baseSnap,
+      skin: "cyber-crab",
+    });
+    assert.equal(kicker.textContent, "HEX RETICLE LOCK");
+    assert.equal(lockTag.textContent, "LOCK_ON");
 
     stage.update({
       ...baseSnap,
@@ -1677,6 +1687,7 @@ test("V1.3 GaugesGrid renders MOD_01..04, 6 step segments, terminal pill, 8 sync
     ].map((el) => el.textContent);
     assert.deepEqual(modCodes, ["MOD_01", "MOD_02", "MOD_03", "MOD_04"]);
 
+    const ctxSlots = leftWing.querySelectorAll(".ctx-slot");
     const stepSegs = leftWing.querySelectorAll(".step-seg");
     const terminalPill = leftWing.querySelector(".terminal-pill");
     const syncBars = rightWing.querySelectorAll(".sync-bar");
@@ -1685,6 +1696,7 @@ test("V1.3 GaugesGrid renders MOD_01..04, 6 step segments, terminal pill, 8 sync
     const pctPill = telemetryFooter.querySelector(".hero-pct-pill");
     const legendVals = telemetryFooter.querySelectorAll(".legend-val");
 
+    assert.equal(ctxSlots.length, 6);
     assert.equal(stepSegs.length, 6);
     assert.ok(terminalPill);
     assert.equal(syncBars.length, 8);

@@ -1,5 +1,6 @@
 import type { TabId } from "../components/TabsShell.ts";
 
+const cyberCrabSrc = new URL("./skins/cyber-crab.webp", import.meta.url).href;
 const aeroGlassSrc = new URL("./skins/aero-glass.webp", import.meta.url).href;
 const brainiactNeonSrc = new URL("./skins/brainiact-neon.webp", import.meta.url).href;
 const industrialSrc = new URL("./skins/industrial.webp", import.meta.url).href;
@@ -12,6 +13,7 @@ export const SKIN_IDS = [
   "milspec-radar",
   "obsidian-gold",
   "industrial",
+  "cyber-crab",
 ] as const;
 
 export type SkinId = (typeof SKIN_IDS)[number];
@@ -173,6 +175,35 @@ export const SKIN_META: readonly SkinMeta[] = [
       ajustes: "#0E6962",
     },
     src: industrialSrc,
+  },
+  {
+    id: "cyber-crab",
+    name: "Cyber Crab",
+    tagline: "Carapaça blindada · âmbar & ciano",
+    accent: "#00f0ff",
+    lightAccent: "#0e6b84",
+    secondary: "#fe9d00",
+    tabColors: {
+      acoes: "#F59E0B",
+      prompts: "#00F0FF",
+      cola: "#A855F7",
+      timer: "#FB7185",
+      agenda: "#10B981",
+      skins: "#FE9D00",
+      memoria: "#3B82F6",
+      ajustes: "#14B8A6",
+    },
+    tabLightColors: {
+      acoes: "#92400E",
+      prompts: "#0E6B84",
+      cola: "#6D28D9",
+      timer: "#BE123C",
+      agenda: "#047857",
+      skins: "#B45309",
+      memoria: "#1D4ED8",
+      ajustes: "#0F766E",
+    },
+    src: cyberCrabSrc,
   },
 ];
 

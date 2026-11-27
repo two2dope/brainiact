@@ -1,4 +1,4 @@
-"""Prepare transparent 320x320 WebP mascot sprites for all 5 Brainiact skins.
+"""Prepare transparent 320x320 WebP mascot sprites for all 6 Brainiact skins.
 
 Performs adaptive border flood-fill background removal, 1-pixel edge de-fringing,
 centered square cropping with margin, and LANCZOS WebP compression.
@@ -19,7 +19,71 @@ DEFAULT_SOURCES: dict[str, str] = {
     "aero-glass": "ar-board/previews/estilo-3-toy-aero.png",
     "milspec-radar": "ar-board/previews/estilo-3-toy-milspec.png",
     "obsidian-gold": "ar-board/previews/estilo-3-toy-obsidian.png",
+    "cyber-crab": "ar-board/previews/Tactical_cybernetic_crab_mascot.jpg",
 }
+
+# Skins whose source uses a green chroma-key background (opaque mascot, no glass).
+CHROMA_GREEN_SKINS: frozenset[str] = frozenset({"cyber-crab"})
+
+
+def _is_green_key(r: int, g: int, b: int) -> bool:
+    """Green-dominant pixel (flat key, gradient or contact shadow). Cyan has b >= g and is kept."""
+    return g > 60 and g > r * 1.35 and g > b * 1.35
+
+
+def remove_green_chroma(im: Image.Image) -> Image.Image:
+    """Edge flood-fill of green-dominant pixels, then despill the 2px contour."""
+    rgba = im.convert("RGBA")
+    w, h = rgba.size
+    px = rgba.load()
+    if px is None:
+        return rgba
+    bg_mask = bytearray(w * h)
+    queue: deque[tuple[int, int]] = deque()
+
+    def try_push(x: int, y: int) -> None:
+        idx = y * w + x
+        if bg_mask[idx]:
+            return
+        r, g, b, _ = px[x, y]
+        if _is_green_key(r, g, b):
+            bg_mask[idx] = 1
+            queue.append((x, y))
+
+    for x in range(w):
+        try_push(x, 0)
+        try_push(x, h - 1)
+    for y in range(h):
+        try_push(0, y)
+        try_push(w - 1, y)
+    while queue:
+        cx, cy = queue.popleft()
+        for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                try_push(nx, ny)
+
+    for y in range(h):
+        for x in range(w):
+            if bg_mask[y * w + x]:
+                r, g, b, _ = px[x, y]
+                px[x, y] = (r, g, b, 0)
+    # Despill: pixels within 2px of removed background lose excess green.
+    near = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            if bg_mask[y * w + x]:
+                for dy in (-2, -1, 0, 1, 2):
+                    for dx in (-2, -1, 0, 1, 2):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h:
+                            near[ny * w + nx] = 1
+    for y in range(h):
+        for x in range(w):
+            idx = y * w + x
+            if near[idx] and not bg_mask[idx]:
+                r, g, b, a = px[x, y]
+                px[x, y] = (r, min(g, max(r, b)), b, a)
+    return rgba
 
 
 def _color_dist(c1: tuple[int, int, int], c2: tuple[int, int, int]) -> float:
@@ -123,7 +187,7 @@ def process_skins(
     for skin_id, rel_src in sources.items():
         src_path = repo_root / rel_src
         im = Image.open(src_path)
-        cleaned = remove_flat_background(im)
+        cleaned = remove_green_chroma(im) if skin_id in CHROMA_GREEN_SKINS else remove_flat_background(im)
         final = crop_and_resize_square(cleaned, size=size)
         dst_path = target_dir / f"{skin_id}.webp"
         final.save(dst_path, format="WEBP", quality=quality, method=6)

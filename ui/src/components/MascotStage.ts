@@ -44,6 +44,8 @@ export class MascotStage {
   public readonly telemetryFooterEl: HTMLElement;
 
   private readonly root: HTMLElement;
+  private readonly kickerEl: HTMLElement;
+  private readonly lockTagEl: HTMLElement;
   private readonly matrixBadgeEl: HTMLElement;
   private readonly triggerEl: HTMLButtonElement;
   private readonly spriteEl: HTMLImageElement;
@@ -69,10 +71,10 @@ export class MascotStage {
     const pulseDot = document.createElement("span");
     pulseDot.className = "matrix-pulse-dot";
     pulseDot.setAttribute("aria-hidden", "true");
-    const kicker = document.createElement("span");
-    kicker.className = "matrix-kicker";
-    kicker.textContent = "HEX RETICLE LOCK";
-    topLeft.append(pulseDot, kicker);
+    this.kickerEl = document.createElement("span");
+    this.kickerEl.className = "matrix-kicker";
+    this.kickerEl.textContent = "HEX RETICLE LOCK";
+    topLeft.append(pulseDot, this.kickerEl);
 
     this.matrixBadgeEl = document.createElement("span");
     this.matrixBadgeEl.className = "matrix-status-badge";
@@ -103,10 +105,21 @@ export class MascotStage {
       c.className = `arena-corner ${pos}`;
       corners.append(c);
     }
-    const lockTag = document.createElement("span");
-    lockTag.className = "arena-lock-tag";
-    lockTag.textContent = "LOCK_ON";
-    corners.append(lockTag);
+    for (const [card, label] of [
+      ["cardinal-n", "000°"],
+      ["cardinal-e", "090°"],
+      ["cardinal-s", "180°"],
+      ["cardinal-w", "270°"],
+    ] as const) {
+      const m = document.createElement("span");
+      m.className = `arena-cardinal ${card}`;
+      m.textContent = label;
+      corners.append(m);
+    }
+    this.lockTagEl = document.createElement("span");
+    this.lockTagEl.className = "arena-lock-tag";
+    this.lockTagEl.textContent = "LOCK_ON";
+    corners.append(this.lockTagEl);
 
     const glow = document.createElement("div");
     glow.className = "mascot-glow";
@@ -281,8 +294,14 @@ export class MascotStage {
     const state = syn?.state || "idle";
     const isErrorLock = state === "bug_lock" || Boolean(syn?.error_lock);
 
+    this.root.dataset.skin = skinMeta.id;
+    this.root.dataset.hudMode = skinMeta.id === "cyber-crab" ? "hex-matrix" : "command-deck";
     this.root.dataset.synaptic = state;
     this.root.dataset.errorLock = isErrorLock ? "true" : "false";
+    this.kickerEl.textContent =
+      skinMeta.id === "cyber-crab" ? "HEX RETICLE LOCK" : "ORBITAL COMMAND DECK";
+    this.lockTagEl.textContent =
+      skinMeta.id === "cyber-crab" ? "LOCK_ON" : "UNIT::PRIME";
     this.matrixBadgeEl.textContent = MATRIX_STATE_BADGES[state] || "ONLINE";
 
     const synLabel = syn?.label || "STANDBY CÓSMICO";
