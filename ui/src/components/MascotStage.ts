@@ -89,10 +89,22 @@ export class MascotStage {
     this.kickerEl.textContent = "HEX RETICLE LOCK";
     topLeft.append(pulseDot, this.kickerEl);
 
+    const topRight = document.createElement("div");
+    topRight.className = "matrix-topbar-right";
+
+    const pill = document.createElement("div");
+    pill.className = "synaptic-pill";
+    const dot = document.createElement("span");
+    dot.className = "synaptic-dot";
+    this.pillLabelEl = document.createElement("span");
+    pill.append(dot, this.pillLabelEl);
+
     this.matrixBadgeEl = document.createElement("span");
     this.matrixBadgeEl.className = "matrix-status-badge";
     this.matrixBadgeEl.textContent = "ONLINE";
-    topBar.append(topLeft, this.matrixBadgeEl);
+
+    topRight.append(pill, this.matrixBadgeEl);
+    topBar.append(topLeft, topRight);
 
     const cockpitStage = document.createElement("div");
     cockpitStage.className = "cockpit-stage";
@@ -241,16 +253,6 @@ export class MascotStage {
     this.telemetryFooterEl = document.createElement("div");
     this.telemetryFooterEl.className = "cockpit-telemetry";
 
-    const statusRow = document.createElement("div");
-    statusRow.className = "mascot-status-row";
-    const pill = document.createElement("div");
-    pill.className = "synaptic-pill";
-    const dot = document.createElement("span");
-    dot.className = "synaptic-dot";
-    this.pillLabelEl = document.createElement("span");
-    pill.append(dot, this.pillLabelEl);
-    statusRow.append(pill);
-
     this.bubbleEl = document.createElement("div");
     this.bubbleEl.className = "speech-bubble tactical-console";
     const consolePrefix = document.createElement("span");
@@ -298,7 +300,6 @@ export class MascotStage {
       topBar,
       cockpitStage,
       this.telemetryFooterEl,
-      statusRow,
       this.bubbleEl,
       this.bugBarEl,
     );

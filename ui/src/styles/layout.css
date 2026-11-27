@@ -989,9 +989,9 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 10px 8px;
-  border-radius: 10px;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
   background: var(--br-bg-secondary);
   border: 1px solid color-mix(in srgb, var(--skin-accent) 26%, var(--br-border-primary));
   overflow: hidden;
@@ -1002,8 +1002,8 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 3px 6px 6px;
+  gap: 6px;
+  padding: 2px 4px 5px;
   border-bottom: 1px solid var(--br-border-secondary);
 }
 
@@ -1012,6 +1012,14 @@ textarea:focus-visible,
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+
+.matrix-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .matrix-pulse-dot {
@@ -1062,8 +1070,8 @@ textarea:focus-visible,
 
 .cockpit-stage {
   display: grid;
-  grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
+  align-items: stretch;
   gap: 6px;
   width: 100%;
 }
@@ -1071,7 +1079,8 @@ textarea:focus-visible,
 .cockpit-wing {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -1082,11 +1091,11 @@ textarea:focus-visible,
 .telemetry-bar {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 7px 9px;
-  border-radius: 8px;
-  background: var(--dial-card-bg, var(--br-bg-tertiary));
-  border: 1px solid var(--dial-frame-border, var(--br-border-secondary));
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--br-bg-primary) 54%, var(--br-bg-tertiary));
+  border: 1px solid color-mix(in srgb, var(--dial-frame-border, var(--br-border-secondary)) 68%, transparent);
 }
 
 .telemetry-top-row {
@@ -1189,14 +1198,17 @@ textarea:focus-visible,
 
 .mascot-arena {
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: 178px;
+  height: 178px;
+  align-self: center;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--skin-accent) 24%, var(--br-border-secondary));
+  background: radial-gradient(circle at 50% 54%, color-mix(in srgb, var(--skin-accent) 16%, transparent) 0%, color-mix(in srgb, var(--br-bg-primary) 86%, transparent) 78%);
+  border: 1px solid color-mix(in srgb, var(--skin-accent) 46%, var(--br-border-primary));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--skin-accent) 18%, transparent), inset 0 0 18px color-mix(in srgb, var(--skin-accent) 12%, transparent);
 }
 
 .arena-hex-bg {
@@ -1468,12 +1480,12 @@ textarea:focus-visible,
 
 .mascot-sprite,
 .mascot-pose-atlas {
-  width: 108px;
-  height: 108px;
+  width: 146px;
+  height: 146px;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.52));
   animation: br-idle-breathe 5.2s ease-in-out infinite;
 }
 
@@ -1512,38 +1524,31 @@ textarea:focus-visible,
   animation: br-success-hop 1.9s ease-in-out infinite;
 }
 
-.mascot-status-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-}
-
 .synaptic-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11px;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--br-font-mono);
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   background: color-mix(in srgb, var(--synaptic-color) 14%, var(--br-bg-tertiary));
-  border: 1px solid color-mix(in srgb, var(--synaptic-color) 48%, transparent);
+  border: 1px solid color-mix(in srgb, var(--synaptic-color) 42%, transparent);
   color: var(--br-text-primary);
-  max-width: 100%;
+  max-width: 180px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .synaptic-dot {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--synaptic-color);
+  box-shadow: 0 0 6px var(--synaptic-color);
   flex-shrink: 0;
 }
 
@@ -1761,13 +1766,15 @@ textarea:focus-visible,
 .gauge-card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 4px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--dial-card-bg, var(--br-bg-secondary));
-  border: 1px solid var(--dial-frame-border, var(--br-border-primary));
-  box-shadow: var(--dial-glow, none);
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--dial-card-bg, var(--br-bg-secondary)) 82%, var(--br-bg-primary));
+  border: 1px solid color-mix(in srgb, var(--dial-frame-border, var(--br-border-primary)) 62%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   min-width: 0;
+  flex: 1 1 0;
 }
 
 .cockpit-dial {
@@ -1777,24 +1784,42 @@ textarea:focus-visible,
 }
 
 .cockpit-dial:hover {
-  border-color: color-mix(in srgb, var(--skin-accent) 62%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--skin-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--skin-accent) 58%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--skin-accent) 18%, transparent);
 }
 
 .cockpit-dial:active {
   transform: scale(0.97);
 }
 
+.dial-pod-body {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.dial-pod-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
 .dial-wrap-capacitor {
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
 }
 
 .dial-svg-capacitor {
   position: absolute;
   inset: 0;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
 }
 
 [data-skin="milspec-radar"] .gauge-card {
@@ -1830,8 +1855,8 @@ textarea:focus-visible,
 }
 
 .dial-wrap-mini {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
 }
 
 .dial-svg {
@@ -1848,14 +1873,14 @@ textarea:focus-visible,
 .dial-svg-mini {
   position: absolute;
   inset: 0;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
 }
 
 .dial-center-pct {
   position: relative;
   z-index: 1;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--br-text-primary);
 }
@@ -1863,7 +1888,7 @@ textarea:focus-visible,
 .dial-mini-value {
   position: relative;
   z-index: 1;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--br-text-primary);
 }
@@ -1953,15 +1978,16 @@ textarea:focus-visible,
 }
 
 .gauge-card-trio {
-  align-items: center;
-  text-align: center;
-  padding: 8px 6px;
+  align-items: stretch;
+  text-align: left;
+  padding: 6px 8px;
   gap: 4px;
 }
 
 .trio-primary {
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.15;
   color: var(--br-text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -1972,6 +1998,7 @@ textarea:focus-visible,
 .trio-footer {
   max-width: 100%;
   font-size: 10px;
+  line-height: 1.2;
 }
 
 .dial-orbit {
@@ -2166,7 +2193,7 @@ textarea:focus-visible,
 }
 
 [data-skin="cyber-crab"] .ctx-buffer-slots {
-  display: none;
+  display: grid;
 }
 
 .step-seg[data-lit="true"] {
@@ -2181,22 +2208,23 @@ textarea:focus-visible,
 
 .terminal-pill {
   width: 100%;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--br-bg-primary) 72%, var(--br-bg-tertiary));
   border: 1px solid var(--br-border-secondary);
   font-family: var(--br-font-mono);
   font-size: 9px;
+  text-align: left;
 }
 
 .sync-bars {
   width: 100%;
-  height: 14px;
+  height: 11px;
   display: flex;
   align-items: flex-end;
   gap: 2px;
   padding: 2px 3px;
-  border-radius: 4px;
+  border-radius: 3px;
   background: color-mix(in srgb, var(--br-bg-primary) 65%, var(--br-bg-tertiary));
   border: 1px solid var(--br-border-secondary);
 }
@@ -2354,15 +2382,19 @@ textarea:focus-visible,
     padding: 8px;
   }
 
+  .synaptic-pill {
+    max-width: 118px;
+  }
+
   .mascot-arena {
-    width: 132px;
-    height: 132px;
+    width: 144px;
+    height: 144px;
   }
 
   .mascot-sprite,
   .mascot-pose-atlas {
-    width: 100px;
-    height: 100px;
+    width: 118px;
+    height: 118px;
   }
 
   .action-grid {
@@ -2372,19 +2404,19 @@ textarea:focus-visible,
 
 @container brainiact-shell (min-width: 720px) {
   .workspace-grid {
-    grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
     gap: 12px;
   }
 
   .mascot-arena {
-    width: 148px;
-    height: 148px;
+    width: 168px;
+    height: 168px;
   }
 
   .mascot-sprite,
   .mascot-pose-atlas {
-    width: 114px;
-    height: 114px;
+    width: 138px;
+    height: 138px;
   }
 
   .skins-grid {

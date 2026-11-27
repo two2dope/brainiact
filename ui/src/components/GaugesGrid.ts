@@ -217,6 +217,7 @@ export class GaugesGrid {
   private readonly ctxDialBtn: HTMLButtonElement;
   private readonly ctxDialArcEl: SVGCircleElement;
   private readonly ctxDialPctEl: HTMLElement;
+  private readonly ctxPrimaryEl: HTMLElement;
   private readonly ctxCompactSubEl: HTMLElement;
   private readonly ctxBufferSlots: HTMLSpanElement[];
 
@@ -349,9 +350,13 @@ export class GaugesGrid {
     this.ctxDialPctEl.textContent = "0%";
     heroDialWrap.append(heroSvg, this.ctxDialPctEl);
 
+    this.ctxPrimaryEl = document.createElement("div");
+    this.ctxPrimaryEl.className = "trio-primary tabular";
+    this.ctxPrimaryEl.textContent = "0 / 1M";
+
     this.ctxCompactSubEl = document.createElement("div");
     this.ctxCompactSubEl.className = "gauge-sub trio-footer tabular";
-    this.ctxCompactSubEl.textContent = "Raio-X";
+    this.ctxCompactSubEl.textContent = "Cache 0% · Raio-X";
 
     const ctxSlotsRow = document.createElement("div");
     ctxSlotsRow.className = "ctx-buffer-slots";
@@ -365,7 +370,14 @@ export class GaugesGrid {
       return slot;
     });
 
-    this.ctxDialBtn.append(ctxLabel, heroDialWrap, this.ctxCompactSubEl, ctxSlotsRow);
+    const ctxBody = document.createElement("div");
+    ctxBody.className = "dial-pod-body";
+    const ctxReadout = document.createElement("div");
+    ctxReadout.className = "dial-pod-readout";
+    ctxReadout.append(this.ctxPrimaryEl, this.ctxCompactSubEl);
+    ctxBody.append(heroDialWrap, ctxReadout);
+
+    this.ctxDialBtn.append(ctxLabel, ctxBody, ctxSlotsRow);
 
     // 2. Dial Turno — Signal Pulse Dial
     this.turnCard = document.createElement("button");
@@ -433,7 +445,14 @@ export class GaugesGrid {
     this.turnFooterEl.className = "gauge-sub trio-footer terminal-pill";
     this.turnFooterEl.textContent = ">_ Sem atividade";
 
-    this.turnCard.append(turnLabel, turnDialWrap, this.turnSubEl, stepSegments, this.turnFooterEl);
+    const turnBody = document.createElement("div");
+    turnBody.className = "dial-pod-body";
+    const turnReadout = document.createElement("div");
+    turnReadout.className = "dial-pod-readout";
+    turnReadout.append(this.turnSubEl, stepSegments);
+    turnBody.append(turnDialWrap, turnReadout);
+
+    this.turnCard.append(turnLabel, turnBody, this.turnFooterEl);
 
     // 3. Dial Frota — Azimuth Radar Scope
     this.fleetCard = document.createElement("button");
@@ -486,7 +505,14 @@ export class GaugesGrid {
     this.fleetSubEl.className = "gauge-sub trio-footer tabular";
     this.fleetSubEl.textContent = "0 ok · 0 err";
 
-    this.fleetCard.append(fleetLabel, fleetDialWrap, this.fleetValueEl, this.fleetSubEl);
+    const fleetBody = document.createElement("div");
+    fleetBody.className = "dial-pod-body";
+    const fleetReadout = document.createElement("div");
+    fleetReadout.className = "dial-pod-readout";
+    fleetReadout.append(this.fleetValueEl, this.fleetSubEl);
+    fleetBody.append(fleetDialWrap, fleetReadout);
+
+    this.fleetCard.append(fleetLabel, fleetBody);
 
     // 4. Dial Timer — Spin Cooldown Dial
     this.timerCard = document.createElement("button");
@@ -553,7 +579,14 @@ export class GaugesGrid {
       syncBars.append(bar);
     });
 
-    this.timerCard.append(timerLabel, timerDialWrap, this.timerValueEl, this.timerSubEl, syncBars);
+    const timerBody = document.createElement("div");
+    timerBody.className = "dial-pod-body";
+    const timerReadout = document.createElement("div");
+    timerReadout.className = "dial-pod-readout";
+    timerReadout.append(this.timerValueEl, this.timerSubEl);
+    timerBody.append(timerDialWrap, timerReadout);
+
+    this.timerCard.append(timerLabel, timerBody, syncBars);
 
     leftWing.append(this.ctxDialBtn, this.turnCard);
     rightWing.append(this.fleetCard, this.timerCard);
@@ -632,7 +665,8 @@ export class GaugesGrid {
     this.ctxDialArcEl.setAttribute("stroke-dashoffset", heroArc.offset.toFixed(2));
     this.ctxDialArcEl.dataset.level = level;
     this.ctxDialPctEl.textContent = `${pct.toFixed(0)}%`;
-    this.ctxCompactSubEl.textContent = `${formatCompactTokens(tokens)}/${formatCompactTokens(limit)}`;
+    this.ctxPrimaryEl.textContent = `${formatCompactTokens(tokens)} / ${formatCompactTokens(limit)}`;
+    this.ctxCompactSubEl.textContent = `Cache ${cachePct.toFixed(0)}% · Raio-X`;
     const litCtxSlots = pct > 0 ? Math.min(6, Math.max(1, Math.round((pct / 100) * 6))) : 0;
     this.ctxBufferSlots.forEach((slot, idx) => {
       const lit = idx < litCtxSlots;
