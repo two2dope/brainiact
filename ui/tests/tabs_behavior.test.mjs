@@ -1069,7 +1069,7 @@ test("V1.2 TabsShell: TACTICAL_TABS tooltips, openTab(), and setThemePalette() p
 
     // Info button ('Sobre o Brainiact') toggles project info panel with sibling project Claudin
     const infoBtn = container.querySelector(".tabs-info-btn");
-    const infoPanel = container.querySelector("#tab-panel-sobre");
+    const infoPanel = container.querySelector(".info-panel");
     assert.ok(infoBtn);
     assert.ok(infoPanel);
     assert.equal(infoPanel.hidden, true);
