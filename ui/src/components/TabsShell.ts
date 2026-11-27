@@ -148,6 +148,50 @@ export function getViewDeliveryMeta(hasUpdateModelContext: boolean): ViewDeliver
   };
 }
 
+export const BRAINIACT_VERSION = "1.3.0";
+export const BRAINIACT_REPO_URL = "https://github.com/two2dope/brainiact";
+export const CLAUDIN_REPO_URL = "https://github.com/two2dope/claud-in";
+
+export interface SobreItem {
+  key: string;
+  label: string;
+  href?: string;
+  text?: boolean;
+}
+
+export const SOBRE_ITEMS: readonly SobreItem[] = [
+  {
+    key: "sb-v",
+    label: `Brainiact ${BRAINIACT_VERSION} · caranguejo cibernético com cérebro`,
+    text: true,
+  },
+  {
+    key: "sb-o",
+    label: "Cockpit sináptico e HUD tático do Antigravity, feito no mangue de Recife em espírito.",
+    text: true,
+  },
+  {
+    key: "sb-git",
+    label: "repositório no GitHub",
+    href: BRAINIACT_REPO_URL,
+  },
+  {
+    key: "sb-hero",
+    label: "página do projeto (README)",
+    href: `${BRAINIACT_REPO_URL}#readme`,
+  },
+  {
+    key: "sb-rel",
+    label: "novidades (releases)",
+    href: `${BRAINIACT_REPO_URL}/releases`,
+  },
+  {
+    key: "sb-claudin",
+    label: "Claudin (claud-in), o projeto irmão no Claude Code",
+    href: CLAUDIN_REPO_URL,
+  },
+];
+
 export interface TacticalTabPanel {
   mount(container: HTMLElement): void;
   update?(snapshot: PollSnapshot): void;
@@ -161,11 +205,14 @@ export class TabsShell {
   private readonly panels: Record<TabId, TacticalTabPanel>;
   private readonly modeNoteEl: HTMLElement;
   private readonly panelsHost: HTMLElement;
+  private readonly infoPanelEl: HTMLElement;
+  private readonly infoToggleBtn: HTMLButtonElement;
   private readonly drawerToggleBtn: HTMLButtonElement;
   private readonly kubaiInstances: KubaiInstance[] = [];
 
   private activeTab: TabId = "acoes";
   private drawerOpen = false;
+  private infoOpen = false;
   private viewMode: "aux_pane" | "global" = "aux_pane";
   private modeHintText = "";
   private initialViewApplied = false;
@@ -248,11 +295,17 @@ export class TabsShell {
         syncKubaiHover();
       });
       btn.addEventListener("click", () => {
-        const next = computeTabClickTransition(this.activeTab, this.drawerOpen, tab.id);
-        this.activeTab = next.activeTab;
-        this.drawerOpen = next.isOpen;
+        if (this.infoOpen) {
+          this.infoOpen = false;
+          this.activeTab = tab.id;
+          this.drawerOpen = true;
+        } else {
+          const next = computeTabClickTransition(this.activeTab, this.drawerOpen, tab.id);
+          this.activeTab = next.activeTab;
+          this.drawerOpen = next.isOpen;
+        }
         this.applyDrawerState();
-        if (this.drawerOpen) {
+        if (this.drawerOpen && !this.infoOpen) {
           this.panels[this.activeTab].onActivate?.();
         }
       });
@@ -264,17 +317,31 @@ export class TabsShell {
       tabsList.append(btn);
     });
 
+    this.infoToggleBtn = document.createElement("button");
+    this.infoToggleBtn.type = "button";
+    this.infoToggleBtn.className = "tabs-info-btn";
+    this.infoToggleBtn.setAttribute("aria-label", "Sobre o Brainiact");
+    this.infoToggleBtn.setAttribute("aria-pressed", "false");
+    this.infoToggleBtn.title = "Sobre o Brainiact — versão, links e projeto irmão Claudin";
+    this.infoToggleBtn.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.7" r="1" fill="currentColor"/><rect x="7.2" y="6.8" width="1.6" height="5" rx="0.6" fill="currentColor"/></svg>`;
+    this.infoToggleBtn.addEventListener("click", () => {
+      this.toggleInfo();
+    });
+
     this.drawerToggleBtn = document.createElement("button");
     this.drawerToggleBtn.type = "button";
     this.drawerToggleBtn.className = "tabs-drawer-toggle";
     this.drawerToggleBtn.addEventListener("click", () => {
       this.drawerOpen = !this.drawerOpen;
+      if (!this.drawerOpen) {
+        this.infoOpen = false;
+      }
       this.applyDrawerState();
-      if (this.drawerOpen) {
+      if (this.drawerOpen && !this.infoOpen) {
         this.panels[this.activeTab].onActivate?.();
       }
     });
-    tabBar.append(tabsList, this.drawerToggleBtn);
+    tabBar.append(tabsList, this.infoToggleBtn, this.drawerToggleBtn);
 
     this.modeNoteEl = document.createElement("div");
     this.modeNoteEl.className = "tabs-mode-note";
@@ -297,6 +364,14 @@ export class TabsShell {
       this.panelsHost.append(panelEl);
     }
 
+    this.infoPanelEl = document.createElement("section");
+    this.infoPanelEl.className = "tab-panel info-panel";
+    this.infoPanelEl.id = "tab-panel-sobre";
+    this.infoPanelEl.setAttribute("aria-label", "Sobre o Brainiact");
+    this.infoPanelEl.hidden = true;
+    this.mountInfoPanel(this.infoPanelEl);
+    this.panelsHost.append(this.infoPanelEl);
+
     this.root.append(tabBar, this.modeNoteEl, this.panelsHost);
     container.append(this.root);
 
@@ -311,7 +386,23 @@ export class TabsShell {
     return this.drawerOpen;
   }
 
+  isInfoOpen(): boolean {
+    return this.drawerOpen && this.infoOpen;
+  }
+
+  toggleInfo(): void {
+    if (this.drawerOpen && this.infoOpen) {
+      this.infoOpen = false;
+      this.drawerOpen = false;
+    } else {
+      this.infoOpen = true;
+      this.drawerOpen = true;
+    }
+    this.applyDrawerState();
+  }
+
   openTab(tabId: TabId): void {
+    this.infoOpen = false;
     this.activeTab = tabId;
     this.drawerOpen = true;
     this.applyDrawerState();
@@ -394,8 +485,11 @@ export class TabsShell {
     this.drawerToggleBtn.setAttribute("aria-label", toggleLabel);
     this.drawerToggleBtn.title = toggleTooltip;
 
+    this.infoToggleBtn.setAttribute("aria-pressed", this.isInfoOpen() ? "true" : "false");
+    this.infoPanelEl.hidden = !this.isInfoOpen();
+
     for (const tab of TACTICAL_TABS) {
-      const isSelected = this.drawerOpen && tab.id === this.activeTab;
+      const isSelected = this.drawerOpen && !this.infoOpen && tab.id === this.activeTab;
       const isFocusedTab = tab.id === this.activeTab;
       const btn = this.tabButtons.get(tab.id);
       const panelEl = this.tabPanelsEl.get(tab.id);
@@ -407,6 +501,45 @@ export class TabsShell {
         panelEl.hidden = !isSelected;
       }
     }
+  }
+
+  private mountInfoPanel(host: HTMLElement): void {
+    const card = document.createElement("div");
+    card.className = "panel-card sobre-card";
+
+    const header = document.createElement("div");
+    header.className = "section-header";
+    const title = document.createElement("span");
+    title.className = "section-title";
+    title.textContent = "Sobre o Brainiact";
+    const verBadge = document.createElement("span");
+    verBadge.className = "badge badge-accent tabular";
+    verBadge.textContent = `v${BRAINIACT_VERSION}`;
+    header.append(title, verBadge);
+
+    const list = document.createElement("div");
+    list.className = "sobre-list";
+
+    for (const item of SOBRE_ITEMS) {
+      if (item.href) {
+        const link = document.createElement("a");
+        link.className = "sobre-link-row";
+        link.href = item.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `↗ ${item.label}`;
+        link.title = item.href;
+        list.append(link);
+      } else {
+        const line = document.createElement("div");
+        line.className = item.key === "sb-v" ? "sobre-lead" : "sobre-desc";
+        line.textContent = item.label;
+        list.append(line);
+      }
+    }
+
+    card.append(header, list);
+    host.append(card);
   }
 
   private handleTabKeydown(ev: KeyboardEvent, currentId: TabId): void {

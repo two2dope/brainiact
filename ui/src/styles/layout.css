@@ -321,6 +321,7 @@ textarea:focus-visible,
   stroke-linecap: round;
 }
 
+.tabs-info-btn,
 .tabs-drawer-toggle {
   flex: 0 0 auto;
   width: 26px;
@@ -328,24 +329,65 @@ textarea:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--br-border-secondary) 75%, transparent);
+  background: color-mix(in srgb, var(--br-bg-primary) 42%, transparent);
   color: var(--br-text-secondary);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
+.tabs-info-btn:hover,
 .tabs-drawer-toggle:hover {
   color: var(--br-text-primary);
   background: var(--br-bg-tertiary);
+  border-color: color-mix(in srgb, var(--skin-accent) 42%, var(--br-border-primary));
 }
 
+.tabs-info-btn[aria-pressed="true"],
 .tabs-drawer-toggle[aria-expanded="true"] {
   color: var(--skin-accent-text, var(--skin-accent));
-  border-color: color-mix(in srgb, var(--skin-accent) 36%, transparent);
+  border-color: color-mix(in srgb, var(--skin-accent) 52%, transparent);
+  background: color-mix(in srgb, var(--skin-accent) 14%, var(--br-bg-tertiary));
+}
+
+.sobre-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sobre-lead {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--br-text-primary);
+}
+
+.sobre-desc {
+  font-size: 11px;
+  color: var(--br-text-secondary);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--br-border-secondary);
+}
+
+.sobre-link-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--br-bg-tertiary);
+  border: 1px solid var(--br-border-secondary);
+  color: var(--skin-accent-text, var(--skin-accent));
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sobre-link-row:hover {
+  border-color: color-mix(in srgb, var(--skin-accent) 55%, transparent);
   background: color-mix(in srgb, var(--skin-accent) 10%, var(--br-bg-tertiary));
 }
 
@@ -2420,6 +2462,7 @@ textarea:focus-visible,
     height: 15px;
   }
 
+  .tabs-info-btn,
   .tabs-drawer-toggle {
     width: 22px;
     height: 26px;

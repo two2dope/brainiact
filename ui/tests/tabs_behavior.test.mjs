@@ -1067,6 +1067,27 @@ test("V1.2 TabsShell: TACTICAL_TABS tooltips, openTab(), and setThemePalette() p
     shell.setThemePalette(SKIN_META[0].tabLightColors, true);
     assert.notEqual(shell.kubaiInstances[0].painted, "sentinel");
 
+    // Info button ('Sobre o Brainiact') toggles project info panel with sibling project Claudin
+    const infoBtn = container.querySelector(".tabs-info-btn");
+    const infoPanel = container.querySelector("#tab-panel-sobre");
+    assert.ok(infoBtn);
+    assert.ok(infoPanel);
+    assert.equal(infoPanel.hidden, true);
+
+    infoBtn.dispatch("click");
+    assert.equal(shell.isInfoOpen(), true);
+    assert.equal(infoPanel.hidden, false);
+    const links = infoPanel.querySelectorAll(".sobre-link-row");
+    assert.equal(links.length, 4);
+    assert.ok(
+      links.some((a) => a.href.includes("claud-in") && a.textContent.includes("Claudin")),
+      "Expected Sobre panel to cite Claudin as sibling project",
+    );
+
+    infoBtn.dispatch("click");
+    assert.equal(shell.isInfoOpen(), false);
+    assert.equal(infoPanel.hidden, true);
+
     shell.destroy();
   } finally {
     globalThis.document = prevDoc;
