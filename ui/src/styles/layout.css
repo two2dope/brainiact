@@ -1221,15 +1221,64 @@ textarea:focus-visible,
   background-position: 0 0;
 }
 
-/* Exclusive HEX Tactical Matrix pattern for Cyber Crab */
+/* Exclusive HEX Tactical Matrix pattern for Cyber Crab — radial mask keeps center clean behind mascot */
+[data-skin="cyber-crab"] .mascot-arena {
+  background: radial-gradient(
+    circle at 50% 54%,
+    rgba(254, 157, 0, 0.14) 0%,
+    rgba(6, 9, 15, 0.92) 52%,
+    rgba(5, 8, 14, 0.98) 100%
+  );
+}
+
+:root[data-theme="light"] [data-skin="cyber-crab"] .mascot-arena {
+  background: radial-gradient(
+    circle at 50% 54%,
+    rgba(254, 157, 0, 0.16) 0%,
+    rgba(241, 245, 249, 0.94) 58%,
+    rgba(226, 232, 240, 0.98) 100%
+  );
+}
+
 [data-skin="cyber-crab"] .arena-hex-bg {
+  opacity: 0.42;
   background-size: 24px 42px;
   background-image:
-    linear-gradient(30deg, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.1))),
-    linear-gradient(150deg, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.1))),
-    linear-gradient(30deg, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.1))),
-    linear-gradient(150deg, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.1)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.1)));
+    linear-gradient(30deg, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.08))),
+    linear-gradient(150deg, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.08))),
+    linear-gradient(30deg, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.08))),
+    linear-gradient(150deg, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 12%, transparent 12.5%, transparent 87%, var(--hex-grid-color, rgba(0, 240, 255, 0.08)) 87.5%, var(--hex-grid-color, rgba(0, 240, 255, 0.08)));
   background-position: 0 0, 0 0, 12px 21px, 12px 21px;
+  -webkit-mask-image: radial-gradient(circle at 50% 54%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.22) 44%, rgba(0, 0, 0, 0.95) 88%);
+  mask-image: radial-gradient(circle at 50% 54%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.22) 44%, rgba(0, 0, 0, 0.95) 88%);
+}
+
+[data-skin="cyber-crab"] .mascot-glow {
+  inset: 18px;
+  background: radial-gradient(
+    circle,
+    rgba(254, 157, 0, 0.34) 0%,
+    rgba(0, 240, 255, 0.14) 52%,
+    transparent 74%
+  );
+  opacity: 0.55;
+  filter: blur(10px);
+}
+
+[data-skin="cyber-crab"] .orbital-layer-back {
+  opacity: 0.46;
+}
+
+[data-skin="cyber-crab"] .mascot-pose-atlas,
+[data-skin="cyber-crab"] .mascot-sprite {
+  width: 156px;
+  height: 156px;
+  filter:
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(254, 157, 0, 0.26))
+    contrast(1.08)
+    saturate(1.1)
+    brightness(1.05);
 }
 
 [data-skin="cyber-crab"] .gauge-card {
