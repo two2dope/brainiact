@@ -1652,6 +1652,17 @@ test("V1.3 MascotStage renders Hexagonal Matrix topbar, reticle corners, and tac
     });
     assert.equal(kicker.textContent, "HEX RETICLE LOCK");
     assert.equal(lockTag.textContent, "LOCK_ON");
+    const poseAtlas = container.querySelector(".mascot-pose-atlas");
+    assert.ok(poseAtlas);
+    assert.equal(poseAtlas.hidden, false);
+    assert.equal(poseAtlas.dataset.poseIndex, "2"); // 'think' -> pose 2
+
+    stage.update({
+      ...baseSnap,
+      skin: "cyber-crab",
+      synaptic: { ...baseSnap.synaptic, state: "code", label: "CODANDO" },
+    });
+    assert.equal(poseAtlas.dataset.poseIndex, "3"); // 'code' -> pose 3 (from variant C)
 
     stage.update({
       ...baseSnap,

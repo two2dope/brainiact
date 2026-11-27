@@ -224,8 +224,8 @@ export function bump(o: number): number {
 }
 
 // ---------- Geometry & Attribute Shorthands ----------
-export const KR = 2.2;
-export const CR = 1.2;
+export const KR = 1.05;
+export const CR = 0.7;
 export const OL = 'class="ol" data-t="stroke:#5393FF"';
 export const LINE = 'class="ln" data-t="stroke:#D3E2FC"';
 export const DEEP = 'data-t="fill:#2F6FE0"';
@@ -390,12 +390,12 @@ function gradMarkup(id: string, stops: Array<[number, string]>): string {
 function makeU(k: string): KubaiU {
   const grads = new Map<string, Array<[number, string]> | { pure: string }>();
   grads.set(`loS-${k}`, [
-    [0, "#93BBFF"],
-    [1, "#7FAEFF"],
+    [0, "#6E9FEE"],
+    [1, "#5289E6"],
   ]);
   grads.set(`upS-${k}`, [
-    [0, "#CCDFFF"],
-    [1, "#ADCBFF"],
+    [0, "#9DC2FA"],
+    [1, "#79A8F2"],
   ]);
   const banded = (kind: "lo" | "up", h: number): string => {
     const o = f(Math.max(0.5, 1 - BAND / h));
@@ -405,16 +405,16 @@ function makeU(k: string): KubaiU {
         id,
         kind === "lo"
           ? [
-              [0, "#93BBFF"],
-              [o, "#81B0FF"],
-              [f(o + 0.0001), "#4389FF"],
-              [1, "#97BEFF"],
+              [0, "#6E9FEE"],
+              [o, "#5E92E8"],
+              [f(o + 0.0001), "#3978E0"],
+              [1, "#6A9CED"],
             ]
           : [
-              [0, "#CCDFFF"],
-              [o, "#B2CEFF"],
-              [f(o + 0.0001), "#89B5FF"],
-              [1, "#97BEFF"],
+              [0, "#9DC2FA"],
+              [o, "#84B0F5"],
+              [f(o + 0.0001), "#6297EC"],
+              [1, "#79A8F2"],
             ],
       );
     }

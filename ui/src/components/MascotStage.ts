@@ -38,6 +38,18 @@ const MATRIX_STATE_BADGES: Record<string, string> = {
   harmonic_success: "SYNC OK",
 };
 
+const SYNAPTIC_POSE_INDEX: Record<string, number> = {
+  idle: 0,
+  read: 1,
+  think: 2,
+  code: 3,
+  run: 4,
+  harmonic_success: 5,
+  boop: 6,
+  alert: 7,
+  bug_lock: 7,
+};
+
 export class MascotStage {
   public readonly leftWingEl: HTMLElement;
   public readonly rightWingEl: HTMLElement;
@@ -49,6 +61,7 @@ export class MascotStage {
   private readonly matrixBadgeEl: HTMLElement;
   private readonly triggerEl: HTMLButtonElement;
   private readonly spriteEl: HTMLImageElement;
+  private readonly poseAtlasEl: HTMLElement;
   private readonly pillLabelEl: HTMLElement;
   private readonly bubbleEl: HTMLElement;
   private readonly consoleTextEl: HTMLElement;
@@ -192,13 +205,19 @@ export class MascotStage {
     this.triggerEl.title = "Mascote Brainiact — clique para interagir";
     this.triggerEl.addEventListener("click", () => {
       this.triggerEl.dataset.boop = "true";
+      this.applyPoseIndex(SYNAPTIC_POSE_INDEX.boop);
       if (this.boopTimer !== null) {
         clearTimeout(this.boopTimer);
       }
       this.boopTimer = setTimeout(() => {
         delete this.triggerEl.dataset.boop;
         this.boopTimer = null;
-      }, 320);
+        if (this.latestSnapshot) {
+          const curState = this.latestSnapshot.synaptic?.state || "idle";
+          const isErr = curState === "bug_lock" || Boolean(this.latestSnapshot.synaptic?.error_lock);
+          this.applyPoseIndex(isErr ? SYNAPTIC_POSE_INDEX.bug_lock : (SYNAPTIC_POSE_INDEX[curState] ?? 0));
+        }
+      }, 640);
       if (this.latestSnapshot) {
         callbacks.onMascotClick?.(this.latestSnapshot);
       }
@@ -210,7 +229,12 @@ export class MascotStage {
     this.spriteEl.height = 108;
     this.spriteEl.alt = "Mascote Brainiact";
 
-    this.triggerEl.append(this.spriteEl);
+    this.poseAtlasEl = document.createElement("span");
+    this.poseAtlasEl.className = "mascot-pose-atlas";
+    this.poseAtlasEl.setAttribute("aria-hidden", "true");
+    this.poseAtlasEl.hidden = true;
+
+    this.triggerEl.append(this.spriteEl, this.poseAtlasEl);
     arena.append(hexBg, corners, glow, backSvg, this.triggerEl, frontSvg);
     cockpitStage.append(this.leftWingEl, arena, this.rightWingEl);
 
@@ -281,6 +305,13 @@ export class MascotStage {
     container.append(this.root);
   }
 
+  private applyPoseIndex(poseIndex: number): void {
+    const safeIdx = Math.max(0, Math.min(7, poseIndex));
+    this.poseAtlasEl.dataset.poseIndex = String(safeIdx);
+    const pct = (safeIdx / 7) * 100;
+    this.poseAtlasEl.style.backgroundPosition = `${pct.toFixed(4)}% 0%`;
+  }
+
   update(snapshot: PollSnapshot): void {
     this.latestSnapshot = snapshot;
     const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
@@ -293,6 +324,20 @@ export class MascotStage {
     const syn = snapshot.synaptic;
     const state = syn?.state || "idle";
     const isErrorLock = state === "bug_lock" || Boolean(syn?.error_lock);
+
+    const hasAtlas = Boolean(skinMeta.poseAtlasSrc);
+    this.root.dataset.poseMode = hasAtlas ? "atlas" : "single";
+    this.spriteEl.hidden = hasAtlas;
+    this.poseAtlasEl.hidden = !hasAtlas;
+    if (hasAtlas && skinMeta.poseAtlasSrc) {
+      this.poseAtlasEl.style.backgroundImage = `url("${skinMeta.poseAtlasSrc}")`;
+      if (this.triggerEl.dataset.boop !== "true") {
+        const poseIdx = isErrorLock
+          ? SYNAPTIC_POSE_INDEX.bug_lock
+          : (SYNAPTIC_POSE_INDEX[state] ?? 0);
+        this.applyPoseIndex(poseIdx);
+      }
+    }
 
     this.root.dataset.skin = skinMeta.id;
     this.root.dataset.hudMode = skinMeta.id === "cyber-crab" ? "hex-matrix" : "command-deck";

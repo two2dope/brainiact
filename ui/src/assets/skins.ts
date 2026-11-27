@@ -1,6 +1,7 @@
 import type { TabId } from "../components/TabsShell.ts";
 
 const cyberCrabSrc = new URL("./skins/cyber-crab.webp", import.meta.url).href;
+const cyberCrabAtlasSrc = new URL("./skins/cyber-crab-8poses.webp", import.meta.url).href;
 const aeroGlassSrc = new URL("./skins/aero-glass.webp", import.meta.url).href;
 const brainiactNeonSrc = new URL("./skins/brainiact-neon.webp", import.meta.url).href;
 const industrialSrc = new URL("./skins/industrial.webp", import.meta.url).href;
@@ -28,6 +29,8 @@ export interface SkinMeta {
   tabColors: Record<TabId, string>;
   tabLightColors: Record<TabId, string>;
   src: string;
+  poseAtlasSrc?: string;
+  poseCount?: number;
 }
 
 export const SKIN_META: readonly SkinMeta[] = [
@@ -39,13 +42,13 @@ export const SKIN_META: readonly SkinMeta[] = [
     lightAccent: "#0e6b84",
     secondary: "#ff007f",
     tabColors: {
-      acoes: "#F59E0B",
+      acoes: "#38BDF8",
       prompts: "#00F0FF",
-      cola: "#A855F7",
-      timer: "#FB7185",
+      cola: "#22D3EE",
+      timer: "#F59E0B",
       agenda: "#10B981",
-      skins: "#FF007F",
-      memoria: "#3B82F6",
+      skins: "#06B6D4",
+      memoria: "#0EA5E9",
       ajustes: "#14B8A6",
     },
     tabLightColors: {
@@ -68,13 +71,13 @@ export const SKIN_META: readonly SkinMeta[] = [
     lightAccent: "#0369a1",
     secondary: "#e0f2fe",
     tabColors: {
-      acoes: "#FBBF24",
-      prompts: "#38BDF8",
-      cola: "#8B5CF6",
-      timer: "#F97316",
-      agenda: "#22C55E",
-      skins: "#F472B6",
-      memoria: "#60A5FA",
+      acoes: "#38BDF8",
+      prompts: "#7DD3FC",
+      cola: "#60A5FA",
+      timer: "#FBBF24",
+      agenda: "#34D399",
+      skins: "#22D3EE",
+      memoria: "#818CF8",
       ajustes: "#2DD4BF",
     },
     tabLightColors: {
@@ -99,12 +102,12 @@ export const SKIN_META: readonly SkinMeta[] = [
     tabColors: {
       acoes: "#EAB308",
       prompts: "#22D3EE",
-      cola: "#9333EA",
-      timer: "#FB923C",
+      cola: "#10B981",
+      timer: "#F59E0B",
       agenda: "#4ADE80",
-      skins: "#EC4899",
-      memoria: "#2563EB",
-      ajustes: "#0D9488",
+      skins: "#34D399",
+      memoria: "#38BDF8",
+      ajustes: "#14B8A6",
     },
     tabLightColors: {
       acoes: "#854D0E",
@@ -127,12 +130,12 @@ export const SKIN_META: readonly SkinMeta[] = [
     secondary: "#a855f7",
     tabColors: {
       acoes: "#FACC15",
-      prompts: "#06B6D4",
-      cola: "#C084FC",
-      timer: "#F43F5E",
+      prompts: "#38BDF8",
+      cola: "#A855F7",
+      timer: "#F59E0B",
       agenda: "#34D399",
-      skins: "#E879F9",
-      memoria: "#6366F1",
+      skins: "#C084FC",
+      memoria: "#818CF8",
       ajustes: "#2DD4BF",
     },
     tabLightColors: {
@@ -155,13 +158,13 @@ export const SKIN_META: readonly SkinMeta[] = [
     lightAccent: "#9a3412",
     secondary: "#f97316",
     tabColors: {
-      acoes: "#F59E0B",
-      prompts: "#0EA5E9",
-      cola: "#8B5CF6",
-      timer: "#EF4444",
+      acoes: "#FACC15",
+      prompts: "#38BDF8",
+      cola: "#FB923C",
+      timer: "#F59E0B",
       agenda: "#10B981",
-      skins: "#F43F5E",
-      memoria: "#3B82F6",
+      skins: "#F97316",
+      memoria: "#0EA5E9",
       ajustes: "#14B8A6",
     },
     tabLightColors: {
@@ -184,13 +187,13 @@ export const SKIN_META: readonly SkinMeta[] = [
     lightAccent: "#0e6b84",
     secondary: "#fe9d00",
     tabColors: {
-      acoes: "#F59E0B",
+      acoes: "#FE9D00",
       prompts: "#00F0FF",
-      cola: "#A855F7",
-      timer: "#FB7185",
-      agenda: "#10B981",
-      skins: "#FE9D00",
-      memoria: "#3B82F6",
+      cola: "#38BDF8",
+      timer: "#F59E0B",
+      agenda: "#0BDA50",
+      skins: "#FBBF24",
+      memoria: "#22D3EE",
       ajustes: "#14B8A6",
     },
     tabLightColors: {
@@ -204,6 +207,8 @@ export const SKIN_META: readonly SkinMeta[] = [
       ajustes: "#0F766E",
     },
     src: cyberCrabSrc,
+    poseAtlasSrc: cyberCrabAtlasSrc,
+    poseCount: 8,
   },
 ];
 
