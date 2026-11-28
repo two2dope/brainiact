@@ -14,15 +14,15 @@
       "frame_size": 160,
       "atlas_file": "idle.webp",
       "anim_file": "idle-anim.webp",
-      "atlas_bytes": 93330,
-      "anim_bytes": 124494,
+      "atlas_bytes": 89236,
+      "anim_bytes": 113404,
       "width": 1920,
       "height": 160,
       "bbox": [
-        307,
-        39,
-        978,
-        710
+        312,
+        52,
+        973,
+        713
       ],
       "source_video": "milspec-radar__idle__r1_08.mp4"
     },
@@ -35,14 +35,14 @@
       "frame_size": 160,
       "atlas_file": "work_holo.webp",
       "anim_file": "work_holo-anim.webp",
-      "atlas_bytes": 64744,
-      "anim_bytes": 97128,
+      "atlas_bytes": 83332,
+      "anim_bytes": 123414,
       "width": 2240,
       "height": 160,
       "bbox": [
-        195,
-        -80,
-        1107,
+        190,
+        -87,
+        1109,
         832
       ],
       "source_video": "milspec-radar__work_holo__r3_10.mp4"
@@ -56,15 +56,15 @@
       "frame_size": 160,
       "atlas_file": "think_orb.webp",
       "anim_file": "think_orb-anim.webp",
-      "atlas_bytes": 64678,
-      "anim_bytes": 89150,
+      "atlas_bytes": 66714,
+      "anim_bytes": 90706,
       "width": 1920,
       "height": 160,
       "bbox": [
-        218,
-        -122,
-        1118,
-        778
+        216,
+        -92,
+        1151,
+        843
       ],
       "source_video": "milspec-radar__think_orb__r1_36.mp4"
     },
@@ -77,14 +77,14 @@
       "frame_size": 160,
       "atlas_file": "success.webp",
       "anim_file": "success-anim.webp",
-      "atlas_bytes": 52600,
-      "anim_bytes": 74796,
+      "atlas_bytes": 49708,
+      "anim_bytes": 71638,
       "width": 1920,
       "height": 160,
       "bbox": [
-        168,
-        -72,
-        1136,
+        164,
+        -81,
+        1141,
         896
       ],
       "source_video": "milspec-radar__success__r3_02.mp4"
@@ -98,21 +98,21 @@
       "frame_size": 160,
       "atlas_file": "error_alert.webp",
       "anim_file": "error_alert-anim.webp",
-      "atlas_bytes": 43382,
-      "anim_bytes": 76752,
+      "atlas_bytes": 38104,
+      "anim_bytes": 73030,
       "width": 1920,
       "height": 160,
       "bbox": [
-        162,
-        -106,
-        1137,
-        869
+        160,
+        -112,
+        1139,
+        867
       ],
       "source_video": "milspec-radar__error_alert__r3_03.mp4"
     }
   },
   "totals": {
-    "atlas_bytes": 318734,
-    "anim_bytes": 462320
+    "atlas_bytes": 327094,
+    "anim_bytes": 472192
   }
 }

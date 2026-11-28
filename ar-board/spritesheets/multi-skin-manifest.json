@@ -256,15 +256,15 @@
           "frame_size": 160,
           "atlas_file": "idle.webp",
           "anim_file": "idle-anim.webp",
-          "atlas_bytes": 93330,
-          "anim_bytes": 124494,
+          "atlas_bytes": 89236,
+          "anim_bytes": 113404,
           "width": 1920,
           "height": 160,
           "bbox": [
-            307,
-            39,
-            978,
-            710
+            312,
+            52,
+            973,
+            713
           ],
           "source_video": "milspec-radar__idle__r1_08.mp4"
         },
@@ -277,14 +277,14 @@
           "frame_size": 160,
           "atlas_file": "work_holo.webp",
           "anim_file": "work_holo-anim.webp",
-          "atlas_bytes": 64744,
-          "anim_bytes": 97128,
+          "atlas_bytes": 83332,
+          "anim_bytes": 123414,
           "width": 2240,
           "height": 160,
           "bbox": [
-            195,
-            -80,
-            1107,
+            190,
+            -87,
+            1109,
             832
           ],
           "source_video": "milspec-radar__work_holo__r3_10.mp4"
@@ -298,15 +298,15 @@
           "frame_size": 160,
           "atlas_file": "think_orb.webp",
           "anim_file": "think_orb-anim.webp",
-          "atlas_bytes": 64678,
-          "anim_bytes": 89150,
+          "atlas_bytes": 66714,
+          "anim_bytes": 90706,
           "width": 1920,
           "height": 160,
           "bbox": [
-            218,
-            -122,
-            1118,
-            778
+            216,
+            -92,
+            1151,
+            843
           ],
           "source_video": "milspec-radar__think_orb__r1_36.mp4"
         },
@@ -319,14 +319,14 @@
           "frame_size": 160,
           "atlas_file": "success.webp",
           "anim_file": "success-anim.webp",
-          "atlas_bytes": 52600,
-          "anim_bytes": 74796,
+          "atlas_bytes": 49708,
+          "anim_bytes": 71638,
           "width": 1920,
           "height": 160,
           "bbox": [
-            168,
-            -72,
-            1136,
+            164,
+            -81,
+            1141,
             896
           ],
           "source_video": "milspec-radar__success__r3_02.mp4"
@@ -340,22 +340,22 @@
           "frame_size": 160,
           "atlas_file": "error_alert.webp",
           "anim_file": "error_alert-anim.webp",
-          "atlas_bytes": 43382,
-          "anim_bytes": 76752,
+          "atlas_bytes": 38104,
+          "anim_bytes": 73030,
           "width": 1920,
           "height": 160,
           "bbox": [
-            162,
-            -106,
-            1137,
-            869
+            160,
+            -112,
+            1139,
+            867
           ],
           "source_video": "milspec-radar__error_alert__r3_03.mp4"
         }
       },
       "totals": {
-        "atlas_bytes": 318734,
-        "anim_bytes": 462320
+        "atlas_bytes": 327094,
+        "anim_bytes": 472192
       }
     },
     "industrial": {
@@ -374,15 +374,15 @@
           "frame_size": 160,
           "atlas_file": "idle.webp",
           "anim_file": "idle-anim.webp",
-          "atlas_bytes": 69312,
-          "anim_bytes": 88730,
+          "atlas_bytes": 71182,
+          "anim_bytes": 92924,
           "width": 1920,
           "height": 160,
           "bbox": [
             290,
-            19,
-            996,
-            725
+            16,
+            998,
+            724
           ],
           "source_video": "industrial__idle__r1_09.mp4"
         },
@@ -395,15 +395,15 @@
           "frame_size": 160,
           "atlas_file": "work_holo.webp",
           "anim_file": "work_holo-anim.webp",
-          "atlas_bytes": 62342,
-          "anim_bytes": 84436,
+          "atlas_bytes": 78668,
+          "anim_bytes": 107192,
           "width": 2240,
           "height": 160,
           "bbox": [
-            144,
-            -139,
+            146,
+            -100,
             1141,
-            858
+            895
           ],
           "source_video": "industrial__work_holo__r1_35.mp4"
         },
@@ -416,15 +416,15 @@
           "frame_size": 160,
           "atlas_file": "think_orb.webp",
           "anim_file": "think_orb-anim.webp",
-          "atlas_bytes": 72324,
-          "anim_bytes": 91526,
+          "atlas_bytes": 69690,
+          "anim_bytes": 90896,
           "width": 1920,
           "height": 160,
           "bbox": [
             326,
-            24,
-            1055,
-            753
+            22,
+            1059,
+            755
           ],
           "source_video": "industrial__think_orb__r1_24.mp4"
         },
@@ -437,15 +437,15 @@
           "frame_size": 160,
           "atlas_file": "success.webp",
           "anim_file": "success-anim.webp",
-          "atlas_bytes": 47432,
-          "anim_bytes": 66136,
+          "atlas_bytes": 47718,
+          "anim_bytes": 67000,
           "width": 1920,
           "height": 160,
           "bbox": [
             88,
-            -188,
+            -190,
             1217,
-            941
+            939
           ],
           "source_video": "industrial__success__r1_20.mp4"
         },
@@ -458,22 +458,22 @@
           "frame_size": 160,
           "atlas_file": "error_alert.webp",
           "anim_file": "error_alert-anim.webp",
-          "atlas_bytes": 60560,
-          "anim_bytes": 82494,
+          "atlas_bytes": 58992,
+          "anim_bytes": 80330,
           "width": 1920,
           "height": 160,
           "bbox": [
             220,
-            -43,
+            -48,
             1078,
-            815
+            810
           ],
           "source_video": "industrial__error_alert__r2_06.mp4"
         }
       },
       "totals": {
-        "atlas_bytes": 311970,
-        "anim_bytes": 413322
+        "atlas_bytes": 326250,
+        "anim_bytes": 438342
       }
     },
     "aero-glass": {
@@ -672,7 +672,7 @@
     }
   },
   "totals": {
-    "atlas_bytes": 1741068,
-    "anim_bytes": 2385276
+    "atlas_bytes": 1763708,
+    "anim_bytes": 2420168
   }
 }

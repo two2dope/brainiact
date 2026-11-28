@@ -9,35 +9,35 @@
       "frame_count": 12,
       "frame_size": 160,
       "atlas_file": "idle.webp",
-      "atlas_bytes": 93330
+      "atlas_bytes": 89236
     },
     "work_holo": {
       "label": "Working / Holo",
       "frame_count": 14,
       "frame_size": 160,
       "atlas_file": "work_holo.webp",
-      "atlas_bytes": 64744
+      "atlas_bytes": 83332
     },
     "think_orb": {
       "label": "Think / Orbe",
       "frame_count": 12,
       "frame_size": 160,
       "atlas_file": "think_orb.webp",
-      "atlas_bytes": 64678
+      "atlas_bytes": 66714
     },
     "success": {
       "label": "Success / Yay",
       "frame_count": 12,
       "frame_size": 160,
       "atlas_file": "success.webp",
-      "atlas_bytes": 52600
+      "atlas_bytes": 49708
     },
     "error_alert": {
       "label": "Alert / Guard",
       "frame_count": 12,
       "frame_size": 160,
       "atlas_file": "error_alert.webp",
-      "atlas_bytes": 43382
+      "atlas_bytes": 38104
     }
   }
 }

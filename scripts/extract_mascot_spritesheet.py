@@ -106,13 +106,26 @@ def chroma_key_and_despill(
     val = hsv[:, :, 2]
 
     max_rb = np.maximum(r, b)
+    bg_max_rb = np.maximum(bg_field[:, :, 0], bg_field[:, :, 2])
     green_excess = g - max_rb
     green_ratio = g / np.maximum(1.0, max_rb)
+    bg_gr = bg_g / np.maximum(1.0, bg_max_rb)
+    rel_gr = green_ratio / np.maximum(0.1, bg_gr)
     in_green_hue = (hue >= hue_min) & (hue <= hue_max) & (sat >= min_sat) & (val >= min_val)
 
     is_emerald_skin = skin_id == "milspec-radar"
     is_cyber_crab = skin_id == "cyber-crab"
     is_industrial = skin_id == "industrial"
+
+    # Detect bottom of central lower jaw (or hologram) to target floor contact shadows below it
+    y_jaw_bot = int(h * 0.78)
+    if h >= 120 and w >= 120:
+        for yy in range(int(h * 0.90), int(h * 0.55), -1):
+            med_gr = float(np.median(green_ratio[yy, max(0, w // 2 - 25) : min(w, w // 2 + 25)]))
+            if med_gr < 1.30:
+                y_jaw_bot = yy
+                break
+    floor_zone = np.arange(h)[:, None] > (y_jaw_bot + 14)
 
     if is_cyber_crab:
         bg_sim = (dist_to_bg < 48.0) & (green_ratio > 1.24) & (g > r * 1.28)
@@ -123,18 +136,49 @@ def chroma_key_and_despill(
         shadow_mask = (green_ratio > 1.28) & (g < bg_g * 0.88) & (g > r * 1.35) & (max_rb < 62.0) & (dist_to_bg < 55.0)
         fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
     elif is_industrial:
-        bg_sim = (dist_to_bg < 46.0) & (green_ratio > 1.22)
-        pure_green = (green_ratio > 1.32) & (green_excess > 18.0)
-        in_green = in_green_hue & (bg_sim | pure_green)
-        ramp = np.clip((green_excess - 12.0) / 22.0, 0.0, 1.0)
-        fg_alpha = np.where(in_green, 1.0 - ramp, 1.0).astype(np.float32)
-        shadow_mask = (green_ratio > 1.22) & (g < bg_g * 0.88) & (g > r * 1.28) & (max_rb < 64.0) & (dist_to_bg < 55.0)
+        is_studio_wall_or_floor = in_green_hue & (green_excess > 10.0) & (
+            ((rel_gr > 0.76) & (g > bg_g * 0.62))
+            | ((dist_to_bg < 42.0) & (green_ratio > 1.18))
+            | ((green_ratio > 1.95) & (green_excess > 20.0))
+            | (floor_zone & (green_ratio > 1.32) & (green_excess > 20.0) & (g < bg_g * 0.94))
+        )
+        ramp = np.where(
+            g > bg_g * 0.62,
+            np.clip((rel_gr - 0.74) / 0.14, 0.0, 1.0),
+            np.where(
+                floor_zone,
+                np.clip((green_ratio - 1.30) / 0.16, 0.0, 1.0),
+                np.clip((green_ratio - 1.95) / 0.35, 0.0, 1.0),
+            ),
+        )
+        fg_alpha = np.where(is_studio_wall_or_floor, 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (
+            ((green_ratio > 1.95) & (g < bg_g * 0.90) & (green_excess > 18.0))
+            | (floor_zone & (green_ratio > 1.30) & (g < bg_g * 0.94) & (green_excess > 18.0))
+        )
         fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
     elif is_emerald_skin:
-        ramp = np.clip((green_excess - 10.0) / 18.0, 0.0, 1.0)
-        in_green = in_green_hue & (green_ratio > 1.20) & (green_excess > 10.0)
-        fg_alpha = np.where(in_green, 1.0 - ramp, 1.0).astype(np.float32)
-        shadow_mask = (green_ratio > 1.16) & (g < bg_g * 0.90) & (g > r * 1.22) & (max_rb < 65.0)
+        # Dark carbon-fiber legs/jaw have g < bg_g * 0.64 even when green screen reflection raises green_ratio to ~1.55.
+        is_studio_wall_or_floor = in_green_hue & (green_excess > 12.0) & (
+            ((rel_gr > 0.78) & (g > bg_g * 0.64))
+            | ((dist_to_bg < 42.0) & (green_ratio > 1.18))
+            | ((green_ratio > 2.25) & (green_excess > 24.0))
+            | (floor_zone & (green_ratio > 1.48) & (green_excess > 24.0) & (g < bg_g * 0.94))
+        )
+        ramp = np.where(
+            g > bg_g * 0.64,
+            np.clip((rel_gr - 0.75) / 0.14, 0.0, 1.0),
+            np.where(
+                floor_zone,
+                np.clip((green_ratio - 1.46) / 0.16, 0.0, 1.0),
+                np.clip((green_ratio - 2.25) / 0.45, 0.0, 1.0),
+            ),
+        )
+        fg_alpha = np.where(is_studio_wall_or_floor, 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (
+            ((green_ratio > 2.15) & (g < bg_g * 0.90) & (green_excess > 22.0))
+            | (floor_zone & (green_ratio > 1.48) & (g < bg_g * 0.94) & (green_excess > 24.0))
+        )
         fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
     else:
         ramp = np.clip((green_excess - low_excess) / max(1.0, high_excess - low_excess), 0.0, 1.0)
@@ -147,60 +191,61 @@ def chroma_key_and_despill(
     # 2. Translucent Glass Dome Preservation (for the 5 Brain-Crab skins)
     if preserve_dome and not is_cyber_crab and h >= 120 and w >= 120:
         if is_emerald_skin:
-            # Topological enclosure of dark gunmetal dome rim + chassis
-            dark_rim_and_body = ((g < bg_g - 16.0) | (fg_alpha > 0.55)).astype(np.uint8)
-            closed = cv2.morphologyEx(dark_rim_and_body, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8), iterations=1)
-            ff_inv = (1 - closed).astype(np.uint8)
-            ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
-            for sx in (2, w // 2, w - 3):
-                for sy in (2, h // 2, h - 3):
-                    if ff_inv[sy, sx] == 1 and ff_mask[sy + 1, sx + 1] == 0:
-                        cv2.floodFill(ff_inv, ff_mask, (sx, sy), 2)
-            ext_bg = ff_mask[1:-1, 1:-1] > 0
-            enclosed_dome = ~ext_bg
-            enclosed_dome[int(h * 0.60) :, :] = False
-            fg_alpha = np.where(enclosed_dome, 1.0, fg_alpha)
-
-            # Eye-anchored fallback when an R1 clip has a thin top dome rim (fill_ratio < 0.35)
-            eye_cand = ((r > 155.0) & (g > 75.0) & (b < 100.0) & (r > g * 1.15) & (r > b * 1.8)).astype(np.uint8)
-            num_e, lbl_e, stats_e, centroids_e = cv2.connectedComponentsWithStats(eye_cand, connectivity=8)
-            eye_xs: list[int] = []
-            eye_ys: list[int] = []
-            for idx_e in range(1, num_e):
-                area_e = stats_e[idx_e, cv2.CC_STAT_AREA]
-                cx_e, cy_e = centroids_e[idx_e]
-                if 8 <= area_e <= 850 and (w * 0.25) <= cx_e <= (w * 0.75) and (h * 0.25) <= cy_e <= (h * 0.70):
-                    ys_i, xs_i = np.where(lbl_e == idx_e)
-                    eye_xs.extend(xs_i.tolist())
-                    eye_ys.extend(ys_i.tolist())
-            if len(eye_xs) >= 15:
-                ex0, ex1 = int(np.percentile(eye_xs, 2)), int(np.percentile(eye_xs, 98))
-                ey_mid = int(round(np.median(eye_ys)))
-                eye_span = max(30, ex1 - ex0)
-                cx_eyes = int(round(0.5 * (ex0 + ex1)))
-                top_y0 = max(0, int(round(ey_mid - 1.1 * eye_span)))
-                top_y1 = max(1, int(round(ey_mid - 0.2 * eye_span)))
-                box_area = max(1, (top_y1 - top_y0) * eye_span)
-                enc_count = int(
-                    np.count_nonzero(
-                        enclosed_dome[top_y0:top_y1, max(0, cx_eyes - eye_span // 2) : min(w, cx_eyes + eye_span // 2)]
-                    )
+            # Geometric collar-anchored dome ellipse for milspec-radar (immune to emerald brain chroma overlap)
+            x0_s, x1_s = int(w * 0.30), int(w * 0.68)
+            y_collar: int | None = None
+            x_l: int | None = None
+            x_r: int | None = None
+            for y_row in range(int(h * 0.36), int(h * 0.66)):
+                row_dark = (green_ratio[y_row, x0_s:x1_s] < 1.15) & (
+                    g[y_row, x0_s:x1_s] < bg_g[y_row, x0_s:x1_s] - 20.0
                 )
-                if (enc_count / box_area) < 0.35:
-                    dome_cap = np.zeros((h, w), dtype=np.uint8)
-                    cv2.ellipse(
-                        dome_cap,
-                        (cx_eyes, int(round(ey_mid - 0.56 * eye_span))),
-                        (int(round(eye_span * 0.65)), int(round(eye_span * 0.68))),
-                        0,
-                        0,
-                        360,
-                        1,
-                        -1,
-                    )
-                    dome_cap[int(round(ey_mid + 0.04 * eye_span)) :, :] = 0
-                    dome_f = cv2.GaussianBlur(dome_cap.astype(np.float32), (5, 5), 1.0)
-                    fg_alpha = np.maximum(fg_alpha, dome_f * 0.94)
+                xs_c = np.where(row_dark)[0] + x0_s
+                if xs_c.size >= 160:
+                    xl, xr = int(np.percentile(xs_c, 2)), int(np.percentile(xs_c, 98))
+                    span = xr - xl
+                    if span >= 280 and (xs_c.size / max(1, span)) >= 0.58:
+                        y_rim = max(0, y_row - 18)
+                        rim_dark = (green_ratio[y_rim : y_row + 5, x0_s:x1_s] < 1.18) & (
+                            g[y_rim : y_row + 5, x0_s:x1_s] < bg_g[y_rim : y_row + 5, x0_s:x1_s] - 18.0
+                        )
+                        _, rxs = np.where(rim_dark)
+                        rxs = rxs + x0_s
+                        if rxs.size >= 40:
+                            xl, xr = int(np.percentile(rxs, 2)), int(np.percentile(rxs, 98))
+                        y_collar, x_l, x_r = y_row, xl, xr
+                        break
+            if y_collar is not None and x_l is not None and x_r is not None:
+                cx_dome = (x_l + x_r) // 2
+                rx_dome = int(round((x_r - x_l) * 0.49))
+                cy_dome = int(round(y_collar - rx_dome * 0.22))
+                ry_dome = int(round(rx_dome * 1.06))
+                dome_cap = np.zeros((h, w), dtype=np.uint8)
+                cv2.ellipse(dome_cap, (cx_dome, cy_dome), (rx_dome, ry_dome), 0, 0, 360, 1, -1)
+                dome_cap[min(h, y_collar + 22) :, :] = 0
+                dome_f = cv2.GaussianBlur(dome_cap.astype(np.float32), (5, 5), 1.2)
+                fg_alpha = np.maximum(fg_alpha, dome_f * 0.96)
+        elif is_industrial:
+            # Anchor dome ellipse to central orange brain core so floating side orb in think_orb never stretches the dome
+            brain_core = (
+                (r > 130.0) & (r > g * 1.15) & (g > b * 1.2) & (np.arange(h)[:, None] < int(h * 0.56))
+            ).astype(np.uint8)
+            num_b, _, stats_b, _ = cv2.connectedComponentsWithStats(brain_core, connectivity=8)
+            if num_b > 1:
+                best_b = 1 + int(np.argmax(stats_b[1:, cv2.CC_STAT_AREA]))
+                bx0 = int(stats_b[best_b, cv2.CC_STAT_LEFT])
+                bw = int(stats_b[best_b, cv2.CC_STAT_WIDTH])
+                by0 = int(stats_b[best_b, cv2.CC_STAT_TOP])
+                bh = int(stats_b[best_b, cv2.CC_STAT_HEIGHT])
+                cx_dome = bx0 + bw // 2
+                rx_dome = int(round(bw * 0.575))
+                cy_dome = by0 + int(round(bh * 0.50))
+                ry_dome = int(round(bh * 0.61))
+                dome_cap = np.zeros((h, w), dtype=np.uint8)
+                cv2.ellipse(dome_cap, (cx_dome, cy_dome), (rx_dome, ry_dome), 0, 0, 360, 1, -1)
+                dome_cap[min(h, by0 + bh + 18) :, :] = 0
+                dome_f = cv2.GaussianBlur(dome_cap.astype(np.float32), (5, 5), 1.2)
+                fg_alpha = np.maximum(fg_alpha, dome_f * 0.94)
         else:
             # Convex hull of upper solid foreground restores translucent glass dome alpha floor (0.86)
             solid_fg = (fg_alpha > 0.45).astype(np.uint8)
@@ -249,6 +294,14 @@ def chroma_key_and_despill(
 
     soft_edge = (fg_alpha > 0.01) & (fg_alpha < 0.85) & (~is_cyan_holo) & (g_out > np.maximum(r_out, b_out))
     g_out = np.where(soft_edge, np.minimum(g_out, 0.5 * (r_out + b_out)), g_out)
+
+    if (is_emerald_skin or is_industrial) and h >= 120:
+        lower_metal_despill = (
+            (np.arange(h)[:, None] > int(h * 0.55))
+            & (~is_cyan_holo)
+            & (g_out > np.maximum(r_out, b_out) + 4.0)
+        )
+        g_out = np.where(lower_metal_despill, np.maximum(r_out, b_out) + 2.0, g_out)
 
     out_rgba = np.stack(
         [
