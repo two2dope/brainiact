@@ -136,6 +136,20 @@ export interface DeliveryResult {
   text: string;
 }
 
+export interface MascotClipStrip {
+  frame_count: number;
+  frame_size: number;
+  atlas_uri: string;
+}
+
+export interface MascotAtlasBundle {
+  ok: boolean;
+  skin: string;
+  fps: number;
+  frame_size: number;
+  clips: Record<string, MascotClipStrip>;
+}
+
 interface QueuedEntry<T> {
   task: () => Promise<T>;
   resolve: (value: T | PromiseLike<T>) => void;
@@ -520,6 +534,7 @@ export class McpAppClient {
   private readonly timerListeners = new Set<(timers: TimerItem[], nowMs: number) => void>();
   private readonly toastListeners = new Set<(message: string) => void>();
   private readonly themeListeners = new Set<() => void>();
+  private readonly atlasCache = new Map<string, Promise<MascotAtlasBundle | null>>();
 
   constructor(app?: McpAppBridge) {
     this.app = app ?? new App({ name: "Brainiact", version: "1.0.0" }, {});
@@ -778,6 +793,33 @@ export class McpAppClient {
     await this.callTool("app_set_prefs", { patch });
     this.pollCoordinator.invalidate();
     await this.pollOnce(true);
+  }
+
+  async getMascotAtlas(skinId: string): Promise<MascotAtlasBundle | null> {
+    const cleaned = (skinId || "brainiact-neon").trim() || "brainiact-neon";
+    const cached = this.atlasCache.get(cleaned);
+    if (cached) {
+      return cached;
+    }
+    if (!this.connected) {
+      return null;
+    }
+    const promise = this.callTool<MascotAtlasBundle>("app_get_mascot_atlas", {
+      skin: cleaned,
+    })
+      .then((res) => {
+        if (res && res.ok && res.clips && Object.keys(res.clips).length > 0) {
+          return res;
+        }
+        this.atlasCache.delete(cleaned);
+        return null;
+      })
+      .catch(() => {
+        this.atlasCache.delete(cleaned);
+        return null;
+      });
+    this.atlasCache.set(cleaned, promise);
+    return promise;
   }
 
   async copyText(text: string): Promise<boolean> {

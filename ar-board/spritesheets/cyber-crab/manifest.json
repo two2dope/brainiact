@@ -1,281 +1,97 @@
 {
+  "skin": "cyber-crab",
+  "label": "Cyber Crab",
   "frame_size": 160,
-  "margin_ratio": 0.06,
-  "quality": 84,
-  "poses": [
-    {
-      "id": "idle",
-      "file": "01_idle.webp",
-      "label": "Idle",
-      "note": "Neutral idle"
+  "fps": 8.0,
+  "quality": 76,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "note": "Respiração suave e prontidão",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "anim_file": "idle-anim.webp",
+      "atlas_bytes": 61352,
+      "anim_bytes": 83570,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        172,
+        -96,
+        1133,
+        865
+      ],
+      "source_video": "cyber-crab__idle__r2_crab_01.mp4"
     },
-    {
-      "id": "hover",
-      "file": "02_hover.webp",
-      "label": "Hover",
-      "note": "Deep breath / hover glow"
+    "work_holo": {
+      "label": "Working / Holo",
+      "note": "Projeção de código holográfico",
+      "start_sec": 0.4,
+      "duration_sec": 1.75,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "anim_file": "work_holo-anim.webp",
+      "atlas_bytes": 75796,
+      "anim_bytes": 107348,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        154,
+        -117,
+        1160,
+        889
+      ],
+      "source_video": "cyber-crab__work_holo__r2_crab_03.mp4"
     },
-    {
-      "id": "think",
-      "file": "03_think.webp",
-      "label": "Think",
-      "note": "Left-tilt thinking with amber orb"
+    "think_orb": {
+      "label": "Think / Orbe",
+      "note": "Orbe de energia em órbita",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "anim_file": "think_orb-anim.webp",
+      "atlas_bytes": 63088,
+      "anim_bytes": 81904,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        245,
+        -21,
+        1041,
+        775
+      ],
+      "source_video": "cyber-crab__think_orb__r2_crab_02.mp4"
     },
-    {
-      "id": "code",
-      "file": "04_code.webp",
-      "label": "Code",
-      "note": "Working / typing holographic projection"
-    },
-    {
-      "id": "run",
-      "file": "05_run.webp",
-      "label": "Run",
-      "note": "Processing surge"
-    },
-    {
-      "id": "harmonic_success",
-      "file": "06_harmonic_success.webp",
-      "label": "Harmonic Success",
-      "note": "Success / claws raised"
-    },
-    {
-      "id": "boop",
-      "file": "07_boop.webp",
-      "label": "Boop",
-      "note": "Squash hop reaction"
-    },
-    {
-      "id": "bug_lock",
-      "file": "08_bug_lock.webp",
-      "label": "Bug Lock",
-      "note": "Alert guard stance amber-red"
+    "success": {
+      "label": "Success / Yay",
+      "note": "Pinças erguidas em vitória",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "anim_file": "success-anim.webp",
+      "atlas_bytes": 63148,
+      "anim_bytes": 81192,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        169,
+        -92,
+        1113,
+        852
+      ],
+      "source_video": "cyber-crab__success__r2_crab_00.mp4"
     }
-  ],
-  "variants": {
-    "variant_a": {
-      "slug": "grid_9b12ee56",
-      "label": "Variant A (Grid 9b12ee56)",
-      "source": "assets/Br41n14c7/rodada3/Robot_character_pose_sheet_grid_9b12ee56.jpg",
-      "grid": "4x2",
-      "atlas_file": "variant_a/atlas-8poses.webp",
-      "atlas_bytes": 63594,
-      "atlas_size": [
-        1280,
-        160
-      ],
-      "contact_sheet": "variant_a/contact-sheet-check.png",
-      "frames": [
-        {
-          "id": "idle",
-          "file": "01_idle.webp",
-          "bytes": 7990
-        },
-        {
-          "id": "hover",
-          "file": "02_hover.webp",
-          "bytes": 8454
-        },
-        {
-          "id": "think",
-          "file": "03_think.webp",
-          "bytes": 8234
-        },
-        {
-          "id": "code",
-          "file": "04_code.webp",
-          "bytes": 8264
-        },
-        {
-          "id": "run",
-          "file": "05_run.webp",
-          "bytes": 8010
-        },
-        {
-          "id": "harmonic_success",
-          "file": "06_harmonic_success.webp",
-          "bytes": 9522
-        },
-        {
-          "id": "boop",
-          "file": "07_boop.webp",
-          "bytes": 7460
-        },
-        {
-          "id": "bug_lock",
-          "file": "08_bug_lock.webp",
-          "bytes": 7796
-        }
-      ],
-      "frames_total_bytes": 65730
-    },
-    "variant_b": {
-      "slug": "antennas_64e0f706",
-      "label": "Variant B (Antennas 64e0f706)",
-      "source": "assets/Br41n14c7/rodada3/Robot_character_pose_sheet_64e0f706.jpg",
-      "grid": "4x2",
-      "atlas_file": "variant_b/atlas-8poses.webp",
-      "atlas_bytes": 66696,
-      "atlas_size": [
-        1280,
-        160
-      ],
-      "contact_sheet": "variant_b/contact-sheet-check.png",
-      "frames": [
-        {
-          "id": "idle",
-          "file": "01_idle.webp",
-          "bytes": 8462
-        },
-        {
-          "id": "hover",
-          "file": "02_hover.webp",
-          "bytes": 8632
-        },
-        {
-          "id": "think",
-          "file": "03_think.webp",
-          "bytes": 7764
-        },
-        {
-          "id": "code",
-          "file": "04_code.webp",
-          "bytes": 9008
-        },
-        {
-          "id": "run",
-          "file": "05_run.webp",
-          "bytes": 8260
-        },
-        {
-          "id": "harmonic_success",
-          "file": "06_harmonic_success.webp",
-          "bytes": 10368
-        },
-        {
-          "id": "boop",
-          "file": "07_boop.webp",
-          "bytes": 8348
-        },
-        {
-          "id": "bug_lock",
-          "file": "08_bug_lock.webp",
-          "bytes": 7824
-        }
-      ],
-      "frames_total_bytes": 68666
-    },
-    "variant_c": {
-      "slug": "square_24fae508",
-      "label": "Variant C (Square 24fae508)",
-      "source": "assets/Br41n14c7/rodada3/Robot_character_pose_sheet_24fae508.jpg",
-      "grid": "2x4",
-      "atlas_file": "variant_c/atlas-8poses.webp",
-      "atlas_bytes": 58862,
-      "atlas_size": [
-        1280,
-        160
-      ],
-      "contact_sheet": "variant_c/contact-sheet-check.png",
-      "frames": [
-        {
-          "id": "idle",
-          "file": "01_idle.webp",
-          "bytes": 7764
-        },
-        {
-          "id": "hover",
-          "file": "02_hover.webp",
-          "bytes": 6912
-        },
-        {
-          "id": "think",
-          "file": "03_think.webp",
-          "bytes": 7616
-        },
-        {
-          "id": "code",
-          "file": "04_code.webp",
-          "bytes": 8956
-        },
-        {
-          "id": "run",
-          "file": "05_run.webp",
-          "bytes": 7482
-        },
-        {
-          "id": "harmonic_success",
-          "file": "06_harmonic_success.webp",
-          "bytes": 7824
-        },
-        {
-          "id": "boop",
-          "file": "07_boop.webp",
-          "bytes": 6986
-        },
-        {
-          "id": "bug_lock",
-          "file": "08_bug_lock.webp",
-          "bytes": 7354
-        }
-      ],
-      "frames_total_bytes": 60894
-    },
-    "hybrid_prod": {
-      "slug": "b_codeC_harmA",
-      "label": "Hybrid Prod (B + code:C + harmonic:A)",
-      "source": "variant_b + code:variant_c + harmonic_success:variant_a",
-      "grid": "8x1",
-      "atlas_file": "hybrid_prod/atlas-8poses.webp",
-      "atlas_bytes": 65822,
-      "atlas_size": [
-        1280,
-        160
-      ],
-      "contact_sheet": "hybrid_prod/contact-sheet-check.png",
-      "frames": [
-        {
-          "id": "idle",
-          "file": "01_idle.webp",
-          "bytes": 8462
-        },
-        {
-          "id": "hover",
-          "file": "02_hover.webp",
-          "bytes": 8632
-        },
-        {
-          "id": "think",
-          "file": "03_think.webp",
-          "bytes": 7764
-        },
-        {
-          "id": "code",
-          "file": "04_code.webp",
-          "bytes": 8956
-        },
-        {
-          "id": "run",
-          "file": "05_run.webp",
-          "bytes": 8260
-        },
-        {
-          "id": "harmonic_success",
-          "file": "06_harmonic_success.webp",
-          "bytes": 9522
-        },
-        {
-          "id": "boop",
-          "file": "07_boop.webp",
-          "bytes": 8348
-        },
-        {
-          "id": "bug_lock",
-          "file": "08_bug_lock.webp",
-          "bytes": 7824
-        }
-      ],
-      "frames_total_bytes": 67768
-    }
+  },
+  "totals": {
+    "atlas_bytes": 263384,
+    "anim_bytes": 354014
   }
 }

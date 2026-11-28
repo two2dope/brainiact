@@ -1,0 +1,36 @@
+{
+  "skin": "cyber-crab",
+  "label": "Cyber Crab",
+  "frame_size": 160,
+  "fps": 8.0,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "atlas_bytes": 61352
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "atlas_bytes": 75796
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "atlas_bytes": 63088
+    },
+    "success": {
+      "label": "Success / Yay",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "atlas_bytes": 63148
+    }
+  }
+}

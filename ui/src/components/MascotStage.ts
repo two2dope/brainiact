@@ -1,5 +1,5 @@
 import { getSkinAsset } from "../assets/skins.ts";
-import type { PollSnapshot } from "../bridge/mcpClient.ts";
+import type { MascotAtlasBundle, MascotClipStrip, PollSnapshot } from "../bridge/mcpClient.ts";
 import { resolveBubbleDisplay } from "./mascotBubble.ts";
 
 export { resolveBubbleDisplay };
@@ -8,6 +8,7 @@ export interface MascotStageCallbacks {
   onInvestigate: (prompt: string) => void;
   onClearBugLock: () => void;
   onMascotClick?: (snapshot: PollSnapshot) => void;
+  loadSkinAtlas?: (skinId: string) => Promise<MascotAtlasBundle | null>;
 }
 
 function buildInvestigatePrompt(snapshot: PollSnapshot): string {
@@ -50,6 +51,29 @@ const SYNAPTIC_POSE_INDEX: Record<string, number> = {
   bug_lock: 7,
 };
 
+const SYNAPTIC_CLIP_NAME: Record<string, string> = {
+  idle: "idle",
+  read: "idle",
+  think: "think_orb",
+  code: "work_holo",
+  run: "work_holo",
+  harmonic_success: "success",
+  boop: "success",
+  alert: "error_alert",
+  bug_lock: "error_alert",
+};
+
+function isReducedMotionPreferred(): boolean {
+  try {
+    return (
+      typeof globalThis.matchMedia === "function" &&
+      globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  } catch {
+    return false;
+  }
+}
+
 export class MascotStage {
   public readonly leftWingEl: HTMLElement;
   public readonly rightWingEl: HTMLElement;
@@ -70,8 +94,17 @@ export class MascotStage {
   private latestSnapshot: PollSnapshot | null = null;
   private currentSkinSrc = "";
   private boopTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly callbacks: MascotStageCallbacks;
+  private readonly skinBundles = new Map<string, MascotAtlasBundle>();
+  private readonly skinFetchPending = new Set<string>();
+  private animTimer: ReturnType<typeof setInterval> | null = null;
+  private activeAnimKey = "";
+  private activeFrameIdx = 0;
+  private activeFrameCount = 1;
+  private activeFps = 8;
 
   constructor(container: HTMLElement, callbacks: MascotStageCallbacks) {
+    this.callbacks = callbacks;
     this.root = document.createElement("section");
     this.root.className = "mascot-card";
     this.root.setAttribute("aria-label", "Cockpit Orbital do Mascote Sináptico");
@@ -217,7 +250,11 @@ export class MascotStage {
     this.triggerEl.title = "Mascote Brainiact — clique para interagir";
     this.triggerEl.addEventListener("click", () => {
       this.triggerEl.dataset.boop = "true";
-      this.applyPoseIndex(SYNAPTIC_POSE_INDEX.boop);
+      if (this.latestSnapshot) {
+        this.syncVisualStage(this.latestSnapshot);
+      } else {
+        this.applyPoseIndex(SYNAPTIC_POSE_INDEX.boop);
+      }
       if (this.boopTimer !== null) {
         clearTimeout(this.boopTimer);
       }
@@ -225,9 +262,7 @@ export class MascotStage {
         delete this.triggerEl.dataset.boop;
         this.boopTimer = null;
         if (this.latestSnapshot) {
-          const curState = this.latestSnapshot.synaptic?.state || "idle";
-          const isErr = curState === "bug_lock" || Boolean(this.latestSnapshot.synaptic?.error_lock);
-          this.applyPoseIndex(isErr ? SYNAPTIC_POSE_INDEX.bug_lock : (SYNAPTIC_POSE_INDEX[curState] ?? 0));
+          this.syncVisualStage(this.latestSnapshot);
         }
       }, 640);
       if (this.latestSnapshot) {
@@ -306,11 +341,136 @@ export class MascotStage {
     container.append(this.root);
   }
 
-  private applyPoseIndex(poseIndex: number): void {
-    const safeIdx = Math.max(0, Math.min(7, poseIndex));
+  private applyPoseIndex(poseIndex: number, totalFrames = 8): void {
+    const safeTotal = Math.max(1, totalFrames);
+    const safeIdx = Math.max(0, Math.min(safeTotal - 1, poseIndex));
     this.poseAtlasEl.dataset.poseIndex = String(safeIdx);
-    const pct = (safeIdx / 7) * 100;
+    this.poseAtlasEl.style.backgroundSize = `${safeTotal * 100}% 100%`;
+    const pct = safeTotal > 1 ? (safeIdx / (safeTotal - 1)) * 100 : 0;
     this.poseAtlasEl.style.backgroundPosition = `${pct.toFixed(4)}% 0%`;
+  }
+
+  private stopAnimLoop(): void {
+    if (this.animTimer !== null) {
+      clearInterval(this.animTimer);
+      this.animTimer = null;
+    }
+    this.activeAnimKey = "";
+  }
+
+  private startOrSyncAnimLoop(
+    skinId: string,
+    clipName: string,
+    clip: MascotClipStrip,
+    fps: number,
+  ): void {
+    const frameCount = Math.max(1, Number(clip.frame_count) || 1);
+    const safeFps = Math.max(2, Math.min(24, Number(fps) || 8));
+    const animKey = `${skinId}::${clipName}::${frameCount}::${safeFps}`;
+
+    this.poseAtlasEl.dataset.clipName = clipName;
+    this.poseAtlasEl.style.backgroundImage = `url("${clip.atlas_uri}")`;
+
+    if (isReducedMotionPreferred() || frameCount <= 1) {
+      this.stopAnimLoop();
+      this.activeFrameCount = frameCount;
+      this.activeFrameIdx = 0;
+      this.applyPoseIndex(0, frameCount);
+      return;
+    }
+
+    if (this.activeAnimKey !== animKey) {
+      this.stopAnimLoop();
+      this.activeAnimKey = animKey;
+      this.activeFrameCount = frameCount;
+      this.activeFps = safeFps;
+      this.activeFrameIdx = 0;
+      this.applyPoseIndex(0, frameCount);
+      const intervalMs = Math.max(40, Math.round(1000 / this.activeFps));
+      this.animTimer = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) {
+          return;
+        }
+        this.activeFrameIdx = (this.activeFrameIdx + 1) % this.activeFrameCount;
+        this.applyPoseIndex(this.activeFrameIdx, this.activeFrameCount);
+      }, intervalMs);
+    }
+  }
+
+  private ensureSkinAtlasLoaded(skinId: string): void {
+    if (
+      !this.callbacks.loadSkinAtlas ||
+      this.skinBundles.has(skinId) ||
+      this.skinFetchPending.has(skinId)
+    ) {
+      return;
+    }
+    this.skinFetchPending.add(skinId);
+    void this.callbacks
+      .loadSkinAtlas(skinId)
+      .then((bundle) => {
+        this.skinFetchPending.delete(skinId);
+        if (bundle && bundle.ok && bundle.clips && Object.keys(bundle.clips).length > 0) {
+          this.skinBundles.set(skinId, bundle);
+          if (this.latestSnapshot) {
+            this.syncVisualStage(this.latestSnapshot);
+          }
+        }
+      })
+      .catch(() => {
+        this.skinFetchPending.delete(skinId);
+      });
+  }
+
+  private syncVisualStage(snapshot: PollSnapshot): void {
+    const skinMeta = getSkinAsset(snapshot.skin || snapshot.prefs?.skin);
+    const syn = snapshot.synaptic;
+    const state = syn?.state || "idle";
+    const isErrorLock = state === "bug_lock" || Boolean(syn?.error_lock);
+    const isBoop = this.triggerEl.dataset.boop === "true";
+
+    this.ensureSkinAtlasLoaded(skinMeta.id);
+
+    const bundle = this.skinBundles.get(skinMeta.id);
+    const targetState = isBoop ? "boop" : isErrorLock ? "bug_lock" : state;
+    const clipName = SYNAPTIC_CLIP_NAME[targetState] || "idle";
+    const animClip = bundle?.clips?.[clipName];
+
+    // If boop is active on a skin that has an 8-pose static atlas (cyber-crab), prefer Pose 7 (boop)
+    const preferStaticPoseBoop = isBoop && Boolean(skinMeta.poseAtlasSrc);
+
+    if (animClip && animClip.atlas_uri && !preferStaticPoseBoop) {
+      this.root.dataset.poseMode = "anim-strip";
+      this.spriteEl.hidden = true;
+      this.poseAtlasEl.hidden = false;
+      this.startOrSyncAnimLoop(skinMeta.id, clipName, animClip, bundle?.fps || 8);
+      return;
+    }
+
+    this.stopAnimLoop();
+    delete this.poseAtlasEl.dataset.clipName;
+
+    const hasAtlas = Boolean(skinMeta.poseAtlasSrc);
+    this.root.dataset.poseMode = hasAtlas ? "atlas" : "single";
+    this.spriteEl.hidden = hasAtlas;
+    this.poseAtlasEl.hidden = !hasAtlas;
+    if (hasAtlas && skinMeta.poseAtlasSrc) {
+      this.poseAtlasEl.style.backgroundImage = `url("${skinMeta.poseAtlasSrc}")`;
+      const poseIdx = isBoop
+        ? SYNAPTIC_POSE_INDEX.boop
+        : isErrorLock
+          ? SYNAPTIC_POSE_INDEX.bug_lock
+          : (SYNAPTIC_POSE_INDEX[state] ?? 0);
+      this.applyPoseIndex(poseIdx, 8);
+    }
+  }
+
+  destroy(): void {
+    this.stopAnimLoop();
+    if (this.boopTimer !== null) {
+      clearTimeout(this.boopTimer);
+      this.boopTimer = null;
+    }
   }
 
   update(snapshot: PollSnapshot): void {
@@ -326,19 +486,7 @@ export class MascotStage {
     const state = syn?.state || "idle";
     const isErrorLock = state === "bug_lock" || Boolean(syn?.error_lock);
 
-    const hasAtlas = Boolean(skinMeta.poseAtlasSrc);
-    this.root.dataset.poseMode = hasAtlas ? "atlas" : "single";
-    this.spriteEl.hidden = hasAtlas;
-    this.poseAtlasEl.hidden = !hasAtlas;
-    if (hasAtlas && skinMeta.poseAtlasSrc) {
-      this.poseAtlasEl.style.backgroundImage = `url("${skinMeta.poseAtlasSrc}")`;
-      if (this.triggerEl.dataset.boop !== "true") {
-        const poseIdx = isErrorLock
-          ? SYNAPTIC_POSE_INDEX.bug_lock
-          : (SYNAPTIC_POSE_INDEX[state] ?? 0);
-        this.applyPoseIndex(poseIdx);
-      }
-    }
+    this.syncVisualStage(snapshot);
 
     this.root.dataset.skin = skinMeta.id;
     this.root.dataset.hudMode = skinMeta.id === "cyber-crab" ? "hex-matrix" : "command-deck";

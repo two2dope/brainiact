@@ -1,0 +1,118 @@
+{
+  "skin": "industrial",
+  "label": "Industrial",
+  "frame_size": 160,
+  "fps": 8.0,
+  "quality": 76,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "note": "Respiração suave e prontidão",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "anim_file": "idle-anim.webp",
+      "atlas_bytes": 69312,
+      "anim_bytes": 88730,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        290,
+        19,
+        996,
+        725
+      ],
+      "source_video": "industrial__idle__r1_09.mp4"
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "note": "Projeção de código holográfico",
+      "start_sec": 0.4,
+      "duration_sec": 1.75,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "anim_file": "work_holo-anim.webp",
+      "atlas_bytes": 62342,
+      "anim_bytes": 84436,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        144,
+        -139,
+        1141,
+        858
+      ],
+      "source_video": "industrial__work_holo__r1_35.mp4"
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "note": "Orbe de energia em órbita",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "anim_file": "think_orb-anim.webp",
+      "atlas_bytes": 72324,
+      "anim_bytes": 91526,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        326,
+        24,
+        1055,
+        753
+      ],
+      "source_video": "industrial__think_orb__r1_24.mp4"
+    },
+    "success": {
+      "label": "Success / Yay",
+      "note": "Pinças erguidas em vitória",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "anim_file": "success-anim.webp",
+      "atlas_bytes": 47432,
+      "anim_bytes": 66136,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        88,
+        -188,
+        1217,
+        941
+      ],
+      "source_video": "industrial__success__r1_20.mp4"
+    },
+    "error_alert": {
+      "label": "Alert / Guard",
+      "note": "Postura de guarda em alerta",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "error_alert.webp",
+      "anim_file": "error_alert-anim.webp",
+      "atlas_bytes": 60560,
+      "anim_bytes": 82494,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        220,
+        -43,
+        1078,
+        815
+      ],
+      "source_video": "industrial__error_alert__r2_06.mp4"
+    }
+  },
+  "totals": {
+    "atlas_bytes": 311970,
+    "anim_bytes": 413322
+  }
+}

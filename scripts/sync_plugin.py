@@ -22,6 +22,7 @@ _RUNTIME_ROOT_FILES: tuple[str, ...] = (
 )
 
 _RUNTIME_DIRS: tuple[str, ...] = (
+    "assets/spritesheets",
     "core",
     "hooks",
     "server",

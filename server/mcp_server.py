@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import json
 import os
@@ -219,6 +220,18 @@ _TOOLS: list[dict[str, Any]] = [
                 "dry_run": {"type": "boolean"},
             },
             "required": ["path"],
+            "additionalProperties": False,
+        },
+        "_meta": _APP_ONLY_META,
+    },
+    {
+        "name": "app_get_mascot_atlas",
+        "description": "Carrega sob demanda as tiras de animação 8 fps (WebP base64) da skin ativa.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skin": {"type": "string"},
+            },
             "additionalProperties": False,
         },
         "_meta": _APP_ONLY_META,
@@ -494,6 +507,74 @@ def _tool_app_open_folder(args: dict[str, Any], store: StateStore, data_dir: Pat
     return _tool_ok({"ok": True, "path": normalize_path(resolved), "dry_run": dry_run})
 
 
+_VALID_MASCOT_SKINS: frozenset[str] = frozenset(
+    {
+        "brainiact-neon",
+        "aero-glass",
+        "milspec-radar",
+        "obsidian-gold",
+        "industrial",
+        "cyber-crab",
+    }
+)
+
+
+def _tool_app_get_mascot_atlas(args: dict[str, Any], store: StateStore, data_dir: Path) -> dict[str, Any]:
+    raw_skin = _opt_str(args.get("skin"))
+    if not raw_skin:
+        sid = store.get_active_session_id()
+        sess = store.load_session(sid) if sid else {}
+        raw_skin = _opt_str(sess.get("skin")) or _opt_str(store.load_prefs().get("skin")) or "brainiact-neon"
+    skin = raw_skin if raw_skin in _VALID_MASCOT_SKINS else "brainiact-neon"
+
+    candidates = [
+        _PLUGIN_ROOT / "assets" / "spritesheets" / skin,
+        _PLUGIN_ROOT / "ar-board" / "spritesheets" / skin,
+    ]
+    skin_dir: Path | None = None
+    for cand in candidates:
+        if (cand / "manifest.json").is_file():
+            skin_dir = cand
+            break
+
+    if skin_dir is None:
+        return _tool_ok({"ok": False, "skin": skin, "fps": 8, "frame_size": 160, "clips": {}})
+
+    try:
+        manifest = json.loads((skin_dir / "manifest.json").read_text(encoding="utf-8"))
+    except Exception as exc:
+        return _tool_error(f"Falha ao ler manifest de spritesheet ({skin}): {exc}")
+
+    clips_out: dict[str, dict[str, Any]] = {}
+    for clip_name, cmeta in (manifest.get("clips") or {}).items():
+        if not isinstance(cmeta, dict):
+            continue
+        atlas_file = str(cmeta.get("atlas_file") or f"{clip_name}.webp")
+        atlas_path = skin_dir / atlas_file
+        if not atlas_path.is_file():
+            continue
+        try:
+            raw_bytes = atlas_path.read_bytes()
+        except OSError:
+            continue
+        b64 = base64.b64encode(raw_bytes).decode("ascii")
+        clips_out[clip_name] = {
+            "frame_count": int(cmeta.get("frame_count", 1)),
+            "frame_size": int(cmeta.get("frame_size", manifest.get("frame_size", 160))),
+            "atlas_uri": f"data:image/webp;base64,{b64}",
+        }
+
+    return _tool_ok(
+        {
+            "ok": True,
+            "skin": skin,
+            "fps": float(manifest.get("fps", 8.0)),
+            "frame_size": int(manifest.get("frame_size", 160)),
+            "clips": clips_out,
+        }
+    )
+
+
 _TOOL_HANDLERS: dict[str, Callable[[dict[str, Any], StateStore, Path], dict[str, Any]]] = {
     "open_brainiact": _tool_open_brainiact,
     "app_poll_state": _tool_app_poll_state,
@@ -506,6 +587,7 @@ _TOOL_HANDLERS: dict[str, Callable[[dict[str, Any], StateStore, Path], dict[str,
     "app_capture_note": _tool_app_capture_note,
     "app_read_cola": _tool_app_read_cola,
     "app_open_folder": _tool_app_open_folder,
+    "app_get_mascot_atlas": _tool_app_get_mascot_atlas,
 }
 
 

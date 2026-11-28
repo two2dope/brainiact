@@ -1,0 +1,43 @@
+{
+  "skin": "industrial",
+  "label": "Industrial",
+  "frame_size": 160,
+  "fps": 8.0,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "atlas_bytes": 69312
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "atlas_bytes": 62342
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "atlas_bytes": 72324
+    },
+    "success": {
+      "label": "Success / Yay",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "atlas_bytes": 47432
+    },
+    "error_alert": {
+      "label": "Alert / Guard",
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "error_alert.webp",
+      "atlas_bytes": 60560
+    }
+  }
+}

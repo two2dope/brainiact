@@ -161,9 +161,10 @@ class TestMCPServer(unittest.TestCase):
                 "app_capture_note",
                 "app_read_cola",
                 "app_open_folder",
+                "app_get_mascot_atlas",
             }
             app_tools = [t for t in tools if t["name"] != "open_brainiact"]
-            self.assertEqual(len(app_tools), 10)
+            self.assertEqual(len(app_tools), 11)
             self.assertEqual({t["name"] for t in app_tools}, expected_app_tools)
             for t in app_tools:
                 self.assertEqual(t["_meta"], {"ui": {"visibility": ["app"]}})
@@ -443,6 +444,16 @@ class TestMCPServer(unittest.TestCase):
             self.assertLessEqual(len(huge_open["structuredContent"]["last_error"]), 8192)
             self.assertLessEqual(len(huge_open["structuredContent"]["last_cmd"]), 2048)
 
+            # app_get_mascot_atlas loads on-demand animated strips for a skin
+            atlas_res = call_tool("app_get_mascot_atlas", {"skin": "brainiact-neon"})
+            self.assertFalse(atlas_res.get("isError", False))
+            atlas_sc = atlas_res["structuredContent"]
+            self.assertEqual(atlas_sc["skin"], "brainiact-neon")
+            self.assertIn("clips", atlas_sc)
+            if atlas_sc["ok"]:
+                self.assertIn("idle", atlas_sc["clips"])
+                self.assertTrue(atlas_sc["clips"]["idle"]["atlas_uri"].startswith("data:image/webp;base64,"))
+
             # Unknown method / unknown tool return JSON-RPC errors
             unknown_method = handle_jsonrpc_message(
                 {"jsonrpc": "2.0", "id": 999, "method": "does/not/exist"},
@@ -514,7 +525,7 @@ class TestMCPServer(unittest.TestCase):
             parsed = [json.loads(line) for line in lines]
             self.assertEqual([item["id"] for item in parsed], [1, 2, 3, 4])
             self.assertEqual(parsed[0]["result"]["serverInfo"]["name"], "brainiact")
-            self.assertEqual(len(parsed[1]["result"]["tools"]), 11)
+            self.assertEqual(len(parsed[1]["result"]["tools"]), 12)
             self.assertIn("synaptic", parsed[2]["result"]["structuredContent"])
             self.assertTrue(parsed[3]["result"]["structuredContent"]["changed"])
 

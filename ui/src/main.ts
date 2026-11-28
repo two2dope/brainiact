@@ -132,6 +132,7 @@ function bootstrap(): void {
       const label = snapshot.synaptic?.label || "STANDBY CÓSMICO";
       client.notifyToast(`${skinMeta.name} · ${label}`);
     },
+    loadSkinAtlas: (skinId) => client.getMascotAtlas(skinId),
   });
 
   const fleetStrip = new FleetStrip(hudColumn);
@@ -358,6 +359,7 @@ function bootstrap(): void {
 
   window.addEventListener("pagehide", () => {
     client.stopPolling();
+    mascotStage.destroy();
     fleetStrip.destroy();
     gaugesGrid.destroy();
     timerTab.destroy();

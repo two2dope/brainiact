@@ -1,0 +1,97 @@
+{
+  "skin": "aero-glass",
+  "label": "Aero Glass",
+  "frame_size": 160,
+  "fps": 8.0,
+  "quality": 76,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "note": "Respiração suave e prontidão",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "anim_file": "idle-anim.webp",
+      "atlas_bytes": 59550,
+      "anim_bytes": 83048,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        144,
+        -128,
+        1150,
+        878
+      ],
+      "source_video": "aero-glass__idle__r3_00.mp4"
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "note": "Projeção de código holográfico",
+      "start_sec": 0.4,
+      "duration_sec": 1.75,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "anim_file": "work_holo-anim.webp",
+      "atlas_bytes": 66388,
+      "anim_bytes": 87050,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        218,
+        -64,
+        1070,
+        788
+      ],
+      "source_video": "aero-glass__work_holo__r1_37.mp4"
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "note": "Orbe de energia em órbita",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "anim_file": "think_orb-anim.webp",
+      "atlas_bytes": 56506,
+      "anim_bytes": 79202,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        256,
+        -74,
+        1161,
+        831
+      ],
+      "source_video": "aero-glass__think_orb__r1_16.mp4"
+    },
+    "success": {
+      "label": "Success / Yay",
+      "note": "Pinças erguidas em vitória",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "anim_file": "success-anim.webp",
+      "atlas_bytes": 45948,
+      "anim_bytes": 64534,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        78,
+        -190,
+        1223,
+        955
+      ],
+      "source_video": "aero-glass__success__r2_10.mp4"
+    }
+  },
+  "totals": {
+    "atlas_bytes": 228392,
+    "anim_bytes": 313834
+  }
+}

@@ -1587,6 +1587,10 @@ textarea:focus-visible,
   background-position: 0% 0%;
 }
 
+.mascot-card[data-pose-mode="anim-strip"] .mascot-pose-atlas {
+  animation: none;
+}
+
 [data-synaptic="think"] .mascot-sprite {
   animation: br-think-sway 2.4s ease-in-out infinite;
 }

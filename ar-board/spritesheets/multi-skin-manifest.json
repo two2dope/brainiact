@@ -1,0 +1,678 @@
+{
+  "frame_size": 160,
+  "fps": 8.0,
+  "quality": 76,
+  "clip_count": 28,
+  "skins": {
+    "brainiact-neon": {
+      "skin": "brainiact-neon",
+      "label": "Brainiact Neon",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 81578,
+          "anim_bytes": 100666,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            332,
+            66,
+            949,
+            683
+          ],
+          "source_video": "brainiact-neon__idle__r1_06.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 67972,
+          "anim_bytes": 88484,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            80,
+            -204,
+            1226,
+            942
+          ],
+          "source_video": "brainiact-neon__work_holo__r1_34.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 53148,
+          "anim_bytes": 71574,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            180,
+            -110,
+            1186,
+            896
+          ],
+          "source_video": "brainiact-neon__think_orb__r1_15.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 54028,
+          "anim_bytes": 72548,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            152,
+            -110,
+            1154,
+            892
+          ],
+          "source_video": "brainiact-neon__success__r2_09.mp4"
+        },
+        "error_alert": {
+          "label": "Alert / Guard",
+          "note": "Postura de guarda em alerta",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "error_alert.webp",
+          "anim_file": "error_alert-anim.webp",
+          "atlas_bytes": 50252,
+          "anim_bytes": 75932,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            72,
+            -212,
+            1217,
+            933
+          ],
+          "source_video": "brainiact-neon__error_alert__r3_05.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 306978,
+        "anim_bytes": 409204
+      }
+    },
+    "obsidian-gold": {
+      "skin": "obsidian-gold",
+      "label": "Obsidian Gold",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 72982,
+          "anim_bytes": 92550,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            326,
+            46,
+            983,
+            703
+          ],
+          "source_video": "obsidian-gold__idle__r2_02.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 60994,
+          "anim_bytes": 88446,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            126,
+            -152,
+            1175,
+            897
+          ],
+          "source_video": "obsidian-gold__work_holo__r3_09.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 60360,
+          "anim_bytes": 83832,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            282,
+            -22,
+            1069,
+            765
+          ],
+          "source_video": "obsidian-gold__think_orb__r1_12.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 61514,
+          "anim_bytes": 82388,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            172,
+            -80,
+            1127,
+            875
+          ],
+          "source_video": "obsidian-gold__success__r3_07.mp4"
+        },
+        "error_alert": {
+          "label": "Alert / Guard",
+          "note": "Postura de guarda em alerta",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "error_alert.webp",
+          "anim_file": "error_alert-anim.webp",
+          "atlas_bytes": 55760,
+          "anim_bytes": 85366,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            202,
+            -76,
+            1087,
+            809
+          ],
+          "source_video": "obsidian-gold__error_alert__r3_04.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 311610,
+        "anim_bytes": 432582
+      }
+    },
+    "milspec-radar": {
+      "skin": "milspec-radar",
+      "label": "Milspec Radar",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 93330,
+          "anim_bytes": 124494,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            307,
+            39,
+            978,
+            710
+          ],
+          "source_video": "milspec-radar__idle__r1_08.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 64744,
+          "anim_bytes": 97128,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            195,
+            -80,
+            1107,
+            832
+          ],
+          "source_video": "milspec-radar__work_holo__r3_10.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 64678,
+          "anim_bytes": 89150,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            218,
+            -122,
+            1118,
+            778
+          ],
+          "source_video": "milspec-radar__think_orb__r1_36.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 52600,
+          "anim_bytes": 74796,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            168,
+            -72,
+            1136,
+            896
+          ],
+          "source_video": "milspec-radar__success__r3_02.mp4"
+        },
+        "error_alert": {
+          "label": "Alert / Guard",
+          "note": "Postura de guarda em alerta",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "error_alert.webp",
+          "anim_file": "error_alert-anim.webp",
+          "atlas_bytes": 43382,
+          "anim_bytes": 76752,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            162,
+            -106,
+            1137,
+            869
+          ],
+          "source_video": "milspec-radar__error_alert__r3_03.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 318734,
+        "anim_bytes": 462320
+      }
+    },
+    "industrial": {
+      "skin": "industrial",
+      "label": "Industrial",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 69312,
+          "anim_bytes": 88730,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            290,
+            19,
+            996,
+            725
+          ],
+          "source_video": "industrial__idle__r1_09.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 62342,
+          "anim_bytes": 84436,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            144,
+            -139,
+            1141,
+            858
+          ],
+          "source_video": "industrial__work_holo__r1_35.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 72324,
+          "anim_bytes": 91526,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            326,
+            24,
+            1055,
+            753
+          ],
+          "source_video": "industrial__think_orb__r1_24.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 47432,
+          "anim_bytes": 66136,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            88,
+            -188,
+            1217,
+            941
+          ],
+          "source_video": "industrial__success__r1_20.mp4"
+        },
+        "error_alert": {
+          "label": "Alert / Guard",
+          "note": "Postura de guarda em alerta",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "error_alert.webp",
+          "anim_file": "error_alert-anim.webp",
+          "atlas_bytes": 60560,
+          "anim_bytes": 82494,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            220,
+            -43,
+            1078,
+            815
+          ],
+          "source_video": "industrial__error_alert__r2_06.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 311970,
+        "anim_bytes": 413322
+      }
+    },
+    "aero-glass": {
+      "skin": "aero-glass",
+      "label": "Aero Glass",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 59550,
+          "anim_bytes": 83048,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            144,
+            -128,
+            1150,
+            878
+          ],
+          "source_video": "aero-glass__idle__r3_00.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 66388,
+          "anim_bytes": 87050,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            218,
+            -64,
+            1070,
+            788
+          ],
+          "source_video": "aero-glass__work_holo__r1_37.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 56506,
+          "anim_bytes": 79202,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            256,
+            -74,
+            1161,
+            831
+          ],
+          "source_video": "aero-glass__think_orb__r1_16.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 45948,
+          "anim_bytes": 64534,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            78,
+            -190,
+            1223,
+            955
+          ],
+          "source_video": "aero-glass__success__r2_10.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 228392,
+        "anim_bytes": 313834
+      }
+    },
+    "cyber-crab": {
+      "skin": "cyber-crab",
+      "label": "Cyber Crab",
+      "frame_size": 160,
+      "fps": 8.0,
+      "quality": 76,
+      "clips": {
+        "idle": {
+          "label": "Idle / Respira",
+          "note": "Respiração suave e prontidão",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "idle.webp",
+          "anim_file": "idle-anim.webp",
+          "atlas_bytes": 61352,
+          "anim_bytes": 83570,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            172,
+            -96,
+            1133,
+            865
+          ],
+          "source_video": "cyber-crab__idle__r2_crab_01.mp4"
+        },
+        "work_holo": {
+          "label": "Working / Holo",
+          "note": "Projeção de código holográfico",
+          "start_sec": 0.4,
+          "duration_sec": 1.75,
+          "frame_count": 14,
+          "frame_size": 160,
+          "atlas_file": "work_holo.webp",
+          "anim_file": "work_holo-anim.webp",
+          "atlas_bytes": 75796,
+          "anim_bytes": 107348,
+          "width": 2240,
+          "height": 160,
+          "bbox": [
+            154,
+            -117,
+            1160,
+            889
+          ],
+          "source_video": "cyber-crab__work_holo__r2_crab_03.mp4"
+        },
+        "think_orb": {
+          "label": "Think / Orbe",
+          "note": "Orbe de energia em órbita",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "think_orb.webp",
+          "anim_file": "think_orb-anim.webp",
+          "atlas_bytes": 63088,
+          "anim_bytes": 81904,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            245,
+            -21,
+            1041,
+            775
+          ],
+          "source_video": "cyber-crab__think_orb__r2_crab_02.mp4"
+        },
+        "success": {
+          "label": "Success / Yay",
+          "note": "Pinças erguidas em vitória",
+          "start_sec": 0.4,
+          "duration_sec": 1.5,
+          "frame_count": 12,
+          "frame_size": 160,
+          "atlas_file": "success.webp",
+          "anim_file": "success-anim.webp",
+          "atlas_bytes": 63148,
+          "anim_bytes": 81192,
+          "width": 1920,
+          "height": 160,
+          "bbox": [
+            169,
+            -92,
+            1113,
+            852
+          ],
+          "source_video": "cyber-crab__success__r2_crab_00.mp4"
+        }
+      },
+      "totals": {
+        "atlas_bytes": 263384,
+        "anim_bytes": 354014
+      }
+    }
+  },
+  "totals": {
+    "atlas_bytes": 1741068,
+    "anim_bytes": 2385276
+  }
+}

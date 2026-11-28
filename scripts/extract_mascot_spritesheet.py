@@ -68,37 +68,155 @@ def chroma_key_and_despill(
     high_excess: float = 28.0,
     spill_tol: float = 8.0,
     min_component_area: int = 45,
+    skin_id: str = "",
+    preserve_dome: bool = True,
 ) -> Image.Image:
-    """Remove studio green background, strip speckles, and despill edge pixels."""
+    """Remove studio green background, suppress green floor contact shadows, preserve translucent
+    glass dome via convex hull / topological enclosure + background color unmixing, and despill edges.
+    """
     if rgba.ndim != 3 or rgba.shape[2] not in (3, 4):
         raise ValueError(f"Expected HxWx3 or HxWx4 array, got shape {rgba.shape}")
 
     arr = rgba.astype(np.uint8, copy=False)
     rgb = arr[:, :, :3]
+    h, w, _ = rgb.shape
     base_alpha = (
         arr[:, :, 3].astype(np.float32) / 255.0
         if arr.shape[2] == 4
-        else np.ones(rgb.shape[:2], dtype=np.float32)
+        else np.ones((h, w), dtype=np.float32)
     )
+
+    f_rgb = rgb.astype(np.float32)
+    r = f_rgb[:, :, 0]
+    g = f_rgb[:, :, 1]
+    b = f_rgb[:, :, 2]
+
+    # 1. Row-wise background profile sampled from left/right outer margins (handles studio wall-floor horizon)
+    margin_w = max(4, min(w // 4, int(w * 0.08)))
+    left_band = np.median(f_rgb[:, :margin_w, :], axis=1)
+    right_band = np.median(f_rgb[:, w - margin_w :, :], axis=1)
+    t_x = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :, None]
+    bg_field = (1.0 - t_x) * left_band[:, None, :] + t_x * right_band[:, None, :]
+    bg_g = bg_field[:, :, 1]
+    dist_to_bg = np.linalg.norm(f_rgb - bg_field, axis=2)
 
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     hue = hsv[:, :, 0]
     sat = hsv[:, :, 1]
     val = hsv[:, :, 2]
 
-    r = rgb[:, :, 0].astype(np.float32)
-    g = rgb[:, :, 1].astype(np.float32)
-    b = rgb[:, :, 2].astype(np.float32)
-
-    green_excess = g - np.maximum(r, b)
+    max_rb = np.maximum(r, b)
+    green_excess = g - max_rb
+    green_ratio = g / np.maximum(1.0, max_rb)
     in_green_hue = (hue >= hue_min) & (hue <= hue_max) & (sat >= min_sat) & (val >= min_val)
 
-    # Smooth alpha transition inside green-screen hue band using green excess ramp.
-    ramp = np.clip((green_excess - low_excess) / max(1.0, high_excess - low_excess), 0.0, 1.0)
-    fg_alpha = np.where(in_green_hue & (green_excess > low_excess), 1.0 - ramp, 1.0)
+    is_emerald_skin = skin_id == "milspec-radar"
+    is_cyber_crab = skin_id == "cyber-crab"
+    is_industrial = skin_id == "industrial"
+
+    if is_cyber_crab:
+        bg_sim = (dist_to_bg < 48.0) & (green_ratio > 1.24) & (g > r * 1.28)
+        pure_green = (green_ratio > 1.38) & (green_excess > 24.0)
+        in_green = in_green_hue & (bg_sim | pure_green)
+        ramp = np.clip((green_excess - 16.0) / 22.0, 0.0, 1.0)
+        fg_alpha = np.where(in_green, 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (green_ratio > 1.28) & (g < bg_g * 0.88) & (g > r * 1.35) & (max_rb < 62.0) & (dist_to_bg < 55.0)
+        fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
+    elif is_industrial:
+        bg_sim = (dist_to_bg < 46.0) & (green_ratio > 1.22)
+        pure_green = (green_ratio > 1.32) & (green_excess > 18.0)
+        in_green = in_green_hue & (bg_sim | pure_green)
+        ramp = np.clip((green_excess - 12.0) / 22.0, 0.0, 1.0)
+        fg_alpha = np.where(in_green, 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (green_ratio > 1.22) & (g < bg_g * 0.88) & (g > r * 1.28) & (max_rb < 64.0) & (dist_to_bg < 55.0)
+        fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
+    elif is_emerald_skin:
+        ramp = np.clip((green_excess - 10.0) / 18.0, 0.0, 1.0)
+        in_green = in_green_hue & (green_ratio > 1.20) & (green_excess > 10.0)
+        fg_alpha = np.where(in_green, 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (green_ratio > 1.16) & (g < bg_g * 0.90) & (g > r * 1.22) & (max_rb < 65.0)
+        fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
+    else:
+        ramp = np.clip((green_excess - low_excess) / max(1.0, high_excess - low_excess), 0.0, 1.0)
+        fg_alpha = np.where(in_green_hue & (green_excess > low_excess), 1.0 - ramp, 1.0).astype(np.float32)
+        shadow_mask = (green_ratio > 1.15) & (g < bg_g * 0.90) & (g > r * 1.22) & (max_rb < 72.0)
+        fg_alpha = np.where(shadow_mask, 0.0, fg_alpha)
+
     fg_alpha *= base_alpha
 
-    # Clean tiny disconnected noise specks while preserving floating stars/orbs >= min_component_area.
+    # 2. Translucent Glass Dome Preservation (for the 5 Brain-Crab skins)
+    if preserve_dome and not is_cyber_crab and h >= 120 and w >= 120:
+        if is_emerald_skin:
+            # Topological enclosure of dark gunmetal dome rim + chassis
+            dark_rim_and_body = ((g < bg_g - 16.0) | (fg_alpha > 0.55)).astype(np.uint8)
+            closed = cv2.morphologyEx(dark_rim_and_body, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8), iterations=1)
+            ff_inv = (1 - closed).astype(np.uint8)
+            ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
+            for sx in (2, w // 2, w - 3):
+                for sy in (2, h // 2, h - 3):
+                    if ff_inv[sy, sx] == 1 and ff_mask[sy + 1, sx + 1] == 0:
+                        cv2.floodFill(ff_inv, ff_mask, (sx, sy), 2)
+            ext_bg = ff_mask[1:-1, 1:-1] > 0
+            enclosed_dome = ~ext_bg
+            enclosed_dome[int(h * 0.60) :, :] = False
+            fg_alpha = np.where(enclosed_dome, 1.0, fg_alpha)
+
+            # Eye-anchored fallback when an R1 clip has a thin top dome rim (fill_ratio < 0.35)
+            eye_cand = ((r > 155.0) & (g > 75.0) & (b < 100.0) & (r > g * 1.15) & (r > b * 1.8)).astype(np.uint8)
+            num_e, lbl_e, stats_e, centroids_e = cv2.connectedComponentsWithStats(eye_cand, connectivity=8)
+            eye_xs: list[int] = []
+            eye_ys: list[int] = []
+            for idx_e in range(1, num_e):
+                area_e = stats_e[idx_e, cv2.CC_STAT_AREA]
+                cx_e, cy_e = centroids_e[idx_e]
+                if 8 <= area_e <= 850 and (w * 0.25) <= cx_e <= (w * 0.75) and (h * 0.25) <= cy_e <= (h * 0.70):
+                    ys_i, xs_i = np.where(lbl_e == idx_e)
+                    eye_xs.extend(xs_i.tolist())
+                    eye_ys.extend(ys_i.tolist())
+            if len(eye_xs) >= 15:
+                ex0, ex1 = int(np.percentile(eye_xs, 2)), int(np.percentile(eye_xs, 98))
+                ey_mid = int(round(np.median(eye_ys)))
+                eye_span = max(30, ex1 - ex0)
+                cx_eyes = int(round(0.5 * (ex0 + ex1)))
+                top_y0 = max(0, int(round(ey_mid - 1.1 * eye_span)))
+                top_y1 = max(1, int(round(ey_mid - 0.2 * eye_span)))
+                box_area = max(1, (top_y1 - top_y0) * eye_span)
+                enc_count = int(
+                    np.count_nonzero(
+                        enclosed_dome[top_y0:top_y1, max(0, cx_eyes - eye_span // 2) : min(w, cx_eyes + eye_span // 2)]
+                    )
+                )
+                if (enc_count / box_area) < 0.35:
+                    dome_cap = np.zeros((h, w), dtype=np.uint8)
+                    cv2.ellipse(
+                        dome_cap,
+                        (cx_eyes, int(round(ey_mid - 0.56 * eye_span))),
+                        (int(round(eye_span * 0.65)), int(round(eye_span * 0.68))),
+                        0,
+                        0,
+                        360,
+                        1,
+                        -1,
+                    )
+                    dome_cap[int(round(ey_mid + 0.04 * eye_span)) :, :] = 0
+                    dome_f = cv2.GaussianBlur(dome_cap.astype(np.float32), (5, 5), 1.0)
+                    fg_alpha = np.maximum(fg_alpha, dome_f * 0.94)
+        else:
+            # Convex hull of upper solid foreground restores translucent glass dome alpha floor (0.86)
+            solid_fg = (fg_alpha > 0.45).astype(np.uint8)
+            ys, xs = np.where(solid_fg > 0)
+            if xs.size > 100:
+                y_min, y_max = int(ys.min()), int(ys.max())
+                y_mid = y_min + int((y_max - y_min) * 0.56)
+                upper_pts = np.column_stack([xs[ys <= y_mid], ys[ys <= y_mid]])
+                if len(upper_pts) >= 12:
+                    hull = cv2.convexHull(upper_pts)
+                    hull_mask = np.zeros((h, w), dtype=np.uint8)
+                    cv2.fillConvexPoly(hull_mask, hull, 1)
+                    in_dome = (hull_mask > 0) & (fg_alpha > 0.12)
+                    fg_alpha = np.where(in_dome, np.maximum(fg_alpha, 0.86), fg_alpha)
+
+    # 3. Clean tiny disconnected noise specks while preserving floating stars/orbs >= min_component_area.
     binary_fg = (fg_alpha > 0.15).astype(np.uint8)
     if min_component_area > 1 and np.any(binary_fg):
         num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(binary_fg, connectivity=8)
@@ -108,23 +226,28 @@ def chroma_key_and_despill(
             keep[0] = False
             fg_alpha = np.where(keep[labels], fg_alpha, 0.0)
 
-    # Trim faint 1px translucent outer fringe only on low-alpha edges.
+    # 4. Background Color Unmixing on semi-transparent glass/edge pixels + outer rim despill
+    a_safe = np.clip(fg_alpha, 0.25, 1.0)[:, :, None]
+    unmixed = (f_rgb - (1.0 - fg_alpha[:, :, None]) * bg_field) / a_safe
+    semi = (fg_alpha > 0.05) & (fg_alpha < 0.96)
+    out_rgb = np.where(semi[:, :, None], unmixed, f_rgb)
+
     binary_fg = (fg_alpha > 0.25).astype(np.uint8)
     kernel = np.ones((3, 3), dtype=np.uint8)
     dilated_bg = cv2.dilate((1 - binary_fg).astype(np.uint8), kernel, iterations=2) > 0
-    edge_band = dilated_bg | (fg_alpha < 0.98)
+    edge_band = dilated_bg if is_emerald_skin else (dilated_bg | (fg_alpha < 0.98))
 
-    # Despill ONLY near matte edges or soft transitions so opaque interior greens/cyans stay intact.
-    g_out = g.copy()
-    r_out = r.copy()
-    b_out = b.copy()
+    r_out = out_rgb[:, :, 0]
+    g_out = out_rgb[:, :, 1]
+    b_out = out_rgb[:, :, 2]
 
-    limit = 0.5 * (r + b) + spill_tol
-    spill_mask = edge_band & (g > limit)
+    # Protect bright cyan holographic projections from despill
+    is_cyan_holo = (b_out >= g_out * 0.85) & (b_out > r_out * 1.25)
+    limit = 0.5 * (r_out + b_out) + spill_tol
+    spill_mask = edge_band & (~is_cyan_holo) & (g_out > limit)
     g_out = np.where(spill_mask, limit, g_out)
 
-    # Neutralize dark/semi-transparent edge fringe toward foreground luminance instead of green screen.
-    soft_edge = (fg_alpha > 0.01) & (fg_alpha < 0.85) & (g_out > np.maximum(r_out, b_out))
+    soft_edge = (fg_alpha > 0.01) & (fg_alpha < 0.85) & (~is_cyan_holo) & (g_out > np.maximum(r_out, b_out))
     g_out = np.where(soft_edge, np.minimum(g_out, 0.5 * (r_out + b_out)), g_out)
 
     out_rgba = np.stack(
@@ -247,7 +370,12 @@ def build_strip_atlas(
     return atlas
 
 
-def _read_video_clip_frames(video_path: Path, spec: ClipSpec, fps: float) -> list[Image.Image]:
+def _read_video_clip_frames(
+    video_path: Path,
+    spec: ClipSpec,
+    fps: float,
+    skin_id: str = "",
+) -> list[Image.Image]:
     """Sample frames from video_path across [start_sec, start_sec + duration_sec) at target fps."""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
@@ -270,7 +398,7 @@ def _read_video_clip_frames(video_path: Path, spec: ClipSpec, fps: float) -> lis
             if not ok or bgr is None:
                 break
             rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            out_frames.append(chroma_key_and_despill(rgb))
+            out_frames.append(chroma_key_and_despill(rgb, skin_id=skin_id))
 
         if not out_frames:
             raise RuntimeError(f"No frames extracted for clip '{spec.name}' at {spec.start_sec}s")

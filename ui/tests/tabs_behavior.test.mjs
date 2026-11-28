@@ -1807,3 +1807,68 @@ test("V1.3 GaugesGrid renders MOD_01..04, 6 step segments, terminal pill, 8 sync
     globalThis.document = prevDoc;
   }
 });
+
+test("V1.3 MascotStage loads on-demand animated strips via loadSkinAtlas and steps 8 FPS frames with fallback", async () => {
+  const prevDoc = globalThis.document;
+  const stubDoc = createDomStub();
+  globalThis.document = stubDoc;
+
+  try {
+    const container = stubDoc.createElement("div");
+    const requestedSkins = [];
+    const stage = new MascotStage(container, {
+      onInvestigate() {},
+      onClearBugLock() {},
+      async loadSkinAtlas(skinId) {
+        requestedSkins.push(skinId);
+        return {
+          ok: true,
+          skin: skinId,
+          fps: 20,
+          frame_size: 160,
+          clips: {
+            idle: { frame_count: 4, frame_size: 160, atlas_uri: "data:image/webp;base64,IDLE_STRIP" },
+            work_holo: { frame_count: 4, frame_size: 160, atlas_uri: "data:image/webp;base64,WORK_STRIP" },
+            think_orb: { frame_count: 4, frame_size: 160, atlas_uri: "data:image/webp;base64,THINK_STRIP" },
+            success: { frame_count: 4, frame_size: 160, atlas_uri: "data:image/webp;base64,SUCCESS_STRIP" },
+          },
+        };
+      },
+    });
+
+    const baseSnap = makeTabSnapshot({
+      skin: "brainiact-neon",
+      synaptic: { state: "code", color: "#00f0ff", pulse_hz: 1.5, label: "CODE", detail: "", tool: "edit_file", target: "main.ts", error_lock: false },
+    });
+
+    stage.update(baseSnap);
+    await new Promise((r) => setTimeout(r, 85));
+
+    const card = container.querySelector(".mascot-card");
+    const poseAtlas = container.querySelector(".mascot-pose-atlas");
+    const sprite = container.querySelector(".mascot-sprite");
+
+    assert.deepEqual(requestedSkins, ["brainiact-neon"]);
+    assert.equal(card.dataset.poseMode, "anim-strip");
+    assert.equal(sprite.hidden, true);
+    assert.equal(poseAtlas.hidden, false);
+    assert.equal(poseAtlas.dataset.clipName, "work_holo");
+    assert.equal(poseAtlas.style.backgroundSize, "400% 100%");
+    assert.ok(Number(poseAtlas.dataset.poseIndex) >= 1, "Expected frame index to advance on interval tick");
+
+    // When a clip is missing (e.g. error_alert not in mock bundle), cyber-crab falls back to 8-pose static atlas Pose 7
+    stage.update({
+      ...baseSnap,
+      skin: "cyber-crab",
+      synaptic: { ...baseSnap.synaptic, state: "bug_lock", error_lock: true, label: "TRAVADO" },
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(card.dataset.poseMode, "atlas");
+    assert.equal(poseAtlas.dataset.poseIndex, "7");
+    assert.equal(poseAtlas.style.backgroundSize, "800% 100%");
+
+    stage.destroy();
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});

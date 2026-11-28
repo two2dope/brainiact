@@ -1,0 +1,118 @@
+{
+  "skin": "obsidian-gold",
+  "label": "Obsidian Gold",
+  "frame_size": 160,
+  "fps": 8.0,
+  "quality": 76,
+  "clips": {
+    "idle": {
+      "label": "Idle / Respira",
+      "note": "Respiração suave e prontidão",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "idle.webp",
+      "anim_file": "idle-anim.webp",
+      "atlas_bytes": 72982,
+      "anim_bytes": 92550,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        326,
+        46,
+        983,
+        703
+      ],
+      "source_video": "obsidian-gold__idle__r2_02.mp4"
+    },
+    "work_holo": {
+      "label": "Working / Holo",
+      "note": "Projeção de código holográfico",
+      "start_sec": 0.4,
+      "duration_sec": 1.75,
+      "frame_count": 14,
+      "frame_size": 160,
+      "atlas_file": "work_holo.webp",
+      "anim_file": "work_holo-anim.webp",
+      "atlas_bytes": 60994,
+      "anim_bytes": 88446,
+      "width": 2240,
+      "height": 160,
+      "bbox": [
+        126,
+        -152,
+        1175,
+        897
+      ],
+      "source_video": "obsidian-gold__work_holo__r3_09.mp4"
+    },
+    "think_orb": {
+      "label": "Think / Orbe",
+      "note": "Orbe de energia em órbita",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "think_orb.webp",
+      "anim_file": "think_orb-anim.webp",
+      "atlas_bytes": 60360,
+      "anim_bytes": 83832,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        282,
+        -22,
+        1069,
+        765
+      ],
+      "source_video": "obsidian-gold__think_orb__r1_12.mp4"
+    },
+    "success": {
+      "label": "Success / Yay",
+      "note": "Pinças erguidas em vitória",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "success.webp",
+      "anim_file": "success-anim.webp",
+      "atlas_bytes": 61514,
+      "anim_bytes": 82388,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        172,
+        -80,
+        1127,
+        875
+      ],
+      "source_video": "obsidian-gold__success__r3_07.mp4"
+    },
+    "error_alert": {
+      "label": "Alert / Guard",
+      "note": "Postura de guarda em alerta",
+      "start_sec": 0.4,
+      "duration_sec": 1.5,
+      "frame_count": 12,
+      "frame_size": 160,
+      "atlas_file": "error_alert.webp",
+      "anim_file": "error_alert-anim.webp",
+      "atlas_bytes": 55760,
+      "anim_bytes": 85366,
+      "width": 1920,
+      "height": 160,
+      "bbox": [
+        202,
+        -76,
+        1087,
+        809
+      ],
+      "source_video": "obsidian-gold__error_alert__r3_04.mp4"
+    }
+  },
+  "totals": {
+    "atlas_bytes": 311610,
+    "anim_bytes": 432582
+  }
+}
