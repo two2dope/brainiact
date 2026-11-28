@@ -467,7 +467,15 @@ export class TabsShell {
   }
 
   private applyDrawerState(): void {
-    this.root.dataset.drawer = this.drawerOpen ? "open" : "closed";
+    const stateValue = this.drawerOpen ? "open" : "closed";
+    this.root.dataset.drawer = stateValue;
+    const workspaceGrid =
+      typeof this.root.closest === "function"
+        ? (this.root.closest(".workspace-grid") as HTMLElement | null)
+        : null;
+    if (workspaceGrid) {
+      workspaceGrid.dataset.drawer = stateValue;
+    }
     this.panelsHost.hidden = !this.drawerOpen;
     this.modeNoteEl.hidden = !this.drawerOpen || this.viewMode !== "global";
     if (this.viewMode === "global" && this.modeHintText) {

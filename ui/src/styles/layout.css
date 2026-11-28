@@ -121,8 +121,10 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .badge {
@@ -137,6 +139,7 @@ textarea:focus-visible,
   border: 1px solid var(--br-border-primary);
   color: var(--br-text-secondary);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-accent {
@@ -155,7 +158,9 @@ textarea:focus-visible,
 }
 
 .session-select {
-  max-width: 140px;
+  max-width: 148px;
+  min-width: 0;
+  flex: 0 1 148px;
   padding: 2px 6px;
   border-radius: 7px;
   font-size: 11px;
@@ -176,6 +181,7 @@ textarea:focus-visible,
   background: var(--br-bg-tertiary);
   border: 1px solid var(--br-border-primary);
   color: var(--br-text-primary);
+  flex-shrink: 0;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
@@ -2400,11 +2406,43 @@ textarea:focus-visible,
 }
 
 /* Container queries: < 340px stacked cockpit, < 420px aux_pane, >= 720px global */
-@container brainiact-shell (max-width: 339px) {
+@container brainiact-shell (max-width: 399px) {
   .brand-sub-pill {
     display: none;
   }
 
+  .shell-header {
+    padding: 5px 8px;
+    gap: 5px;
+  }
+
+  .brand-title {
+    font-size: 12px;
+  }
+
+  .header-badges {
+    gap: 4px;
+  }
+
+  .badge {
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  .session-select {
+    max-width: 112px;
+    flex-basis: 112px;
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+
+  .session-pin-btn {
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+}
+
+@container brainiact-shell (max-width: 339px) {
   .cockpit-stage {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2428,7 +2466,7 @@ textarea:focus-visible,
 }
 
 @container brainiact-shell (min-width: 720px) {
-  .cockpit-wing .mod-code {
+  .workspace-grid[data-drawer="open"] .cockpit-wing .mod-code {
     display: none;
   }
 }
@@ -2500,21 +2538,56 @@ textarea:focus-visible,
   }
 }
 
-@container brainiact-shell (min-width: 720px) {
-  .workspace-grid {
-    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
-    gap: 12px;
+@container brainiact-shell (min-width: 540px) {
+  /* When drawer is closed on medium/wide viewports, show all 8 tab labels in the bottom dock */
+  .tabs-shell[data-drawer="closed"] .tab-btn {
+    gap: 5px;
+    padding: 6px 8px;
   }
 
-  .mascot-arena {
+  .tabs-shell[data-drawer="closed"] .tab-label {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+  }
+}
+
+@container brainiact-shell (min-width: 720px) {
+  /* Closed drawer: full-width widescreen HUD + bottom tactical dock (zero wasted empty column) */
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .workspace-grid[data-drawer="closed"] .mascot-arena {
+    width: 196px;
+    height: 196px;
+  }
+
+  .workspace-grid[data-drawer="closed"] .mascot-sprite,
+  .workspace-grid[data-drawer="closed"] .mascot-pose-atlas,
+  .workspace-grid[data-drawer="closed"] [data-skin="cyber-crab"] .mascot-pose-atlas,
+  .workspace-grid[data-drawer="closed"] [data-skin="cyber-crab"] .mascot-sprite {
     width: 168px;
     height: 168px;
   }
 
-  .mascot-sprite,
-  .mascot-pose-atlas,
-  [data-skin="cyber-crab"] .mascot-pose-atlas,
-  [data-skin="cyber-crab"] .mascot-sprite {
+  /* Open drawer: split into 2 columns (HUD on left + active tool panel on right) */
+  .workspace-grid[data-drawer="open"] {
+    grid-template-columns: minmax(350px, 410px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .workspace-grid[data-drawer="open"] .mascot-arena {
+    width: 168px;
+    height: 168px;
+  }
+
+  .workspace-grid[data-drawer="open"] .mascot-sprite,
+  .workspace-grid[data-drawer="open"] .mascot-pose-atlas,
+  .workspace-grid[data-drawer="open"] [data-skin="cyber-crab"] .mascot-pose-atlas,
+  .workspace-grid[data-drawer="open"] [data-skin="cyber-crab"] .mascot-sprite {
     width: 142px;
     height: 142px;
   }

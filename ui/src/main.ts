@@ -92,9 +92,10 @@ function bootstrap(): void {
   badgesGroup.append(profileBadge, silenceBadge, sessionSelect, sessionPinBtn);
   header.append(brandGroup, badgesGroup);
 
-  // Workspace grid (single-col <420px aux_pane, 2-col >=480px global)
+  // Workspace grid (single-col when drawer is closed or on narrow viewports; 2-col on >=720px when drawer is open)
   const workspaceGrid = document.createElement("div");
   workspaceGrid.className = "workspace-grid";
+  workspaceGrid.dataset.drawer = "closed";
 
   const hudColumn = document.createElement("div");
   hudColumn.id = "hud-column";
