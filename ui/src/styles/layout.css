@@ -2488,9 +2488,11 @@ textarea:focus-visible,
   }
 
   .mascot-sprite,
-  .mascot-pose-atlas {
-    width: 118px;
-    height: 118px;
+  .mascot-pose-atlas,
+  [data-skin="cyber-crab"] .mascot-pose-atlas,
+  [data-skin="cyber-crab"] .mascot-sprite {
+    width: 122px;
+    height: 122px;
   }
 
   .action-grid {
@@ -2510,9 +2512,11 @@ textarea:focus-visible,
   }
 
   .mascot-sprite,
-  .mascot-pose-atlas {
-    width: 138px;
-    height: 138px;
+  .mascot-pose-atlas,
+  [data-skin="cyber-crab"] .mascot-pose-atlas,
+  [data-skin="cyber-crab"] .mascot-sprite {
+    width: 142px;
+    height: 142px;
   }
 
   .skins-grid {
