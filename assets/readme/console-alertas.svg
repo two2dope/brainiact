@@ -1,0 +1,336 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="t d">
+<title id="t">Console tático e alertas do Brainiact</title>
+<desc id="d">Ciclo animado com 4 cenários: varredura silenciosa de ferramentas, limiar de contexto, comando de risco e trava cirúrgica bug_lock.</desc>
+<style>
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scene-1 { opacity: 1 !important; }
+    .scene-2, .scene-3, .scene-4 { opacity: 0 !important; }
+  }
+
+
+    @keyframes cycle4_1 { 0%,23%{opacity:1} 25%,98%{opacity:0} 100%{opacity:1} }
+    @keyframes cycle4_2 { 0%,23%{opacity:0} 25%,48%{opacity:1} 50%,100%{opacity:0} }
+    @keyframes cycle4_3 { 0%,48%{opacity:0} 50%,73%{opacity:1} 75%,100%{opacity:0} }
+    @keyframes cycle4_4 { 0%,73%{opacity:0} 75%,98%{opacity:1} 100%{opacity:0} }
+    .scene-1 { opacity: 1; animation: cycle4_1 16s infinite; }
+    .scene-2 { opacity: 0; animation: cycle4_2 16s infinite; }
+    .scene-3 { opacity: 0; animation: cycle4_3 16s infinite; }
+    .scene-4 { opacity: 0; animation: cycle4_4 16s infinite; }
+  
+</style>
+<defs>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#1b263b"/>
+  </pattern>
+  <linearGradient id="carbon-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#273244"/>
+    <stop offset="100%" stop-color="#0b111e"/>
+  </linearGradient>
+  <linearGradient id="glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+  </linearGradient>
+  
+</defs>
+<rect width="1280" height="340" rx="12" fill="#070b14"/>
+<rect width="1280" height="340" rx="12" fill="url(#dots)"/>
+<path d="M14 32 V14 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 14 H1266 V32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M14 308 V326 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 326 H1266 V308" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><text x="56" y="46" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="21" font-weight="700" fill="#f8fafc" text-anchor="start" >Console tático e alertas cirúrgicos (4 cenas em ciclo)</text>
+      <g class="scene-1">
+        <circle cx="1160" cy="40" r="5" fill="#38bdf8"/><circle cx="1178" cy="40" r="5" fill="#1e293b"/><circle cx="1196" cy="40" r="5" fill="#1e293b"/><circle cx="1214" cy="40" r="5" fill="#1e293b"/>
+        <rect x="56" y="76" width="676" height="228" rx="12" fill="#090d16" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.5"/>
+        <circle cx="136" cy="184" r="56" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.45"/>
+        
+  <g transform="translate(78 126) scale(0.9)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#38bdf8"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ff007f"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#38bdf8"/>
+        <circle cx="57" cy="74" r="4.9" fill="#38bdf8"/>
+        <circle cx="71" cy="74" r="4.9" fill="#38bdf8"/>
+        <circle cx="82" cy="74" r="4.1" fill="#38bdf8"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        <rect x="224" y="96" width="268" height="22" rx="5" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.5"/>
+        <text x="236" y="111" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="start" >READ · MODO OBSERVACIONAL</text>
+        <rect x="224" y="130" width="484" height="52" rx="8" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.7"/>
+        <text x="238" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="start" >&gt; LOG &gt;</text>
+        <text x="302" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="13" font-weight="500" fill="#f8fafc" text-anchor="start" >Varredura sináptica · read_file: context_meter.py</text>
+        
+          <rect x="224" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <text x="324" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >0 ruído no chat</text>
+          <rect x="438" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <text x="538" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >exit 0 fail-open</text>
+        
+        <text x="772" y="160" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="24" font-weight="700" fill="#f8fafc" text-anchor="start" >Atividade de ferramenta fora do chat</text>
+        <text x="772" y="198" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Cada tool chamada pelo agente vira telemetria silenciosa no console tático.</text>
+        <text x="772" y="238" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#38bdf8" text-anchor="start" >Botões apenas preenchem ou copiam o prompt.</text>
+        <text x="772" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#64748b" text-anchor="start" >O Brainiact nunca envia mensagens nem gasta tokens sozinho.</text>
+      </g>
+      <g class="scene-2">
+        <circle cx="1160" cy="40" r="5" fill="#1e293b"/><circle cx="1178" cy="40" r="5" fill="#f59e0b"/><circle cx="1196" cy="40" r="5" fill="#1e293b"/><circle cx="1214" cy="40" r="5" fill="#1e293b"/>
+        <rect x="56" y="76" width="676" height="228" rx="12" fill="#090d16" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.5"/>
+        <circle cx="136" cy="184" r="56" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.45"/>
+        
+  <g transform="translate(78 126) scale(0.9)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#f59e0b"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ff007f"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="57" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="71" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="82" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        <rect x="224" y="96" width="268" height="22" rx="5" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.5"/>
+        <text x="236" y="111" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#f59e0b" text-anchor="start" >LIMIAR DE CONTEXTO (50/70/85%)</text>
+        <rect x="224" y="130" width="484" height="52" rx="8" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.7"/>
+        <text x="238" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f59e0b" text-anchor="start" >&gt; LOG &gt;</text>
+        <text x="302" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="13" font-weight="500" fill="#f8fafc" text-anchor="start" >Contexto em 72% — considere /compact em breve</text>
+        
+          <rect x="224" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.7"/>
+          <text x="324" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Compactar (/compact)</text>
+          <rect x="438" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.7"/>
+          <text x="538" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Handoff (Novo chat)</text>
+        
+        <text x="772" y="160" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="24" font-weight="700" fill="#f8fafc" text-anchor="start" >Aviso antes de estourar a janela</text>
+        <text x="772" y="198" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Lê o transcript.jsonl em tempo real e separa compactação de handoff limpo.</text>
+        <text x="772" y="238" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#f59e0b" text-anchor="start" >Botões apenas preenchem ou copiam o prompt.</text>
+        <text x="772" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#64748b" text-anchor="start" >O Brainiact nunca envia mensagens nem gasta tokens sozinho.</text>
+      </g>
+      <g class="scene-3">
+        <circle cx="1160" cy="40" r="5" fill="#1e293b"/><circle cx="1178" cy="40" r="5" fill="#1e293b"/><circle cx="1196" cy="40" r="5" fill="#eab308"/><circle cx="1214" cy="40" r="5" fill="#1e293b"/>
+        <rect x="56" y="76" width="676" height="228" rx="12" fill="#090d16" stroke="#eab308" stroke-opacity="0.65" stroke-width="1.5"/>
+        <circle cx="136" cy="184" r="56" fill="#0e1525" stroke="#eab308" stroke-opacity="0.45"/>
+        
+  <g transform="translate(78 126) scale(0.9)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#eab308"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ff007f"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#eab308"/>
+        <circle cx="57" cy="74" r="4.9" fill="#eab308"/>
+        <circle cx="71" cy="74" r="4.9" fill="#eab308"/>
+        <circle cx="82" cy="74" r="4.1" fill="#eab308"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#eab308" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        <rect x="224" y="96" width="268" height="22" rx="5" fill="#0e1525" stroke="#eab308" stroke-opacity="0.5"/>
+        <text x="236" y="111" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#eab308" text-anchor="start" >ALERTA TÁTICO · RISCO</text>
+        <rect x="224" y="130" width="484" height="52" rx="8" fill="#0e1525" stroke="#eab308" stroke-opacity="0.7"/>
+        <text x="238" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#eab308" text-anchor="start" >&gt; LOG &gt;</text>
+        <text x="302" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="13" font-weight="500" fill="#f8fafc" text-anchor="start" >Comando de alto risco detectado: git push --force</text>
+        
+          <rect x="224" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#eab308" stroke-opacity="0.7"/>
+          <text x="324" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Windows + POSIX</text>
+          <rect x="438" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#eab308" stroke-opacity="0.7"/>
+          <text x="538" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Permite --force-with-lease</text>
+        
+        <text x="772" y="160" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="24" font-weight="700" fill="#f8fafc" text-anchor="start" >Sentinela de comandos destrutivos</text>
+        <text x="772" y="198" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Destaca rm -rf, del /f /s /q, drop table e reset --hard sem impedir seu fluxo.</text>
+        <text x="772" y="238" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#eab308" text-anchor="start" >Botões apenas preenchem ou copiam o prompt.</text>
+        <text x="772" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#64748b" text-anchor="start" >O Brainiact nunca envia mensagens nem gasta tokens sozinho.</text>
+      </g>
+      <g class="scene-4">
+        <circle cx="1160" cy="40" r="5" fill="#1e293b"/><circle cx="1178" cy="40" r="5" fill="#1e293b"/><circle cx="1196" cy="40" r="5" fill="#1e293b"/><circle cx="1214" cy="40" r="5" fill="#ef4444"/>
+        <rect x="56" y="76" width="676" height="228" rx="12" fill="#090d16" stroke="#ef4444" stroke-opacity="0.65" stroke-width="1.5"/>
+        <circle cx="136" cy="184" r="56" fill="#0e1525" stroke="#ef4444" stroke-opacity="0.45"/>
+        
+  <g transform="translate(78 126) scale(0.9)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#ef4444"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ef4444"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g stroke="#ef4444" stroke-width="2.2" stroke-linecap="round">
+        <path d="M44 70 L50 78 M50 70 L44 78"/>
+        <path d="M55 70 L61 78 M61 70 L55 78"/>
+        <path d="M67 70 L73 78 M73 70 L67 78"/>
+        <path d="M78 70 L84 78 M84 70 L78 78"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        <rect x="224" y="96" width="268" height="22" rx="5" fill="#0e1525" stroke="#ef4444" stroke-opacity="0.5"/>
+        <text x="236" y="111" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#ef4444" text-anchor="start" >BUG LOCK · TRAVA CIRÚRGICA</text>
+        <rect x="224" y="130" width="484" height="52" rx="8" fill="#0e1525" stroke="#ef4444" stroke-opacity="0.7"/>
+        <text x="238" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#ef4444" text-anchor="start" >&gt; LOG &gt;</text>
+        <text x="302" y="161" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="13" font-weight="500" fill="#f8fafc" text-anchor="start" >Falha em run_command: Exit code 1</text>
+        
+          <rect x="224" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#ef4444" stroke-opacity="0.7"/>
+          <text x="324" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Investigar</text>
+          <rect x="438" y="198" width="200" height="32" rx="6" fill="#0e1525" stroke="#ef4444" stroke-opacity="0.7"/>
+          <text x="538" y="218" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >Limpar</text>
+        
+        <rect x="224" y="246" width="484" height="44" rx="8" fill="#2a0f14" stroke="#ef4444" stroke-opacity="0.8"/>
+        <text x="240" y="273" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12" font-weight="600" fill="#fecaca" text-anchor="start" >BUG LOCK ativo — clique em Investigar para colar o diagnóstico</text>
+      
+        <text x="772" y="160" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="24" font-weight="700" fill="#f8fafc" text-anchor="start" >Erro nunca é engolido no turno</text>
+        <text x="772" y="198" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >O estado bug_lock persiste mesmo se outras tools rodarem depois, com prompt pronto.</text>
+        <text x="772" y="238" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#ef4444" text-anchor="start" >Botões apenas preenchem ou copiam o prompt.</text>
+        <text x="772" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#64748b" text-anchor="start" >O Brainiact nunca envia mensagens nem gasta tokens sozinho.</text>
+      </g>
+</svg>

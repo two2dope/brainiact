@@ -1,0 +1,363 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="t d">
+<title id="t">Caixa Tática de 8 abas do Brainiact</title>
+<desc id="d">Ciclo animado mostrando as abas Ações com Raio-X /context, Memória Cofre e Dream, Cola da Oficina e Timer/Agenda com Kubai Icons.</desc>
+<style>
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scene-1 { opacity: 1 !important; }
+    .scene-2, .scene-3, .scene-4 { opacity: 0 !important; }
+  }
+
+
+    @keyframes cycle4_1 { 0%,23%{opacity:1} 25%,98%{opacity:0} 100%{opacity:1} }
+    @keyframes cycle4_2 { 0%,23%{opacity:0} 25%,48%{opacity:1} 50%,100%{opacity:0} }
+    @keyframes cycle4_3 { 0%,48%{opacity:0} 50%,73%{opacity:1} 75%,100%{opacity:0} }
+    @keyframes cycle4_4 { 0%,73%{opacity:0} 75%,98%{opacity:1} 100%{opacity:0} }
+    .scene-1 { opacity: 1; animation: cycle4_1 16s infinite; }
+    .scene-2 { opacity: 0; animation: cycle4_2 16s infinite; }
+    .scene-3 { opacity: 0; animation: cycle4_3 16s infinite; }
+    .scene-4 { opacity: 0; animation: cycle4_4 16s infinite; }
+  
+</style>
+<defs>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#1b263b"/>
+  </pattern>
+  <linearGradient id="carbon-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#273244"/>
+    <stop offset="100%" stop-color="#0b111e"/>
+  </linearGradient>
+  <linearGradient id="glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+  </linearGradient>
+  
+</defs>
+<rect width="1280" height="430" rx="12" fill="#070b14"/>
+<rect width="1280" height="430" rx="12" fill="url(#dots)"/>
+<path d="M14 32 V14 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 14 H1266 V32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M14 398 V416 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 416 H1266 V398" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><text x="56" y="42" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="21" font-weight="700" fill="#f8fafc" text-anchor="start" >Caixa Tática · 8 abas com Kubai Icons</text><rect x="56" y="64" width="668" height="326" rx="12" fill="#0e1525" stroke="#334155" stroke-width="1.5"/><line x1="56" y1="122" x2="724" y2="122" stroke="#1e293b"/>
+      <g class="scene-1">
+        
+          <g transform="translate(68 74)">
+            <rect width="70" height="40" rx="6" fill="#182238" stroke="#38BDF8"/>
+            <g transform="translate(25 4)" color="#38BDF8"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="currentColor"/><path d="M16 2 L16.8 4.2 L19 5 L16.8 5.8 L16 8 L15.2 5.8 L13 5 L15.2 4.2 Z" fill="currentColor"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle" >Ações</text>
+          </g>
+          <g transform="translate(142 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#00F0FF"><path d="M3 3 H17 V13 H9 L5 17 V13 H3 Z" fill="currentColor"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#090d16" stroke-width="1.6"/><line x1="6" y1="9.5" x2="11" y2="9.5" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Prompts</text>
+          </g>
+          <g transform="translate(216 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#22D3EE"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="none" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Cola</text>
+          </g>
+          <g transform="translate(290 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#F59E0B"><rect x="7.5" y="1" width="5" height="2.4" rx="1" fill="currentColor"/><circle cx="10" cy="11" r="6.5" fill="currentColor"/><line x1="10" y1="11" x2="10" y2="7" stroke="#090d16" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="11" x2="13" y2="12.5" stroke="#090d16" stroke-width="1.6" stroke-linecap="round"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Timer</text>
+          </g>
+          <g transform="translate(364 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#10B981"><rect x="3" y="4" width="14" height="13" rx="2" fill="currentColor"/><rect x="3" y="4" width="14" height="4" rx="1" fill="#f8fafc" fill-opacity="0.35"/><rect x="6" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/><rect x="11" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Agenda</text>
+          </g>
+          <g transform="translate(438 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#06B6D4"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="7" cy="7" r="1.4" fill="#090d16"/><circle cx="12" cy="7" r="1.4" fill="#090d16"/><circle cx="13" cy="11.5" r="1.4" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Skins</text>
+          </g>
+          <g transform="translate(512 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#0EA5E9"><rect x="3" y="3" width="14" height="14" rx="2.5" fill="currentColor"/><circle cx="10" cy="10" r="3.2" fill="#090d16"/><line x1="10" y1="10" x2="10" y2="7.5" stroke="#f8fafc" stroke-width="1.4"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Memória</text>
+          </g>
+          <g transform="translate(586 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#14B8A6"><circle cx="10" cy="10" r="6.5" fill="currentColor" stroke="#090d16" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="2.8" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ajustes</text>
+          </g>
+        
+      <g transform="translate(666 82)">
+        <circle cx="12" cy="12" r="10" fill="#090d16" stroke="#334155"/>
+        <text x="12" y="16" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle" >i</text>
+      </g>
+      <text x="704" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" >▴</text>
+    
+        
+          <rect x="72" y="140" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="174" width="48" height="3" rx="1.5" fill="#38bdf8"/>
+          <text x="86" y="163" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Sistema base</text>
+          <text x="694" y="163" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#38bdf8" text-anchor="end" >18.200 tok · 5%</text>
+        
+          <rect x="72" y="188" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="222" width="280" height="3" rx="1.5" fill="#00f0ff"/>
+          <text x="86" y="211" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Saídas de tools</text>
+          <text x="694" y="211" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#00f0ff" text-anchor="end" >194.000 tok · 57%</text>
+        
+          <rect x="72" y="236" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="270" width="145" height="3" rx="1.5" fill="#a855f7"/>
+          <text x="86" y="259" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Planner / Raciocínio</text>
+          <text x="694" y="259" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#a855f7" text-anchor="end" >86.400 tok · 25%</text>
+        
+          <rect x="72" y="284" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="318" width="72" height="3" rx="1.5" fill="#10b981"/>
+          <text x="86" y="307" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Subagentes</text>
+          <text x="694" y="307" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#10b981" text-anchor="end" >41.600 tok · 13%</text>
+        
+        
+          <rect x="72" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="161" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Copiar /compact</text>
+          <rect x="262" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="351" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Handoff (Novo chat)</text>
+          <rect x="452" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="541" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Abrir pasta</text>
+        <circle cx="772" cy="130" r="5" fill="#38BDF8"/><circle cx="790" cy="130" r="5" fill="#1e293b"/><circle cx="808" cy="130" r="5" fill="#1e293b"/><circle cx="826" cy="130" r="5" fill="#1e293b"/>
+        <text x="766" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="25" font-weight="700" fill="#f8fafc" text-anchor="start" >Ações &amp; Raio-X /context</text>
+        <text x="766" y="214" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Quebra real por categoria (Sistema, Prompt, Planner, Tools, Subagentes) + Top 5 + Compactar/Handoff.</text>
+        <text x="766" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#38bdf8" text-anchor="start" >Painel Sobre (ⓘ) exibe versão, repositório, releases e link para o Claudin.</text>
+      </g>
+      <g class="scene-2">
+        
+          <g transform="translate(68 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#38BDF8"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="currentColor"/><path d="M16 2 L16.8 4.2 L19 5 L16.8 5.8 L16 8 L15.2 5.8 L13 5 L15.2 4.2 Z" fill="currentColor"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ações</text>
+          </g>
+          <g transform="translate(142 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#00F0FF"><path d="M3 3 H17 V13 H9 L5 17 V13 H3 Z" fill="currentColor"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#090d16" stroke-width="1.6"/><line x1="6" y1="9.5" x2="11" y2="9.5" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Prompts</text>
+          </g>
+          <g transform="translate(216 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#22D3EE"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="none" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Cola</text>
+          </g>
+          <g transform="translate(290 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#F59E0B"><rect x="7.5" y="1" width="5" height="2.4" rx="1" fill="currentColor"/><circle cx="10" cy="11" r="6.5" fill="currentColor"/><line x1="10" y1="11" x2="10" y2="7" stroke="#090d16" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="11" x2="13" y2="12.5" stroke="#090d16" stroke-width="1.6" stroke-linecap="round"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Timer</text>
+          </g>
+          <g transform="translate(364 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#10B981"><rect x="3" y="4" width="14" height="13" rx="2" fill="currentColor"/><rect x="3" y="4" width="14" height="4" rx="1" fill="#f8fafc" fill-opacity="0.35"/><rect x="6" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/><rect x="11" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Agenda</text>
+          </g>
+          <g transform="translate(438 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#06B6D4"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="7" cy="7" r="1.4" fill="#090d16"/><circle cx="12" cy="7" r="1.4" fill="#090d16"/><circle cx="13" cy="11.5" r="1.4" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Skins</text>
+          </g>
+          <g transform="translate(512 74)">
+            <rect width="70" height="40" rx="6" fill="#182238" stroke="#0EA5E9"/>
+            <g transform="translate(25 4)" color="#0EA5E9"><rect x="3" y="3" width="14" height="14" rx="2.5" fill="currentColor"/><circle cx="10" cy="10" r="3.2" fill="#090d16"/><line x1="10" y1="10" x2="10" y2="7.5" stroke="#f8fafc" stroke-width="1.4"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle" >Memória</text>
+          </g>
+          <g transform="translate(586 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#14B8A6"><circle cx="10" cy="10" r="6.5" fill="currentColor" stroke="#090d16" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="2.8" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ajustes</text>
+          </g>
+        
+      <g transform="translate(666 82)">
+        <circle cx="12" cy="12" r="10" fill="#090d16" stroke="#334155"/>
+        <text x="12" y="16" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle" >i</text>
+      </g>
+      <text x="704" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" >▴</text>
+    
+        
+          <rect x="72" y="140" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="174" width="320" height="3" rx="1.5" fill="#0ea5e9"/>
+          <text x="86" y="163" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Próximo passo (_hot.md)</text>
+          <text x="694" y="163" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#0ea5e9" text-anchor="end" >Confirmar envio do formulário</text>
+        
+          <rect x="72" y="188" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="222" width="230" height="3" rx="1.5" fill="#f59e0b"/>
+          <text x="86" y="211" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Urgentes (3)</text>
+          <text x="694" y="211" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#f59e0b" text-anchor="end" >Contador · DASN 2026 · CI</text>
+        
+          <rect x="72" y="236" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="270" width="260" height="3" rx="1.5" fill="#10b981"/>
+          <text x="86" y="259" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Dream (MEMORY.md)</text>
+          <text x="694" y="259" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#10b981" text-anchor="end" >projeto/brainiact/memory</text>
+        
+          <rect x="72" y="284" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="318" width="300" height="3" rx="1.5" fill="#38bdf8"/>
+          <text x="86" y="307" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Captura append-only</text>
+          <text x="694" y="307" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#38bdf8" text-anchor="end" >Raw/Notas/AAAA-MM-DD (brainiact).md</text>
+        
+        
+          <rect x="72" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="161" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Usar no próximo prompt</text>
+          <rect x="262" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="351" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Salvar em Raw/Notas</text>
+        <circle cx="772" cy="130" r="5" fill="#1e293b"/><circle cx="790" cy="130" r="5" fill="#0EA5E9"/><circle cx="808" cy="130" r="5" fill="#1e293b"/><circle cx="826" cy="130" r="5" fill="#1e293b"/>
+        <text x="766" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="25" font-weight="700" fill="#f8fafc" text-anchor="start" >Memória: Cofre + Dream</text>
+        <text x="766" y="214" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Lê Wiki/_hot.md e MEMORY.md sem alterar arquivos originais. Captura notas em Raw/Notas/.</text>
+        <text x="766" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#38bdf8" text-anchor="start" >Painel Sobre (ⓘ) exibe versão, repositório, releases e link para o Claudin.</text>
+      </g>
+      <g class="scene-3">
+        
+          <g transform="translate(68 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#38BDF8"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="currentColor"/><path d="M16 2 L16.8 4.2 L19 5 L16.8 5.8 L16 8 L15.2 5.8 L13 5 L15.2 4.2 Z" fill="currentColor"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ações</text>
+          </g>
+          <g transform="translate(142 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#00F0FF"><path d="M3 3 H17 V13 H9 L5 17 V13 H3 Z" fill="currentColor"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#090d16" stroke-width="1.6"/><line x1="6" y1="9.5" x2="11" y2="9.5" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Prompts</text>
+          </g>
+          <g transform="translate(216 74)">
+            <rect width="70" height="40" rx="6" fill="#182238" stroke="#22D3EE"/>
+            <g transform="translate(25 4)" color="#22D3EE"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="none" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle" >Cola</text>
+          </g>
+          <g transform="translate(290 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#F59E0B"><rect x="7.5" y="1" width="5" height="2.4" rx="1" fill="currentColor"/><circle cx="10" cy="11" r="6.5" fill="currentColor"/><line x1="10" y1="11" x2="10" y2="7" stroke="#090d16" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="11" x2="13" y2="12.5" stroke="#090d16" stroke-width="1.6" stroke-linecap="round"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Timer</text>
+          </g>
+          <g transform="translate(364 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#10B981"><rect x="3" y="4" width="14" height="13" rx="2" fill="currentColor"/><rect x="3" y="4" width="14" height="4" rx="1" fill="#f8fafc" fill-opacity="0.35"/><rect x="6" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/><rect x="11" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Agenda</text>
+          </g>
+          <g transform="translate(438 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#06B6D4"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="7" cy="7" r="1.4" fill="#090d16"/><circle cx="12" cy="7" r="1.4" fill="#090d16"/><circle cx="13" cy="11.5" r="1.4" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Skins</text>
+          </g>
+          <g transform="translate(512 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#0EA5E9"><rect x="3" y="3" width="14" height="14" rx="2.5" fill="currentColor"/><circle cx="10" cy="10" r="3.2" fill="#090d16"/><line x1="10" y1="10" x2="10" y2="7.5" stroke="#f8fafc" stroke-width="1.4"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Memória</text>
+          </g>
+          <g transform="translate(586 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#14B8A6"><circle cx="10" cy="10" r="6.5" fill="currentColor" stroke="#090d16" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="2.8" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ajustes</text>
+          </g>
+        
+      <g transform="translate(666 82)">
+        <circle cx="12" cy="12" r="10" fill="#090d16" stroke="#334155"/>
+        <text x="12" y="16" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle" >i</text>
+      </g>
+      <text x="704" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" >▴</text>
+    
+        
+          <rect x="72" y="140" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="174" width="260" height="3" rx="1.5" fill="#22d3ee"/>
+          <text x="86" y="163" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >/triz</text>
+          <text x="694" y="163" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#22d3ee" text-anchor="end" >IFR + 4 Princípios de Separação</text>
+        
+          <rect x="72" y="188" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="222" width="290" height="3" rx="1.5" fill="#00f0ff"/>
+          <text x="86" y="211" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >/superpowers:brainstorming</text>
+          <text x="694" y="211" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#00f0ff" text-anchor="end" >Explorar abordagem e design doc</text>
+        
+          <rect x="72" y="236" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="270" width="220" height="3" rx="1.5" fill="#38bdf8"/>
+          <text x="86" y="259" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >/file-fit:audit</text>
+          <text x="694" y="259" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#38bdf8" text-anchor="end" >Higiene de pastas e nomes</text>
+        
+          <rect x="72" y="284" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="318" width="240" height="3" rx="1.5" fill="#10b981"/>
+          <text x="86" y="307" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >/release-app</text>
+          <text x="694" y="307" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#10b981" text-anchor="end" >Pré-voo, gate e tag de versão</text>
+        
+        
+          <rect x="72" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="161" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >aux_pane · pílula</text>
+          <rect x="262" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="351" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >global · cópia</text>
+        <circle cx="772" cy="130" r="5" fill="#1e293b"/><circle cx="790" cy="130" r="5" fill="#1e293b"/><circle cx="808" cy="130" r="5" fill="#22D3EE"/><circle cx="826" cy="130" r="5" fill="#1e293b"/>
+        <text x="766" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="25" font-weight="700" fill="#f8fafc" text-anchor="start" >Cola da Oficina</text>
+        <text x="766" y="214" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Catálogo de skills e comandos filtrado para Antigravity. Pílula em aux_pane ou cópia global.</text>
+        <text x="766" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#38bdf8" text-anchor="start" >Painel Sobre (ⓘ) exibe versão, repositório, releases e link para o Claudin.</text>
+      </g>
+      <g class="scene-4">
+        
+          <g transform="translate(68 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#38BDF8"><path d="M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z" fill="currentColor"/><path d="M16 2 L16.8 4.2 L19 5 L16.8 5.8 L16 8 L15.2 5.8 L13 5 L15.2 4.2 Z" fill="currentColor"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ações</text>
+          </g>
+          <g transform="translate(142 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#00F0FF"><path d="M3 3 H17 V13 H9 L5 17 V13 H3 Z" fill="currentColor"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#090d16" stroke-width="1.6"/><line x1="6" y1="9.5" x2="11" y2="9.5" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Prompts</text>
+          </g>
+          <g transform="translate(216 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#22D3EE"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="none" stroke="#090d16" stroke-width="1.6"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Cola</text>
+          </g>
+          <g transform="translate(290 74)">
+            <rect width="70" height="40" rx="6" fill="#182238" stroke="#F59E0B"/>
+            <g transform="translate(25 4)" color="#F59E0B"><rect x="7.5" y="1" width="5" height="2.4" rx="1" fill="currentColor"/><circle cx="10" cy="11" r="6.5" fill="currentColor"/><line x1="10" y1="11" x2="10" y2="7" stroke="#090d16" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="11" x2="13" y2="12.5" stroke="#090d16" stroke-width="1.6" stroke-linecap="round"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle" >Timer</text>
+          </g>
+          <g transform="translate(364 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#10B981"><rect x="3" y="4" width="14" height="13" rx="2" fill="currentColor"/><rect x="3" y="4" width="14" height="4" rx="1" fill="#f8fafc" fill-opacity="0.35"/><rect x="6" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/><rect x="11" y="10" width="3" height="2.5" rx="0.5" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Agenda</text>
+          </g>
+          <g transform="translate(438 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#06B6D4"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="7" cy="7" r="1.4" fill="#090d16"/><circle cx="12" cy="7" r="1.4" fill="#090d16"/><circle cx="13" cy="11.5" r="1.4" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Skins</text>
+          </g>
+          <g transform="translate(512 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#0EA5E9"><rect x="3" y="3" width="14" height="14" rx="2.5" fill="currentColor"/><circle cx="10" cy="10" r="3.2" fill="#090d16"/><line x1="10" y1="10" x2="10" y2="7.5" stroke="#f8fafc" stroke-width="1.4"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Memória</text>
+          </g>
+          <g transform="translate(586 74)">
+            <rect width="70" height="40" rx="6" fill="#090d16" stroke="#1e293b"/>
+            <g transform="translate(25 4)" color="#14B8A6"><circle cx="10" cy="10" r="6.5" fill="currentColor" stroke="#090d16" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="2.8" fill="#090d16"/></g>
+            <text x="35" y="35" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Ajustes</text>
+          </g>
+        
+      <g transform="translate(666 82)">
+        <circle cx="12" cy="12" r="10" fill="#090d16" stroke="#334155"/>
+        <text x="12" y="16" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle" >i</text>
+      </g>
+      <text x="704" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" >▴</text>
+    
+        
+          <rect x="72" y="140" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="174" width="270" height="3" rx="1.5" fill="#f59e0b"/>
+          <text x="86" y="163" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >Pomodoro 25:00</text>
+          <text x="694" y="163" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#f59e0b" text-anchor="end" >18:42 restantes · em curso</text>
+        
+          <rect x="72" y="188" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="222" width="240" height="3" rx="1.5" fill="#10b981"/>
+          <text x="86" y="211" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >01/12 · Webconferência</text>
+          <text x="694" y="211" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#10b981" text-anchor="end" >em 3 dias · do Cofre</text>
+        
+          <rect x="72" y="236" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="270" width="190" height="3" rx="1.5" fill="#38bdf8"/>
+          <text x="86" y="259" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >07/12 · Fechar gráfica</text>
+          <text x="694" y="259" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#38bdf8" text-anchor="end" >em 9 dias · do Cofre</text>
+        
+          <rect x="72" y="284" width="636" height="38" rx="6" fill="#090d16" stroke="#1e293b"/>
+          <rect x="72" y="318" width="160" height="3" rx="1.5" fill="#a855f7"/>
+          <text x="86" y="307" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#f8fafc" text-anchor="start" >22:30 · Todo dia</text>
+          <text x="694" y="307" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11.5" font-weight="500" fill="#a855f7" text-anchor="end" >lembrete recorrente</text>
+        
+        
+          <rect x="72" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="161" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Pausar / Reiniciar</text>
+          <rect x="262" y="340" width="178" height="30" rx="6" fill="#182238" stroke="#334155"/>
+          <text x="351" y="359" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#e2e8f0" text-anchor="middle" >Testar bipe 880/440 Hz</text>
+        <circle cx="772" cy="130" r="5" fill="#1e293b"/><circle cx="790" cy="130" r="5" fill="#1e293b"/><circle cx="808" cy="130" r="5" fill="#1e293b"/><circle cx="826" cy="130" r="5" fill="#F59E0B"/>
+        <text x="766" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="25" font-weight="700" fill="#f8fafc" text-anchor="start" >Timer, Pomodoro &amp; Agenda</text>
+        <text x="766" y="214" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="start" >Cronômetros sem drift com acorde Web Audio 880/440 Hz e prazos em fuso local deduplicados.</text>
+        <text x="766" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#38bdf8" text-anchor="start" >Painel Sobre (ⓘ) exibe versão, repositório, releases e link para o Claudin.</text>
+      </g><text x="56" y="414" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#64748b" text-anchor="start" >8 abas · entrega por pílula em aux_pane ou cópia automática em modo global.</text>
+</svg>

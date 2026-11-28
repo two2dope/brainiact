@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" role="img" aria-labelledby="t d">
+<title id="t">Evolução do Brainiact v1.0 a v1.3</title>
+<desc id="d">Linha do tempo com os quatro marcos evolutivos do Brainiact, da fundação v1.0 ao modo HEX Matrix v1.3 e porte para o Claudin 0.9.</desc>
+<style>
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scene-1 { opacity: 1 !important; }
+    .scene-2, .scene-3, .scene-4 { opacity: 0 !important; }
+  }
+
+
+    @keyframes nodePulse { 0%,100%{opacity:0.45} 50%{opacity:1} }
+    .ev-0 { animation: nodePulse 6s ease-in-out infinite 0s; }
+    .ev-1 { animation: nodePulse 6s ease-in-out infinite 1.5s; }
+    .ev-2 { animation: nodePulse 6s ease-in-out infinite 3s; }
+    .ev-3 { animation: nodePulse 6s ease-in-out infinite 4.5s; }
+  
+</style>
+<defs>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#1b263b"/>
+  </pattern>
+  <linearGradient id="carbon-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#273244"/>
+    <stop offset="100%" stop-color="#0b111e"/>
+  </linearGradient>
+  <linearGradient id="glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+  </linearGradient>
+  
+</defs>
+<rect width="1280" height="330" rx="12" fill="#070b14"/>
+<rect width="1280" height="330" rx="12" fill="url(#dots)"/>
+
+    <path d="M14 32 V14 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 14 H1266 V32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M14 298 V316 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 316 H1266 V298" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+    <text x="48" y="44" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="22" font-weight="700" fill="#f8fafc" text-anchor="start" >Da muda no mangue à carapaça orbital</text>
+    <text x="1232" y="44" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#00f0ff" text-anchor="end" >BRAINIACT V1.0 -&gt; V1.3 · CLAUDIN 0.9.0</text>
+    <line x1="160" y1="208" x2="1120" y2="208" stroke="#1e293b" stroke-width="3"/>
+  
+      <g class="ev-0">
+        <rect x="46" y="70" width="268" height="236" rx="10" fill="#0e1525" stroke="#38bdf8" stroke-opacity="0.35"/>
+        <rect x="140" y="82" width="80" height="20" rx="5" fill="#090d16" stroke="#38bdf8" stroke-opacity="0.6"/>
+        <text x="180" y="96" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="middle" >v1.0 · 11-22</text>
+        <g opacity="0.55">
+          
+  <g transform="translate(144.16 124.32) scale(0.56)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#38bdf8"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#38bdf8"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#38bdf8"/>
+        <circle cx="57" cy="74" r="4.9" fill="#38bdf8"/>
+        <circle cx="71" cy="74" r="4.9" fill="#38bdf8"/>
+        <circle cx="82" cy="74" r="4.1" fill="#38bdf8"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        </g>
+        <circle cx="180" cy="208" r="6" fill="#070b14" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="180" y="238" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle" >Fundação &amp; MCP App</text>
+        <text x="180" y="260" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Hooks fail-open, Cofre + Dream, Co</text>
+        <text x="180" y="277" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >la, Raio-X e 5 skins AR Board</text>
+      </g>
+      <g class="ev-1">
+        <rect x="352" y="70" width="268" height="236" rx="10" fill="#0e1525" stroke="#a855f7" stroke-opacity="0.35"/>
+        <rect x="446" y="82" width="80" height="20" rx="5" fill="#090d16" stroke="#a855f7" stroke-opacity="0.6"/>
+        <text x="486" y="96" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#a855f7" text-anchor="middle" >v1.1 · 11-23</text>
+        <g opacity="0.72">
+          
+  <g transform="translate(445.04 114.08) scale(0.64)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#a855f7"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#a855f7"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#a855f7"/>
+        <circle cx="57" cy="74" r="4.9" fill="#a855f7"/>
+        <circle cx="71" cy="74" r="4.9" fill="#a855f7"/>
+        <circle cx="82" cy="74" r="4.1" fill="#a855f7"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        </g>
+        <circle cx="486" cy="208" r="6" fill="#070b14" stroke="#a855f7" stroke-width="2.5"/>
+        <text x="486" y="238" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle" >Mostradores &amp; Kubai</text>
+        <text x="486" y="260" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Dials temáticos, gaveta recolhível</text>
+        <text x="486" y="277" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >e 8 Kubai Icons vetoriais</text>
+      </g>
+      <g class="ev-2">
+        <rect x="658" y="70" width="268" height="236" rx="10" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.35"/>
+        <rect x="752" y="82" width="80" height="20" rx="5" fill="#090d16" stroke="#f59e0b" stroke-opacity="0.6"/>
+        <text x="792" y="96" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#f59e0b" text-anchor="middle" >v1.2 · 11-23</text>
+        <g opacity="0.88">
+          
+  <g transform="translate(745.92 103.84) scale(0.72)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#f59e0b"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#f59e0b"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="57" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="71" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="82" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        </g>
+        <circle cx="792" cy="208" r="6" fill="#070b14" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="792" y="238" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle" >Cockpit Orbital</text>
+        <text x="792" y="260" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Arcos SVG 60 fps, skin travada por</text>
+        <text x="792" y="277" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >sessão e seleção de conversa</text>
+      </g>
+      <g class="ev-3">
+        <rect x="964" y="70" width="268" height="236" rx="10" fill="#0e1525" stroke="#00f0ff" stroke-opacity="0.75"/>
+        <rect x="1058" y="82" width="80" height="20" rx="5" fill="#090d16" stroke="#00f0ff" stroke-opacity="0.6"/>
+        <text x="1098" y="96" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10.5" font-weight="700" fill="#00f0ff" text-anchor="middle" >v1.3 · 11-28</text>
+        <g opacity="1">
+          
+  <g transform="translate(1045.52 91.04) scale(0.82)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#fe9d00" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#00f0ff"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ff007f"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#00f0ff"/>
+        <circle cx="57" cy="74" r="4.9" fill="#00f0ff"/>
+        <circle cx="71" cy="74" r="4.9" fill="#00f0ff"/>
+        <circle cx="82" cy="74" r="4.1" fill="#00f0ff"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+        </g>
+        <circle cx="1098" cy="208" r="6" fill="#070b14" stroke="#00f0ff" stroke-width="2.5"/>
+        <text x="1098" y="238" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle" >HEX Matrix &amp; Porte</text>
+        <text x="1098" y="260" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >Cyber Crab 8 poses, tiras 8 fps on</text>
+        <text x="1098" y="277" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5" font-weight="500" fill="#94a3b8" text-anchor="middle" >-demand e porte ao Claudin 0.9</text>
+      </g>
+</svg>

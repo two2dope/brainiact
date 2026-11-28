@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" role="img" aria-labelledby="t d">
+<title id="t">Cockpit Orbital do Brainiact v1.3</title>
+<desc id="d">Ilustração vetorial do painel do Brainiact mostrando os 4 mostradores laterais, a arena hexagonal central com o mascote e anéis orbitais, o Hardware Deck de tokens e o console tático.</desc>
+<style>
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scene-1 { opacity: 1 !important; }
+    .scene-2, .scene-3, .scene-4 { opacity: 0 !important; }
+  }
+
+
+    @keyframes spinSlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes spinRev { from{transform:rotate(360deg)} to{transform:rotate(0deg)} }
+    @keyframes radarSweep { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes barPulse { 0%,100%{transform:scaleY(0.45)} 50%{transform:scaleY(1)} }
+    @keyframes cursorBlink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+    @keyframes blipPulse { 0%,100%{opacity:0.45} 50%{opacity:1} }
+    .orb-cw { animation: spinSlow 18s linear infinite; }
+    .orb-ccw { animation: spinRev 12s linear infinite; }
+    .radar-sweep { animation: radarSweep 4s linear infinite; transform-origin: 30px 30px; }
+    .eq-1 { animation: barPulse 1.1s ease-in-out infinite 0s; transform-origin: bottom; transform-box: fill-box; }
+    .eq-2 { animation: barPulse 1.1s ease-in-out infinite 0.2s; transform-origin: bottom; transform-box: fill-box; }
+    .eq-3 { animation: barPulse 1.1s ease-in-out infinite 0.4s; transform-origin: bottom; transform-box: fill-box; }
+    .eq-4 { animation: barPulse 1.1s ease-in-out infinite 0.6s; transform-origin: bottom; transform-box: fill-box; }
+    .eq-5 { animation: barPulse 1.1s ease-in-out infinite 0.8s; transform-origin: bottom; transform-box: fill-box; }
+    .console-cur { animation: cursorBlink 1s steps(1) infinite; }
+    .blip { animation: blipPulse 2s ease-in-out infinite; }
+  
+</style>
+<defs>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#1b263b"/>
+  </pattern>
+  <linearGradient id="carbon-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#273244"/>
+    <stop offset="100%" stop-color="#0b111e"/>
+  </linearGradient>
+  <linearGradient id="glass-dome" x1="15%" y1="0%" x2="85%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+  </linearGradient>
+  
+    <pattern id="hex" width="24" height="21" patternUnits="userSpaceOnUse">
+      <path d="M12 0 L24 6 L24 15 L12 21 L0 15 L0 6 Z" fill="none" stroke="#00f0ff" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  
+</defs>
+<rect width="1280" height="500" rx="12" fill="#070b14"/>
+<rect width="1280" height="500" rx="12" fill="url(#dots)"/>
+
+    <path d="M14 32 V14 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 14 H1266 V32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M14 468 V486 H32" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M1248 486 H1266 V468" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+    <rect x="210" y="24" width="860" height="452" rx="12" fill="#090d16" stroke="#334155" stroke-width="1.5"/>
+    <rect x="211" y="25" width="858" height="42" rx="11" fill="#0e1525"/>
+    <line x1="210" y1="67" x2="1070" y2="67" stroke="#1e293b"/>
+    <circle cx="232" cy="46" r="4.5" fill="#00f0ff"/>
+    <text x="244" y="50" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start" >Brainiact</text>
+    <rect x="308" y="36" width="84" height="20" rx="5" fill="#062a36" stroke="#00f0ff" stroke-opacity="0.5"/>
+    <text x="350" y="49" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="9.5" font-weight="700" fill="#00f0ff" text-anchor="middle" >MATRIX HUD</text>
+    <rect x="800" y="36" width="46" height="20" rx="5" fill="#1e293b"/>
+    <text x="823" y="49" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#38bdf8" text-anchor="middle" >ADHD</text>
+    <rect x="854" y="36" width="46" height="20" rx="5" fill="#2a1f0d"/>
+    <text x="877" y="49" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#f59e0b" text-anchor="middle" >Foco</text>
+    <rect x="908" y="36" width="116" height="20" rx="5" fill="#090d16" stroke="#334155"/>
+    <text x="966" y="49" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#cbd5e1" text-anchor="middle" >brainiact (34%)</text>
+    <rect x="1032" y="36" width="24" height="20" rx="5" fill="#182238"/>
+    <text x="1044" y="49" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="10" font-weight="500" fill="#f8fafc" text-anchor="middle" >📌</text>
+    
+    <g transform="translate(228 80)">
+      <rect width="244" height="92" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <rect x="8" y="9" width="3" height="11" rx="1.5" fill="#00f0ff"/>
+      <text x="16" y="19" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="start" >Contexto</text>
+      <text x="234" y="19" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#64748b" text-anchor="end" >MOD_01</text>
+      
+      <circle cx="34" cy="54" r="18" fill="none" stroke="#1e293b" stroke-width="4"/>
+      <circle cx="34" cy="54" r="18" fill="none" stroke="#00f0ff" stroke-width="4" stroke-dasharray="38 113" transform="rotate(-90 34 54)"/>
+      <text x="34" y="58" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle" >34%</text>
+      <text x="64" y="52" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start" >340k / 1M</text>
+      <text x="64" y="70" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="start" >Cache 82% · Raio-X</text>
+      <rect x="16" y="80" width="34" height="4" rx="1" fill="#00f0ff"/>
+      <rect x="53" y="80" width="34" height="4" rx="1" fill="#00f0ff"/>
+      <rect x="90" y="80" width="34" height="4" rx="1" fill="#1e293b"/>
+      <rect x="127" y="80" width="34" height="4" rx="1" fill="#1e293b"/>
+      <rect x="164" y="80" width="34" height="4" rx="1" fill="#1e293b"/>
+      <rect x="201" y="80" width="30" height="4" rx="1" fill="#1e293b"/>
+    
+    </g>
+    
+    <g transform="translate(228 182)">
+      <rect width="244" height="92" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <rect x="8" y="9" width="3" height="11" rx="1.5" fill="#a855f7"/>
+      <text x="16" y="19" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="start" >Turno</text>
+      <text x="234" y="19" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#64748b" text-anchor="end" >MOD_02</text>
+      
+      <circle cx="34" cy="52" r="16" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+      <circle cx="34" cy="52" r="16" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-dasharray="58 100" transform="rotate(-90 34 52)"/>
+      <text x="34" y="56" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle" >6</text>
+      <text x="64" y="52" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start" >0 erros</text>
+      <rect x="64" y="61" width="16" height="4" rx="1" fill="#a855f7"/>
+      <rect x="83" y="61" width="16" height="4" rx="1" fill="#a855f7"/>
+      <rect x="102" y="61" width="16" height="4" rx="1" fill="#a855f7"/>
+      <rect x="121" y="61" width="16" height="4" rx="1" fill="#a855f7"/>
+      <rect x="140" y="61" width="16" height="4" rx="1" fill="#1e293b"/>
+      <rect x="159" y="61" width="16" height="4" rx="1" fill="#1e293b"/>
+      <rect x="16" y="72" width="214" height="14" rx="4" fill="#090d16"/>
+      <text x="22" y="82" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#94a3b8" text-anchor="start" >&gt;_ MascotStage.ts</text>
+    
+    </g>
+    
+    <g transform="translate(486 80)">
+      <rect width="308" height="194" rx="10" fill="#090d16" stroke="#1e293b"/>
+      <rect width="308" height="194" rx="10" fill="url(#hex)"/>
+      <path d="M12 26 V12 H26 M282 12 H296 V26 M12 168 V182 H26 M282 182 H296 V168" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1.6"/>
+      <text x="14" y="24" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="9" font-weight="700" fill="#00f0ff" text-anchor="start" >HEX RETICLE LOCK</text>
+      <text x="294" y="24" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="9" font-weight="500" fill="#64748b" text-anchor="end" >LOCK_ON</text>
+      <rect x="198" y="160" width="98" height="22" rx="11" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.65"/>
+      <circle cx="211" cy="171" r="3.5" fill="#f59e0b"/>
+      <text x="221" y="175" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="9.5" font-weight="700" fill="#fde68a" text-anchor="start" >THINK · 2.5Hz</text>
+      <g transform="translate(154 98)">
+        <g class="orb-cw" style="transform-origin:0 0;">
+          <circle cx="0" cy="0" r="76" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="28 14 8 14"/>
+        </g>
+        <g class="orb-ccw" style="transform-origin:0 0;">
+          <circle cx="0" cy="0" r="62" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-opacity="0.45" stroke-dasharray="14 10"/>
+          <circle cx="0" cy="-62" r="2.5" fill="#f59e0b"/>
+        </g>
+      </g>
+      
+  <g transform="translate(96 40) scale(0.9)">
+    <g class="">
+      <g stroke="#090d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M36 74 L21 67 L14 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M36 74 L21 67 L14 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M35 83 L19 84 L14 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M40 91 L26 98 L24 111" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M92 74 L107 67 L114 78" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M93 83 L109 84 L114 96" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#94a3b8" stroke-width="5.2"/>
+        <path d="M88 91 L102 98 L104 111" stroke="#1e293b" stroke-width="2.6"/>
+      </g>
+      <g stroke="#090d16" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M37 68 C26 62 21 53 23 43 C20 35 23 26 30 22 C31 30 33 35 37 37 C38 30 41 25 46 23 C45 34 40 44 34 49 C36 55 40 60 44 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M27 33 C28 38 31 41 35 42" fill="none" stroke="#00f0ff" stroke-width="1.8"/>
+        <path d="M91 68 C102 62 107 53 105 43 C108 35 105 26 98 22 C97 30 95 35 91 37 C90 30 87 25 82 23 C83 34 88 44 94 49 C92 55 88 60 84 63 Z" fill="url(#carbon-shell)"/>
+        <path d="M101 33 C100 38 97 41 93 42" fill="none" stroke="#ff007f" stroke-width="1.8"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="#0b111e" stroke="#090d16" stroke-width="3.5"/>
+      <g stroke="#090d16" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M63 22 C48 22 40 34 40 56 C40 60 44 62 50 62 L63 62 Z" fill="#00e5ff"/>
+        <path d="M65 22 C80 22 88 34 88 56 C88 60 84 62 78 62 L65 62 Z" fill="#ff007f"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-width="2">
+        <path d="M46 42 C51 37 56 39 59 44" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M45 52 C51 49 56 51 59 55" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M51 31 C55 29 59 31 60 35" stroke="#ecfeff" stroke-opacity="0.85"/>
+        <path d="M82 42 C77 37 72 39 69 44" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M83 52 C77 49 72 51 69 55" stroke="#fdf2f8" stroke-opacity="0.85"/>
+        <path d="M77 31 C73 29 69 31 68 35" stroke="#fdf2f8" stroke-opacity="0.85"/>
+      </g>
+      <path d="M34 62 C34 32 46 16 64 16 C82 16 94 32 94 62 Z" fill="url(#glass-dome)" stroke="#e2e8f0" stroke-width="1.6" stroke-opacity="0.7"/>
+      <path d="M42 46 C43 31 50 23 59 21" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M32 62 C32 58 37 56 44 56 L84 56 C91 56 96 58 96 62 L94 84 C93 95 80 102 64 102 C48 102 35 95 34 84 Z" fill="url(#carbon-shell)" stroke="#090d16" stroke-width="3.2" stroke-linejoin="round"/>
+      <rect x="38" y="63" width="52" height="22" rx="10" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+      
+      <g class="eye-blink" style="transform-origin: 64px 74px;">
+        <circle cx="46" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="57" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="71" cy="74" r="4.9" fill="#f59e0b"/>
+        <circle cx="82" cy="74" r="4.1" fill="#f59e0b"/>
+        <circle cx="45" cy="72.5" r="1.4" fill="#fef3c7"/>
+        <circle cx="55.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="69.6" cy="72.2" r="1.7" fill="#fef3c7"/>
+        <circle cx="81" cy="72.5" r="1.4" fill="#fef3c7"/>
+      </g>
+      <path d="M50 92 L78 92" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.88"/>
+    </g>
+  </g>
+    </g>
+    
+    <g transform="translate(808 80)">
+      <rect width="244" height="92" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <rect x="8" y="9" width="3" height="11" rx="1.5" fill="#0bda50"/>
+      <text x="16" y="19" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="start" >Frota</text>
+      <text x="234" y="19" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#64748b" text-anchor="end" >MOD_03</text>
+      
+      <g transform="translate(14 28)">
+        <circle cx="30" cy="30" r="22" fill="none" stroke="#1e293b" stroke-width="1"/>
+        <circle cx="30" cy="30" r="13" fill="none" stroke="#1e293b" stroke-width="1"/>
+        <line x1="8" y1="30" x2="52" y2="30" stroke="#1e293b" stroke-width="1"/>
+        <line x1="30" y1="8" x2="30" y2="52" stroke="#1e293b" stroke-width="1"/>
+        <path class="radar-sweep" d="M30 30 L30 8 A22 22 0 0 1 49 19 Z" fill="#0bda50" fill-opacity="0.28"/>
+        <circle class="blip" cx="40" cy="21" r="2.6" fill="#0bda50"/>
+        <circle class="blip" cx="21" cy="39" r="2.6" fill="#00f0ff"/>
+      </g>
+      <text x="82" y="54" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="15" font-weight="700" fill="#0bda50" text-anchor="start" >2 ativos</text>
+      <text x="82" y="74" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="start" >3 ok · 0 err</text>
+    
+    </g>
+    
+    <g transform="translate(808 182)">
+      <rect width="244" height="92" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <rect x="8" y="9" width="3" height="11" rx="1.5" fill="#f59e0b"/>
+      <text x="16" y="19" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="start" >Timer</text>
+      <text x="234" y="19" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#64748b" text-anchor="end" >MOD_04</text>
+      
+      <circle cx="34" cy="52" r="16" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+      <circle cx="34" cy="52" r="16" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="76 100" transform="rotate(-90 34 52)"/>
+      <text x="64" y="52" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="16" font-weight="700" fill="#f8fafc" text-anchor="start" >18:42</text>
+      <text x="64" y="70" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="start" >Pomodoro · Web Audio</text>
+      <rect class="eq-1" x="180" y="42" width="4" height="16" rx="1" fill="#f59e0b"/>
+      <rect class="eq-2" x="188" y="38" width="4" height="20" rx="1" fill="#f59e0b"/>
+      <rect class="eq-3" x="196" y="44" width="4" height="14" rx="1" fill="#f59e0b"/>
+      <rect class="eq-4" x="204" y="36" width="4" height="22" rx="1" fill="#f59e0b"/>
+      <rect class="eq-5" x="212" y="41" width="4" height="17" rx="1" fill="#f59e0b"/>
+    
+    </g>
+    
+    <g transform="translate(228 286)">
+      <rect width="824" height="72" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <rect x="14" y="14" width="32" height="18" rx="4" fill="#182238"/>
+      <text x="30" y="27" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle" >LLM</text>
+      <rect x="54" y="13" width="136" height="20" rx="5" fill="#090d16" stroke="#334155"/>
+      <text x="122" y="27" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="middle" >Gemini 4 Carbon</text>
+      <text x="208" y="27" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#e2e8f0" text-anchor="start" >340.200 / 1.000.000</text>
+      <rect x="650" y="13" width="56" height="20" rx="5" fill="#062a36" stroke="#00f0ff" stroke-opacity="0.5"/>
+      <text x="678" y="27" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#00f0ff" text-anchor="middle" >34.0%</text>
+      <rect x="714" y="13" width="96" height="20" rx="5" fill="#09291e" stroke="#10b981" stroke-opacity="0.5"/>
+      <text x="762" y="27" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#34d399" text-anchor="middle" >Cache 82.4%</text>
+      <rect x="14" y="42" width="796" height="6" rx="3" fill="#090d16"/>
+      <rect x="14" y="42" width="271" height="6" rx="3" fill="#00f0ff"/>
+      <circle cx="20" cy="59" r="3" fill="#38bdf8"/>
+      <text x="28" y="63" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#94a3b8" text-anchor="start" >IN 61k</text>
+      <circle cx="94" cy="59" r="3" fill="#10b981"/>
+      <text x="102" y="63" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#94a3b8" text-anchor="start" >CACHE 279k</text>
+      <circle cx="192" cy="59" r="3" fill="#f59e0b"/>
+      <text x="200" y="63" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#94a3b8" text-anchor="start" >OUT 8.4k</text>
+    </g>
+    
+    <g transform="translate(228 368)">
+      <rect width="824" height="36" rx="8" fill="#090d16" stroke="#38bdf8" stroke-opacity="0.55"/>
+      <text x="14" y="22" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="start" >&gt; LOG &gt;</text>
+      <text x="74" y="22" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#e2e8f0" text-anchor="start" >Varredura sináptica · read_file: MascotStage.ts</text>
+      <rect class="console-cur" x="458" y="12" width="7" height="14" fill="#00f0ff"/>
+    </g>
+    <g transform="translate(228 414)">
+      <rect width="824" height="44" rx="8" fill="#0e1525" stroke="#1e293b"/>
+      <circle cx="18" cy="22" r="4" fill="#0bda50"/>
+      <text x="30" y="26" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="start" >Frota de Subagentes</text>
+      <rect x="170" y="11" width="66" height="22" rx="4" fill="#182238"/>
+      <text x="203" y="26" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="10" font-weight="500" fill="#38bdf8" text-anchor="middle" >research</text>
+      <text x="248" y="26" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="12" font-weight="500" fill="#e2e8f0" text-anchor="start" >Mapear referências do painel · flash · 4t</text>
+      <text x="808" y="26" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#0bda50" text-anchor="end" >2 ativos</text>
+    </g>
+    
+    <path d="M228 126 L180 118" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="228" cy="126" r="3.5" fill="#00f0ff"/>
+    <text x="172" y="112" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="end" >Raio-X /context</text>
+    <text x="172" y="128" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end" >clique abre consumo</text>
+  
+    
+    <path d="M228 228 L180 224" fill="none" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="228" cy="228" r="3.5" fill="#a855f7"/>
+    <text x="172" y="218" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="end" >Pulso do turno</text>
+    <text x="172" y="234" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end" >tools, erros e alvo</text>
+  
+    
+    <path d="M1052 126 L1100 118" fill="none" stroke="#0bda50" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="1052" cy="126" r="3.5" fill="#0bda50"/>
+    <text x="1108" y="112" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start" >Radar da frota</text>
+    <text x="1108" y="128" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="start" >subagentes sem ruído</text>
+  
+    
+    <path d="M1052 322 L1100 318" fill="none" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="1052" cy="322" r="3.5" fill="#34d399"/>
+    <text x="1108" y="312" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start" >Cache Hit real</text>
+    <text x="1108" y="328" font-family="ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="start" >lido via transcript.jsonl</text>
+  
+  
+</svg>
